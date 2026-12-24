@@ -3,7 +3,7 @@
 **Open entry-level jobs and internships in every field, straight from company career pages.** Every day a bot reads thousands of those pages, checks each junior, new-grad and intern posting, and leaves out old ads and the ones that ask for 2 or more years of experience.
 
 <!-- NUMBERS -->
-**5,584 jobs today**, picked from 356,761 openings on 14,116 career pages. Updated 2026-12-24.
+**5,580 jobs today**, picked from 353,761 openings on 14,115 career pages. Updated 2026-12-24.
 <!-- /NUMBERS -->
 
 ### [Search all of them →](https://rishimaaran.github.io/actually-entry-level/)
@@ -220,16 +220,16 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 <!-- WALL -->
 | Company | “Entry-level” jobs that want 2+ years | In their own words |
 |:--|:--|:--|
-| Freedom Technology Solutions Group | **4** of 4 | [Junior System Engineer 784](https://job-boards.greenhouse.io/freedomconsulting/jobs/5250215007): “A bachelor’s degree in a technical discipline and seven (7) years' experience as an SE in programs and contracts of similar scope, type, and complexity is required.” |
+| Freedom Technology Solutions Group | **3** of 3 | [Junior System Engineer 784](https://job-boards.greenhouse.io/freedomconsulting/jobs/5250215007): “A bachelor’s degree in a technical discipline and seven (7) years' experience as an SE in programs and contracts of similar scope, type, and complexity is required.” |
 | SixGen, Inc. | **3** of 3 | [Junior Software and Web Developer](https://job-boards.greenhouse.io/sixgeninc/jobs/5501771008): “8+ years Software Engineering/Development experience including a deep knowledge of programming languages such as Java, C/C++, and/or Python” |
-| Jobgether | **3** of 6 | [Jr Business Analyst](https://jobs.lever.co/jobgether/e4abfbd9-74fc-4c56-9243-48f01bd8c62b): “At least 3 years of professional experience as a Business Analyst or in a similar role.” |
-| SUBMER | **2** of 3 | [Junior Accountant (Bilingual: English &amp; Spanish) Houston, TX](https://job-boards.eu.greenhouse.io/submer/jobs/4990076101): “2-3 years of accounting experience.” |
-| GRVTY | **2** of 4 | [Junior Systems Engineer](https://job-boards.greenhouse.io/grvty/jobs/4540736009): “4–8 years of experience in systems engineering, software engineering, or a related technical discipline.” |
-| SMX | **2** of 4 | [Cleared On Site Junior Financial Business Analyst/Functional Systems Analyst (5800)](https://www.smxtech.com/careers/?gh_jid=8078006003): “3-5 years of experience in similar roles” |
-| Accenture Federal Services | **2** of 8 | [Splunk Jr. Developer](https://boards.greenhouse.io/accenturefederalservices/jobs/4707033006?gh_jid=4707033006): “2 years of cybersecurity, information security, or related technical experience” |
-| Alan | **1** of 3 | [Security Engineer Junior - GRC](https://jobs.ashbyhq.com/alan/41224533-6e1c-45a5-9c18-7b1c3104c92d): “2+ years in security, GRC or compliance (an audit background is fine if you want to move into building).” |
+| Accenture Federal Services | **2** of 3 | [Splunk Jr. Developer](https://boards.greenhouse.io/accenturefederalservices/jobs/4707033006?gh_jid=4707033006): “2 years of cybersecurity, information security, or related technical experience” |
+| GRVTY | **2** of 3 | [Junior Systems Engineer](https://job-boards.greenhouse.io/grvty/jobs/4540736009): “4–8 years of experience in systems engineering, software engineering, or a related technical discipline.” |
 | Atoms | **1** of 3 | [Mechanical Engineer - New Grad](https://job-boards.greenhouse.io/atoms/jobs/8980510002): “Minimum 5+ years of non-internship professional Mechanical Design Engineering experience.” |
-| Core One | **1** of 3 | [Junior Experimentation Analyst](https://job-boards.greenhouse.io/coreone/jobs/8764886002): “5 years of experience using Microsoft Office applications, including SharePoint, Word, PowerPoint, Access, Excel, and related tools.” |
+| Fever | **1** of 3 | [Junior Event Producer (Fixed Term Contract)](https://job-boards.eu.greenhouse.io/feverup/jobs/5077935101): “2+ years of experience in the event production industry” |
+| The United Firm \| La Liga Defensora, APC | **1** of 3 | [Junior Litigation Paralegal](https://job-boards.greenhouse.io/unitedfirm/jobs/8912035002): “3+ years of Personal Injury litigation experience as a paralegal in a plaintiff personal injury law firm” |
+| iSAM | **1** of 3 | [iSAM Vector - Junior Quant Developer](https://job-boards.eu.greenhouse.io/isam/jobs/4982591101): “\~2 years relevant experience” |
+| Flix | **1** of 4 | [Junior Group accounting specialist-fixed term contract (m/f/d)](https://flix.careers/job/8996673002?gh_jid=8996673002): “At least two years of professional experience in group accounting or audit/consulting required” |
+| Woven Care | **1** of 5 | [Occupational Therapist - New Grad](https://job-boards.greenhouse.io/wovencare/jobs/5498274008): “2-5 years of experience” |
 <!-- /WALL -->
 
 [Top 100 →](https://rishimaaran.github.io/actually-entry-level/wall/)

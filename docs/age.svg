@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="480" role="img" aria-label="Of 7,866 junior, new-grad and intern jobs on company pages, 39% were posted more than 90 days ago">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="480" role="img" aria-label="Of 7,859 junior, new-grad and intern jobs on company pages, 39% were posted more than 90 days ago">
 <style>text{font:17px system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#1c1b18}.b{font-size:25px;font-weight:700}.bg{fill:#fbfaf6;stroke:#dedbd0}@media(prefers-color-scheme:dark){text{fill:#f1eee5}.bg{fill:#171613;stroke:#36332b}}</style>
 <rect class="bg" x=".5" y=".5" width="479" height="147" rx="8"/>
-<text x="20" y="32">7,866 junior, new-grad and intern jobs</text>
-<rect x="20" y="48" width="268.5" height="34" rx="4" fill="#1a7f4b"/><rect x="292.5" y="48" width="167.5" height="34" rx="4" fill="#d1483a"/>
+<text x="20" y="32">7,859 junior, new-grad and intern jobs</text>
+<rect x="20" y="48" width="268.4" height="34" rx="4" fill="#1a7f4b"/><rect x="292.4" y="48" width="167.6" height="34" rx="4" fill="#d1483a"/>
 <text class="b" x="20" y="112">61%</text><text class="b" x="460" y="112" text-anchor="end">39%</text>
 <text x="20" y="134">posted in the last 90 days</text><text x="460" y="134" text-anchor="end">older than 90 days</text>
 </svg>
