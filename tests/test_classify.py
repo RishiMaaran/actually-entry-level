@@ -20,7 +20,7 @@ class Claim(unittest.TestCase):
             self.assertEqual(claim(title), expected, title)
 
     def test_titles_that_also_cover_experienced_people(self):
-        for title in (
+        for title in ("Corporate Development - Summer 2027 Graduate Student Associate", 
             "Journeyman/Junior CNO software developer", "Designer / Junior Designer - Plant 3D", "Software Engineer (Junior/Intermediate)", "(Junior) Account Executive",
             "Software Engineer, Early Career", "Experienced Apprentice Electrician", "Graduate Program (MBA Graduate)", "Jr. Sous Chef", "Junior Software Engineer (5+ YOE)",
         ):

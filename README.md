@@ -222,7 +222,6 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 |:--|:--|:--|
 | Freedom Technology Solutions Group | **3** of 3 | [Junior System Engineer 784](https://job-boards.greenhouse.io/freedomconsulting/jobs/5250215007): “A bachelor’s degree in a technical discipline and seven (7) years' experience as an SE in programs and contracts of similar scope, type, and complexity is required.” |
 | SixGen, Inc. | **3** of 3 | [Junior Software and Web Developer](https://job-boards.greenhouse.io/sixgeninc/jobs/5501771008): “8+ years Software Engineering/Development experience including a deep knowledge of programming languages such as Java, C/C++, and/or Python” |
-| Sphere Entertainment Group, LLC | **3** of 4 | [Strategy &amp; Consumer Insights - Summer 2027 Graduate Student Associate](https://www.sphereentertainmentco.com/job/5312195007?gh_jid=5312195007): “3-6 years or work experience prior to graduate school” |
 | Accenture Federal Services | **2** of 3 | [Splunk Jr. Developer](https://boards.greenhouse.io/accenturefederalservices/jobs/4707033006?gh_jid=4707033006): “2 years of cybersecurity, information security, or related technical experience” |
 | GRVTY | **2** of 3 | [Junior Systems Engineer](https://job-boards.greenhouse.io/grvty/jobs/4540736009): “4–8 years of experience in systems engineering, software engineering, or a related technical discipline.” |
 | The United Firm | **1** of 3 | [Junior Litigation Paralegal](https://job-boards.greenhouse.io/unitedfirm/jobs/8912035002): “3+ years of Personal Injury litigation experience as a paralegal in a plaintiff personal injury law firm” |
@@ -230,6 +229,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | iSAM | **1** of 3 | [iSAM Vector - Junior Quant Developer](https://job-boards.eu.greenhouse.io/isam/jobs/4982591101): “\~2 years relevant experience” |
 | ATOMS | **1** of 4 | [Mechanical Engineer - New Grad](https://job-boards.greenhouse.io/cssmerge/jobs/8980511002): “Minimum 5+ years of non-internship professional Mechanical Design Engineering experience.” |
 | FeverUp | **1** of 4 | [Junior Event Producer (Fixed Term Contract)](https://job-boards.eu.greenhouse.io/feverup/jobs/5077935101): “2+ years of experience in the event production industry” |
+| Flix | **1** of 4 | [Junior Group accounting specialist-fixed term contract (m/f/d)](https://flix.careers/job/8996673002?gh_jid=8996673002): “At least two years of professional experience in group accounting or audit/consulting required” |
 <!-- /WALL -->
 
 [Top 100 →](https://rishimaaran.github.io/actually-entry-level/wall/)

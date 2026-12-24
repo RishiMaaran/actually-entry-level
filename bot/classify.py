@@ -32,7 +32,7 @@ _HIRED = re.compile(r"\bentry[\s-]*level\b|\bjunior\b|\bjr\b|\b(?:recruit\w*|tal
 # Titles that also cover a higher rank, so asking for years breaks no promise.
 _WIDE = re.compile(
     r"\([^)]*\b(?:junior|jr)\b\.?\)|\b(?:junior|jr)\b\.?\s*(?:/|\||\bor\b|\bto\b|-|–)\s*(?:mid|intermediate|medior|senior|journeyman|regular)"
-    r"|\b(?:mid|intermediate|medior|journeyman)\b|/\s*(?:junior|jr)\b|\bearly[\s-]career\b|\bapprentice(?:ship)?\b|\bexperienced\b|\bmba\b|\bph\.?d\b"
+    r"|\b(?:mid|intermediate|medior|journeyman)\b|/\s*(?:junior|jr)\b|\bearly[\s-]career\b|\bapprentice(?:ship)?\b|\bexperienced\b|\bmba\b|\bgraduate student\b|\bph\.?d\b"
     r"|\b(?:junior|jr)\b\.? (?:sous|asm\b|partner\b|officer\b)|\d\s*\+?\s*(?:years?|yrs?|yoe)\b",
     re.I,
 )
