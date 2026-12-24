@@ -3,7 +3,7 @@
 **Open entry-level jobs and internships in every field, straight from company career pages.** Every day a bot reads thousands of those pages, checks each junior, new-grad and intern posting, and leaves out old ads and the ones that ask for 2 or more years of experience.
 
 <!-- NUMBERS -->
-**5,580 jobs today**, picked from 353,761 openings on 14,115 career pages. Updated 2026-12-24.
+**5,791 jobs today**, picked from 356,212 openings on 12,403 career pages. Updated 2026-12-24.
 <!-- /NUMBERS -->
 
 ### [Search all of them →](https://rishimaaran.github.io/actually-entry-level/)
@@ -13,7 +13,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 <img src="docs/age.svg" alt="Share of starter jobs posted in the last 90 days, and older" width="480">
 
 <!-- AGE -->
-**39%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer 2027”.
+**41%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer 2027”.
 <!-- /AGE -->
 
 ## Newest jobs, US and remote
@@ -22,7 +22,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 
 <!-- JOBS -->
 <details open>
-<summary><b>Software</b> · 521 open</summary>
+<summary><b>Software</b> · 522 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -39,7 +39,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Element Biosciences | [Software Development Intern](https://job-boards.greenhouse.io/elementbiosciences/jobs/6293648004)  | San Diego - Headquarters |  | Dec 21 |
 | CyberMedia Technologies | [Junior Software Developer/Cobol Developer](https://job-boards.greenhouse.io/cybermediatechnologies/jobs/5517676008) 🚫 | Cleveland, Ohio |  | Dec 21 |
 
-[All 521 Software jobs →](https://rishimaaran.github.io/actually-entry-level/software/)
+[All 522 Software jobs →](https://rishimaaran.github.io/actually-entry-level/software/)
 </details>
 
 <details>
@@ -85,16 +85,16 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 </details>
 
 <details>
-<summary><b>Finance & Legal</b> · 278 open</summary>
+<summary><b>Finance & Legal</b> · 287 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
 | Executive Office for U.S. Attorneys and the Office of the U… | [Legal Assistant (Office Automation)](https://www.usajobs.gov/job/897874500) 🚫 | Chicago, Illinois, United States +3 more | $46k–$73k | Dec 23 |
 | Athena | [Clinical Compliance Intern](https://jobs.lever.co/athenapsych/36a5a0e6-84e0-4935-b0f1-0611b2319876) 🌍 | New York, NY |  | Dec 23 |
 | Financial Technology Partners | [Jr. Paralegal - Compliance &amp; Litigation](https://job-boards.greenhouse.io/financialtechnologypartners/jobs/8999320002) 🚫 | New York |  | Dec 23 |
-| The United Firm \| La Liga Defensora, APC | [Entry-level Attorney (Criminal Defense)](https://job-boards.greenhouse.io/unitedfirm/jobs/8999049002)  | Phoenix, AZ |  | Dec 23 |
+| The United Firm | [Entry-level Attorney (Criminal Defense)](https://job-boards.greenhouse.io/unitedfirm/jobs/8999049002)  | Phoenix, AZ |  | Dec 23 |
 | SentinelOne | [Legal Intern](https://www.sentinelone.com/jobs/?gh_jid=8236578003) 🌍 | United States - Remote | $32–$33/hr | Dec 23 |
-| Student Careers at KKR | [Finance – 2027 Off-Cycle Intern](https://www.kkr.com/careers/student-careers/student-career-opportunities/post?gh_jid=6306110004)  | Boston | $30/hr | Dec 23 |
+| KKR | [Finance – 2027 Off-Cycle Intern](https://www.kkr.com/careers/student-careers/student-career-opportunities/post?gh_jid=6306110004)  | Boston | $30/hr | Dec 23 |
 | Dataiku | [Finance Intern, Tax, Treasury and Accounts Payable](https://job-boards.greenhouse.io/dataiku/jobs/6304228004) 🚫 | United States, New York |  | Dec 23 |
 | Shore United Bank | [Summer Internship - Accounting](https://www.shoreunitedbank.com/jobs?gh_jid=5519850008)  | Easton, Maryland |  | Dec 23 |
 | Shore United Bank | [Summer Internship - Financial Reporting](https://www.shoreunitedbank.com/jobs?gh_jid=5519845008)  | Annapolis, Maryland |  | Dec 23 |
@@ -102,11 +102,11 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | U.S. Army Corps of Engineers | [Accountant (Staff)](https://www.usajobs.gov/job/897497800) 🚫 | Concord, Massachusetts, United States | $46k–$132k | Dec 22 |
 | EPIC Brokers | [Insurance Account Support (Entry-Level)](https://job-boards.greenhouse.io/edgewoodpartnersinsurancecenter/jobs/8996677002)  | 8101 East Prentice Avenue Suite 410, Gree… |  | Dec 22 |
 
-[All 278 Finance & Legal jobs →](https://rishimaaran.github.io/actually-entry-level/finance/)
+[All 287 Finance & Legal jobs →](https://rishimaaran.github.io/actually-entry-level/finance/)
 </details>
 
 <details>
-<summary><b>Marketing & Media</b> · 160 open</summary>
+<summary><b>Marketing & Media</b> · 167 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -119,15 +119,15 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Attain Sports | [Summer 2027 Marketing Intern - Frederick Keys](https://job-boards.greenhouse.io/attainsports/jobs/5519769008)  | Frederick, MD | Unpaid | Dec 23 |
 | Clera | [Growth &amp; Marketing Intern / New Graduate](https://jobs.ashbyhq.com/Clera/e7f0b930-50a7-46cf-b926-aa2d6df39851)  | San Francisco |  | Dec 23 |
 | Shore United Bank | [Summer Internship - Marketing](https://www.shoreunitedbank.com/jobs?gh_jid=5518679008)  | Easton, Maryland |  | Dec 22 |
+| Formlabs | [Talent Brand Intern (Summer 2027)](https://careers.formlabs.com/job/8488495/apply/?gh_jid=8488495)  | Somerville, MA | $1,225–$1,550/wk | Dec 21 |
 | Southern Poverty Law Center | [Intern, State Community Organizer, Georgia State Office (Summer 2027)](https://job-boards.greenhouse.io/southernpovertylawcenter/jobs/8994266002)  | Atlanta, GA |  | Dec 18 |
 | M Booth | [Summer 2027 Intern, Media](https://job-boards.greenhouse.io/mbooth/jobs/8987732002)  | New York, NY |  | Dec 18 |
-| M Booth | [Summer 2027 Intern, Lifestyle (PR)](https://job-boards.greenhouse.io/mbooth/jobs/8987675002)  | New York, NY |  | Dec 18 |
 
-[All 160 Marketing & Media jobs →](https://rishimaaran.github.io/actually-entry-level/marketing/)
+[All 167 Marketing & Media jobs →](https://rishimaaran.github.io/actually-entry-level/marketing/)
 </details>
 
 <details>
-<summary><b>Sales & Support</b> · 144 open</summary>
+<summary><b>Sales & Support</b> · 148 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -144,18 +144,19 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Defense Commissary Agency | [Student Trainee (Sales Store Checker)](https://www.usajobs.gov/job/897278100) 🚫 | Fort Knox, Kentucky, United States | $17–$20/hr | Dec 18 |
 | Bisnow | [Entry Level Business Development Representative](https://jobs.lever.co/bisnow/e3fa5c50-9cae-42c6-87c8-c4d17dd62479) 🚫 | Washington, D.C. +10 more | $50k–$55k | Dec 18 |
 
-[All 144 Sales & Support jobs →](https://rishimaaran.github.io/actually-entry-level/sales/)
+[All 148 Sales & Support jobs →](https://rishimaaran.github.io/actually-entry-level/sales/)
 </details>
 
 <details>
-<summary><b>Hardware & Engineering</b> · 877 open</summary>
+<summary><b>Hardware & Engineering</b> · 884 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
 | U.S. Army Corps of Engineers | [Student Trainee (Engineering and Architecture)](https://www.usajobs.gov/job/897824100)  | Saint Louis, Missouri, United States +2 more | $36k–$54k | Dec 23 |
 | U.S. Army Corps of Engineers | [Civil Engineer](https://www.usajobs.gov/job/897743500) 🚫 | New Orleans, Louisiana, United States | $45k–$108k | Dec 23 |
 | Distro | [Marine Cleaning Technician – Entry Level \| Paid Training \| Early Morning Shift](https://jobs.lever.co/distro/45eb9e25-4ea1-4b5c-af94-c52925da8e86)  | Louisiana |  | Dec 23 |
-| Indie Campers \| LinkedIn | [Campervan Mechanical Apprenticeship](https://job-boards.greenhouse.io/indiecampers-linkedin/jobs/8998886002)  | Barcelona, Barcelona, Spain; Bergamo Depo… |  | Dec 23 |
+| ANS | [Entry- Level Geotechnical Engineer](https://jobs.lever.co/ans/1d59249a-5f28-42a5-acf5-d5fc93a8c9b9)  | Austin, TX | $64k–$71k | Dec 23 |
+| Indie Campers | [Campervan Mechanical Apprenticeship](https://job-boards.greenhouse.io/indiecampers-linkedin/jobs/8998886002)  | Barcelona, Barcelona, Spain; Bergamo Depo… +1 more |  | Dec 23 |
 | Carvana | [Entry-level Auto Technician](https://www.carvana.com/careers/apply?gh_jid=8512434) 🚫 | Tolleson, AZ +18 more |  | Dec 23 |
 | SharkNinja | [Summer 2027 Electrical Engineering Intern (May to August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4723161006)  | Needham, MA, United States | $27–$40/hr | Dec 23 |
 | Overview Energy | [Electrical Engineering Intern](https://jobs.ashbyhq.com/overviewenergy/fa1d2be7-8968-4ca1-b8da-84060fab8be0) 🚫 | Ashburn HQ |  | Dec 23 |
@@ -163,18 +164,18 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Relling | [Electrical Engineering Intern, Control Panels](https://jobs.ashbyhq.com/Relling/26fd080c-3b53-431b-8c53-63b79873a596)  | San Francisco |  | Dec 23 |
 | Overview Energy | [Mechanical Engineering Intern](https://jobs.ashbyhq.com/overviewenergy/15c4733e-c3ac-43c1-8cf6-d2442b67b0aa) 🚫 | Ashburn HQ |  | Dec 23 |
 | REGENT | [Hydrodynamics Engineering Intern](https://jobs.ashbyhq.com/REGENT/0c5d1546-fe85-400b-9b6e-834f96f89130)  | North Kingstown, Rhode Island, USA |  | Dec 23 |
-| Veterans Health Administration | [Student Nurse Technician (VA-STEP)](https://www.usajobs.gov/job/897741700) 🚫 | West Haven, Connecticut, United States | $71k | Dec 22 |
 
-[All 877 Hardware & Engineering jobs →](https://rishimaaran.github.io/actually-entry-level/engineering/)
+[All 884 Hardware & Engineering jobs →](https://rishimaaran.github.io/actually-entry-level/engineering/)
 </details>
 
 <details>
-<summary><b>Health & Science</b> · 339 open</summary>
+<summary><b>Health & Science</b> · 350 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
 | BAYADA Home Health Care | [New Graduate LPN \| Nurse Residency Program \| St. Paul](https://jobs.bayada.com/en/jobs?gh_jid=8999669002)  | Saint Paul, MN 55102 |  | Dec 24 |
 | BAYADA Home Health Care | [New Grad LPN - Nurse Residency in Minneapolis](https://jobs.bayada.com/en/jobs?gh_jid=8999668002)  | Minneapolis, MN 55401 |  | Dec 24 |
+| Seasoned Recruitment | [Early-Career Licensed Psychotherapist (Remote)](https://apply.workable.com/j/99F62B7697) 🌍 | Yorba Linda, California, United States… +8 more |  | Dec 23 |
 | Veterans Health Administration | [Medical Technician (Phlebotomist)](https://www.usajobs.gov/job/897926500) 🚫 | Portland, Oregon, United States | $56k–$73k | Dec 23 |
 | Veterans Health Administration | [Registered Respiratory Therapist](https://www.usajobs.gov/job/897921500) 🚫 | Austin, Texas, United States +7 more | $42k–$100k | Dec 23 |
 | Military Treatment Facilities under DHA | [Health Technician](https://www.usajobs.gov/job/897788000) 🚫 | Tripler Army Medical Center, Hawaii, Unit… +1 more | $43k–$55k | Dec 23 |
@@ -184,17 +185,18 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Overview Energy | [Optics Intern](https://jobs.ashbyhq.com/overviewenergy/9f956f52-1058-4bd9-ba03-7fabcac1016f) 🚫 | Ashburn HQ |  | Dec 23 |
 | Agricultural Research Service | [Biological Science Laboratory Technician](https://www.usajobs.gov/job/897542800) 🚫 | Madison, Wisconsin, United States +1 more | $50k–$73k | Dec 22 |
 | One Medical | [Phlebotomist Trainee/Medical Receptionist](http://www.onemedical.com/careers/all-departments/8510004?gh_jid=8510004)  | Miami, FL |  | Dec 22 |
-| Datavant | [Health Information Specialist I-Entry Level-9159](https://www.datavant.com/about/careers/open-roles/job?gh_jid=5508629008) 🚫 | Oklahoma, North Dakota, North Carolina, W… | $15/hr | Dec 22 |
 
-[All 339 Health & Science jobs →](https://rishimaaran.github.io/actually-entry-level/health-science/)
+[All 350 Health & Science jobs →](https://rishimaaran.github.io/actually-entry-level/health-science/)
 </details>
 
 <details>
-<summary><b>Business & Operations</b> · 921 open</summary>
+<summary><b>Business & Operations</b> · 949 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
 | CLO Virtual Fashion | [R&amp;D, Summer Intern (2027) - US (On-Site)](https://jobs.lever.co/clovirtualfashion/e36ab33d-d2d3-4a97-aaca-d7f7441a35d4)  | United States |  | Dec 24 |
+| Hobaica Services | [HVAC Install Trainee](https://job-boards.greenhouse.io/hobaica/jobs/5520161008)  | Phoenix, AZ | $18/hr | Dec 24 |
+| YQN | [Supply Chain Management Trainee - Savannah GA](https://job-boards.greenhouse.io/yqn/jobs/4568790009)  | Pooler, Georgia, United States, Buford, G… |  | Dec 24 |
 | Clera | [Founder Associate Intern](https://jobs.ashbyhq.com/Clera/31c994f1-1661-4147-a742-8b78ee0aeaad)  | San Francisco |  | Dec 24 |
 | Office of the Secretary of the Interior | [Office Support Assistant (Airbase) (Seasonal) - Direct Hire Authority](https://www.usajobs.gov/job/897929800) 🚫 | Vale, Oregon, United States · Las Vegas… | $17–$18/hr | Dec 23 |
 | U.S. Army Corps of Engineers | [Student Trainee (General)](https://www.usajobs.gov/job/897910600)  | Benton, Illinois, United States +7 more | $36k–$45k | Dec 23 |
@@ -204,10 +206,8 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Food Safety and Inspection Service | [Consumer Safety Inspector](https://www.usajobs.gov/job/897812000) 🚫 | Honolulu, Hawaii, United States · Kalaheo… +16 more | $43k–$84k | Dec 23 |
 | Centers for Medicare &amp; Medicaid Services | [Budget Analyst](https://www.usajobs.gov/job/897763600) 🚫 | Woodlawn, Maryland, United States | $58k–$92k | Dec 23 |
 | U.S. Census Bureau | [Clerk](https://www.usajobs.gov/job/897613800) 🚫 | Charlestown, Indiana, United States | $37k–$47k | Dec 23 |
-| U.S. Census Bureau | [Lead Mailroom Clerk](https://www.usajobs.gov/job/897612200) 🚫 | Charlestown, Indiana, United States | $41k–$53k | Dec 23 |
-| U.S. Military Entrance Processing Command | [Human Resources Assistant (Military/Office Automation)](https://www.usajobs.gov/job/897486800)  | San Diego, California, United States | $47k–$60k | Dec 23 |
 
-[All 921 Business & Operations jobs →](https://rishimaaran.github.io/actually-entry-level/business/)
+[All 949 Business & Operations jobs →](https://rishimaaran.github.io/actually-entry-level/business/)
 </details>
 <!-- /JOBS -->
 
@@ -222,14 +222,14 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 |:--|:--|:--|
 | Freedom Technology Solutions Group | **3** of 3 | [Junior System Engineer 784](https://job-boards.greenhouse.io/freedomconsulting/jobs/5250215007): “A bachelor’s degree in a technical discipline and seven (7) years' experience as an SE in programs and contracts of similar scope, type, and complexity is required.” |
 | SixGen, Inc. | **3** of 3 | [Junior Software and Web Developer](https://job-boards.greenhouse.io/sixgeninc/jobs/5501771008): “8+ years Software Engineering/Development experience including a deep knowledge of programming languages such as Java, C/C++, and/or Python” |
-| Accenture Federal Services | **2** of 3 | [Splunk Jr. Developer](https://boards.greenhouse.io/accenturefederalservices/jobs/4707033006?gh_jid=4707033006): “2 years of cybersecurity, information security, or related technical experience” |
-| GRVTY | **2** of 3 | [Junior Systems Engineer](https://job-boards.greenhouse.io/grvty/jobs/4540736009): “4–8 years of experience in systems engineering, software engineering, or a related technical discipline.” |
-| Atoms | **1** of 3 | [Mechanical Engineer - New Grad](https://job-boards.greenhouse.io/atoms/jobs/8980510002): “Minimum 5+ years of non-internship professional Mechanical Design Engineering experience.” |
-| Fever | **1** of 3 | [Junior Event Producer (Fixed Term Contract)](https://job-boards.eu.greenhouse.io/feverup/jobs/5077935101): “2+ years of experience in the event production industry” |
-| The United Firm \| La Liga Defensora, APC | **1** of 3 | [Junior Litigation Paralegal](https://job-boards.greenhouse.io/unitedfirm/jobs/8912035002): “3+ years of Personal Injury litigation experience as a paralegal in a plaintiff personal injury law firm” |
-| iSAM | **1** of 3 | [iSAM Vector - Junior Quant Developer](https://job-boards.eu.greenhouse.io/isam/jobs/4982591101): “\~2 years relevant experience” |
-| Flix | **1** of 4 | [Junior Group accounting specialist-fixed term contract (m/f/d)](https://flix.careers/job/8996673002?gh_jid=8996673002): “At least two years of professional experience in group accounting or audit/consulting required” |
-| Woven Care | **1** of 5 | [Occupational Therapist - New Grad](https://job-boards.greenhouse.io/wovencare/jobs/5498274008): “2-5 years of experience” |
+| Sphere Entertainment Group, LLC | **3** of 4 | [Strategy &amp; Consumer Insights - Summer 2027 Graduate Student Associate](https://www.sphereentertainmentco.com/job/5312195007?gh_jid=5312195007): “3-6 years or work experience prior to graduate school” |
+| SUBMER | **2** of 3 | [Junior Accountant (Bilingual: English &amp; Spanish) Houston, TX](https://job-boards.eu.greenhouse.io/submer/jobs/4990076101): “2-3 years of accounting experience.” |
+| GRVTY | **2** of 4 | [Junior Systems Engineer](https://job-boards.greenhouse.io/grvty/jobs/4540736009): “4–8 years of experience in systems engineering, software engineering, or a related technical discipline.” |
+| Jobgether | **2** of 4 | [Jr Business Analyst](https://jobs.lever.co/jobgether/e4abfbd9-74fc-4c56-9243-48f01bd8c62b): “At least 3 years of professional experience as a Business Analyst or in a similar role.” |
+| SMX | **2** of 4 | [Cleared On Site Junior Financial Business Analyst/Functional Systems Analyst (5800)](https://www.smxtech.com/careers/?gh_jid=8078006003): “3-5 years of experience in similar roles” |
+| Accenture Federal Services | **2** of 8 | [Splunk Jr. Developer](https://boards.greenhouse.io/accenturefederalservices/jobs/4707033006?gh_jid=4707033006): “2 years of cybersecurity, information security, or related technical experience” |
+| Alan | **1** of 3 | [Security Engineer Junior - GRC](https://jobs.ashbyhq.com/alan/41224533-6e1c-45a5-9c18-7b1c3104c92d): “2+ years in security, GRC or compliance (an audit background is fine if you want to move into building).” |
+| Core One | **1** of 3 | [Junior Experimentation Analyst](https://job-boards.greenhouse.io/coreone/jobs/8764886002): “5 years of experience using Microsoft Office applications, including SharePoint, Word, PowerPoint, Access, Excel, and related tools.” |
 <!-- /WALL -->
 
 [Top 100 →](https://rishimaaran.github.io/actually-entry-level/wall/)
