@@ -120,7 +120,7 @@ def issues(known):
                 yield from [(ats, slug, label(ats, slug)) for ats, slug in fresh]
                 continue
             reply = (
-                f"Added {', '.join(listed)}. The bot reads Workable pages once a week and all others every day."
+                f"Added {', '.join(listed)}. The bot reads Workable pages about every three weeks and all others every day."
                 if listed
                 else "No working Greenhouse, Lever, Ashby or Workable link found here. Those are the systems the bot can read. Open a new "
                 "issue with a link that starts with `boards.greenhouse.io/`, `jobs.lever.co/`, `jobs.ashbyhq.com/` or `apply.workable.com/`."

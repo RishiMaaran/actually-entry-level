@@ -240,7 +240,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 2. The bot found no line that requires 2 or more years of experience. "0–2 years" is fine. "3+ years" is out.
 3. It was posted in the last 90 days, or the title names an upcoming year, such as "Summer 2027". Older ones may be always-open ads or forgotten.
 
-Jobs come from company career pages on Greenhouse, Lever, Ashby and Workable. Workable pages are read once a week, the rest every day. Federal jobs come from USAJOBS; this project is not run or endorsed by the US government.
+Jobs come from company career pages on Greenhouse, Lever, Ashby and Workable. Workable pages are read about every three weeks, the rest every day. Federal jobs come from USAJOBS; this project is not run or endorsed by the US government.
 
 If the wording is unclear ("2 years preferred", "a degree or 4 years"), the job goes on neither the list nor the wall. The bot gets some wrong: [report a mistake](https://github.com/RishiMaaran/actually-entry-level/issues/new?template=wrong-verdict.yml).
 
