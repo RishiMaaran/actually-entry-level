@@ -25,9 +25,10 @@ AGENT = f"actually-entry-level-bot (+https://github.com/{REPO})"
 WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1}
 # Seconds between requests. api.lever.co/robots.txt asks for one per second;
 # Greenhouse answers 429 to short bursts above roughly ten per second;
-# Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second.
+# Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second
+# and about 500 at one per three seconds.
 MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0}
-DAYS_PER_ROUND = {"workable": 7}  # too many boards for one day: each is read once in this many days
+DAYS_PER_ROUND = {"workable": 21}  # read each board once in this many days: about 285 a day, well under the block
 FIRST_PAUSE = 10  # seconds to hold after a 429, doubled each time
 ANSWER_LIMIT = 120  # seconds one answer may take in total, however slowly it drips in
 SILENCE_LIMIT = 15 * 60  # an API that gave no usable answer for this long is down for today

@@ -66,7 +66,7 @@ class WeeklyTest(unittest.TestCase):
             asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"])
             today += timedelta(days=1)
         only_other = lambda board: ["Junior Cook"] if board["slug"] == "other" else []
-        for _ in range(6):
+        for _ in range(bot.DAYS_PER_ROUND["workable"] - 1):
             bot.RULES.write_text("changed")  # new rules must not lose the boards that wait
             asked, jobs, stats = self.day(today, only_other)
             self.assertEqual(asked, ["other"])
@@ -88,14 +88,14 @@ class WeeklyTest(unittest.TestCase):
             self.assertIn("acme-Junior Cook", jobs)
 
     def test_losing_all_of_todays_share_is_noticed(self):
-        bot.BOARDS.write_text("ats,slug,name,fails\n" + "".join(f"lever,l{i},L{i},0\n" for i in range(20)) + "".join(f"workable,w{i},W{i},0\n" for i in range(210)))
-        today = date(2026, 12, 21)
-        for _ in range(7):
+        bot.BOARDS.write_text("ats,slug,name,fails\n" + "".join(f"lever,l{i},L{i},0\n" for i in range(20)) + "".join(f"workable,w{i},W{i},0\n" for i in range(30 * bot.DAYS_PER_ROUND["workable"])))
+        today, total = date(2026, 12, 21), 20 + 30 * bot.DAYS_PER_ROUND["workable"]
+        for _ in range(bot.DAYS_PER_ROUND["workable"]):
             asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"])
             today += timedelta(days=1)
-        self.assertEqual(len(jobs), 230)
+        self.assertEqual(len(jobs), total)
         asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"] if board["ats"] == "lever" else [])
-        self.assertEqual((len(jobs), stats["openings"]), (230, 230))
+        self.assertEqual((len(jobs), stats["openings"]), (total, total))
         self.assertIn("workable", bot.PROBLEM.read_text())
 
 

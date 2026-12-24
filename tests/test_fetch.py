@@ -78,8 +78,9 @@ class FetchTest(unittest.TestCase):
         self.assertGreaterEqual(time.monotonic() - started, 0.3)  # 0.1, then 0.2
 
     def test_every_board_gets_one_day_per_round(self):
-        days = [date(2026, 12, 24 + n) for n in range(7)]
-        for ats, times in (("workable", 1), ("lever", 7)):
+        round_ = fetch.DAYS_PER_ROUND["workable"]
+        days = [date.fromordinal(date(2026, 12, 24).toordinal() + n) for n in range(round_)]
+        for ats, times in (("workable", 1), ("lever", round_)):
             for slug in ("acme", "Globex", "initech-1"):
                 self.assertEqual(sum(fetch.its_day({"ats": ats, "slug": slug}, day) for day in days), times)
 

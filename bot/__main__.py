@@ -130,7 +130,7 @@ def main():
     # New rules mean every posting has to be read again, so nothing counts as already known.
     rules = hashlib.sha256(Path(classify.__file__).read_bytes()).hexdigest()
     known = before if RULES.exists() and RULES.read_text().strip() == rules else {}
-    # A dead board is only tried on Sundays, or on its own day if it is read once a week anyway.
+    # A dead board is only tried on Sundays, or on its own day if it is read less than daily anyway.
     due = [b for b in boards if page(b) not in waiting and (b["fails"] < DEAD_AFTER or today.weekday() == 6 or b["ats"] in DAYS_PER_ROUND)]
     random.shuffle(due)  # if the scan runs out of time, it is not the same boards that miss out every day
     jobs, unreadable, gone, read = {}, set(), [], []
@@ -151,7 +151,7 @@ def main():
                     jobs[job["id"]] = row
     # A job board system that is mostly unreadable, or lost a large part of its postings overnight,
     # is broken: it keeps all its old postings while the others go on. Boards that wait for their day
-    # are left out of the comparison, or losing all of today's seventh would look like a small loss.
+    # are left out of the comparison, or losing all of today's share would look like a small loss.
     system = lambda job: job["board"].split("/")[0]
     asked, failed = Counter(b["ats"] for b in due), Counter(name.split("/")[0] for name in unreadable)
     had = Counter(system(j) for j in before.values() if j["board"] not in waiting)
