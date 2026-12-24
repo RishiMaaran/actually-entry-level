@@ -1,0 +1,13 @@
+name: Add a company
+description: The bot adds it on its next daily run and closes this issue a day later.
+title: "Add: "
+labels: [add-company]
+body:
+  - type: textarea
+    id: links
+    attributes:
+      label: Career page links
+      description: Up to 5 Greenhouse, Lever, Ashby or Workable links.
+      placeholder: https://jobs.ashbyhq.com/yourcompany
+    validations:
+      required: true

@@ -1,0 +1,301 @@
+"""Turn the job records into the README, the site, the feeds and the weekly report."""
+
+import json
+import re
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+from .classify import FIELDS, claim
+
+OWNER = "RishiMaaran"  # the only place to change it: the README links follow on the next run
+REPO = f"{OWNER}/actually-entry-level"
+SITE = f"https://{OWNER.lower()}.github.io/actually-entry-level"
+FIELD_NAMES = {slug: name for slug, name, _ in FIELDS}
+README_ROWS = 12
+FIELD_ROWS = 100
+OLD_DAYS = 90
+WALL_MINIMUM = 3  # postings a company needs before it can be ranked
+
+
+# Control characters break the feeds; direction marks flip the text after them.
+_UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]")
+_ANYWHERE = re.compile(r"\b(?:fully|100|remote|anywhere|worldwide|global|north america|americas|work from home|first|friendly|only|or|in|the|world|location|flexible|virtual|home|office|based)\b|[\W\d_]", re.I)
+
+
+def _clip(text, size):
+    return text if len(text) <= size else text[: size - 1].rstrip(" ·,;") + "…"
+
+
+def _clean(job):
+    """Postings are written by strangers: every page, feed and table gets its text through here."""
+    text = {key: _UNSAFE.sub("", job[key]) for key in ("title", "company", "where", "pay", "evidence", "url")}
+    if job.get("unpaid"):
+        text["pay"] = "Unpaid"
+    text["where"] = re.sub(r"\s*\|\s*-?\d+\.\d+", "", text["where"])  # map coordinates after a city
+    return {**job, **text, "title": _clip(text["title"], 120), "company": _clip(text["company"], 60)}
+
+
+def near(job):
+    """Open to someone in the US: a US location, or remote without naming another country."""
+    return job["us"] or (job["remote"] and not _ANYWHERE.sub("", job["where"]))
+
+
+def federal(job):
+    return job["board"].startswith("usajobs")
+
+
+def unique(jobs):
+    """One job per company and title: the same role in 12 cities counts once. US and remote first, then newest."""
+    groups = defaultdict(list)
+    safe = (_clean(j) for j in jobs if re.match(r"https?://", j["url"], re.I))
+    for job in sorted(safe, key=lambda j: (near(j), j["posted"], j["id"]), reverse=True):
+        groups[job["company"].lower(), job["title"].lower()].append(job)
+    return [{**group[0], "also": group[1:]} for group in groups.values()]
+
+
+def spread(rows, size, each=3):
+    """The first `size` rows, where a company gets more than `each` only if there is room left over."""
+    seen, first, rest = defaultdict(int), [], []
+    for job in rows:
+        seen[job["company"]] += 1
+        (first if seen[job["company"]] <= each else rest).append(job)
+    return (first + rest)[:size]
+
+
+def claims_entry(job):
+    """Federal jobs are entry-level by pay grade, not by title, so they do not count towards the scores."""
+    return job["kind"] == "entry" and claim(job["title"]) == "entry"
+
+
+def companies(jobs):
+    """Per-company score over full-time titles that claim to be entry-level."""
+    table = defaultdict(lambda: {"real": 0, "fake": 0, "worst": None})
+    for job in unique(j for j in jobs if claims_entry(j) and j["verdict"] in ("real", "fake")):
+        row = table[job["company"]]
+        row[job["verdict"]] += 1
+        if job["verdict"] == "fake" and (not row["worst"] or job["years"] > row["worst"]["years"]):
+            row["worst"] = job
+    return {
+        name: {**row, "score": round(100 * row["real"] / (row["real"] + row["fake"]))}
+        for name, row in table.items()
+    }
+
+
+def wall(table):
+    rows = [(name, row) for name, row in table.items() if row["fake"] and row["real"] + row["fake"] >= WALL_MINIMUM]
+    return sorted(rows, key=lambda r: (-r[1]["fake"], r[1]["score"], r[0]))
+
+
+def summary(jobs):
+    entry = unique(j for j in jobs if claims_entry(j))
+    count = lambda verdict: sum(j["verdict"] == verdict for j in entry)
+    judged = count("real") + count("fake")
+    # Age by posted date alone: a "Summer 2027" title stays listed however old it is, but it still counts as old here.
+    # The newest date of each role, so a role that was posted again counts as new.
+    today, newest = datetime.now(timezone.utc).date(), {}
+    for job in jobs:
+        if claim(job["title"]):
+            key = job["company"].lower(), job["title"].lower()
+            newest[key] = max(newest.get(key, ""), job["posted"])
+    old = sum((today - date.fromisoformat(day)).days > OLD_DAYS for day in newest.values())
+    return {
+        "titles": len(newest), "old": old, "old_share": round(100 * old / len(newest)) if newest else 0,
+        "claimed": len(entry), "real": count("real"), "fake": count("fake"), "unclear": count("unclear"),
+        "fake_share": round(100 * count("fake") / judged) if judged else 0,
+        "listed": len(unique(listed(jobs))), "interns": len(unique(j for j in listed(jobs) if j["kind"] == "intern")),
+    }
+
+
+def listed(jobs):
+    return [j for j in jobs if j["verdict"] == "real" and not j["stale"]]
+
+
+def _md(text):
+    """Text that GitHub shows as typed: no formatting, no links and no @mentions of strangers."""
+    text = re.sub(r"([|\[\]<>*_`\\~])", r"\\\1", text.replace("&", "&amp;")).strip()
+    return re.sub(r"[@#]|:(?=//)|www(?=\.)", lambda m: m[0] + "\u200b", text, flags=re.I)
+
+
+def _href(url):
+    return quote(url, safe=":/?#@!$&'*+,;=%~")
+
+
+def _where(job, size=42):
+    text = job["where"] or ("Remote" if job["remote"] else "")
+    return _clip(text, size)
+
+
+def _day(iso):
+    day = date.fromisoformat(iso)
+    year = "" if day.year == datetime.now(timezone.utc).year else f", {day.year}"
+    return f"{day:%b} {day.day}{year}"
+
+
+def _tags(job):
+    return " ".join(filter(None, ["🌍" if job["remote"] else "", "🚫" if job["no_visa"] else ""]))
+
+
+def _readme_table(jobs):
+    lines = ["| Company | Job | Where | Pay | Posted |", "|:--|:--|:--|:--|:--|"]
+    for job in jobs:
+        title = _md(job["title"])
+        lines.append(
+            f"| {_md(job['company'])} | [{title}]({_href(job['url'])}) {_tags(job)} "
+            f"| {_md(_where(job))}{f" +{len(job['also'])} more" if job['also'] else ""} | {_md(job['pay'])} | {_day(job['posted'])} |"
+        )
+    return "\n".join(lines)
+
+
+def _wall_md(rows):
+    lines = ["| Company | “Entry-level” jobs that want 2+ years | In their own words |", "|:--|:--|:--|"]
+    for name, row in rows:
+        worst = row["worst"]
+        lines.append(f"| {_md(name)} | **{row['fake']}** of {row['fake'] + row['real']} | [{_md(worst['title'])}]({_href(worst['url'])}): “{_md(worst['evidence'])}” |")
+    return "\n".join(lines)
+
+
+def readme(path: Path, jobs, stats, table):
+    # Newest first, US and remote first: that is where most of the boards hire.
+    fresh = unique(j for j in listed(jobs) if near(j))
+    sections = []
+    for slug, name in FIELD_NAMES.items():
+        rows = [j for j in fresh if j["field"] == slug]
+        if rows:
+            sections.append(
+                f"<details{' open' if slug == 'software' else ''}>\n<summary><b>{name}</b> · {len(rows):,} open</summary>\n\n"
+                f"{_readme_table(spread(rows, README_ROWS, 2))}\n\n[All {len(rows):,} {name} jobs →]({SITE}/{slug}/)\n</details>"
+            )
+    blocks = {
+        "NUMBERS": f"**{stats['listed']:,} jobs today**, picked from {stats['openings']:,} openings on {stats['boards']:,} career pages. Updated {stats['date']}.",
+        "AGE": f"**{stats['old_share']}%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer {date.fromisoformat(stats['date']).year + 1}”.",
+        "SHARE": f"**{stats['fake_share']}%** of the “entry-level” and “junior” jobs we could judge ask for 2 or more years of experience.",
+        "JOBS": "\n\n".join(sections),
+        "WALL": _wall_md(wall(table)[:10]),
+    }
+    text = path.read_text()
+    for name, body in blocks.items():
+        text, hits = re.subn(rf"(<!-- {name} -->).*?(<!-- /{name} -->)", lambda m: f"{m[1]}\n{body}\n{m[2]}", text, flags=re.S)
+        assert hits == 1, f"README lost its {name} block"
+    text = re.sub(r"(?<=github\.com/)[\w-]+(?=/actually-entry-level)", OWNER, text)
+    text = re.sub(r"(?<=//)[\w-]+(?=\.github\.io/actually-entry-level)|(?<=%2F%2F)[\w-]+(?=\.github\.io%2F)", OWNER.lower(), text)
+    path.write_text(text)
+
+
+def bar(stats):
+    """How long starter jobs have been open, as an SVG. It paints its own background, because it follows the system theme and GitHub's can differ."""
+    split = 440 - 440 * stats["old"] / (stats["titles"] or 1)
+    old = stats["old_share"]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="480" role="img" aria-label="Of {stats['titles']:,} junior, new-grad and intern jobs on company pages, {old}% were posted more than 90 days ago">
+<style>text{{font:17px system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#1c1b18}}.b{{font-size:25px;font-weight:700}}.bg{{fill:#fbfaf6;stroke:#dedbd0}}@media(prefers-color-scheme:dark){{text{{fill:#f1eee5}}.bg{{fill:#171613;stroke:#36332b}}}}</style>
+<rect class="bg" x=".5" y=".5" width="479" height="147" rx="8"/>
+<text x="20" y="32">{stats['titles']:,} junior, new-grad and intern jobs</text>
+<rect x="20" y="48" width="{max(split - 2, 0):.1f}" height="34" rx="4" fill="#1a7f4b"/><rect x="{split + 22:.1f}" y="48" width="{max(438 - split, 0):.1f}" height="34" rx="4" fill="#d1483a"/>
+<text class="b" x="20" y="112">{100 - old}%</text><text class="b" x="460" y="112" text-anchor="end">{old}%</text>
+<text x="20" y="134">posted in the last 90 days</text><text x="460" y="134" text-anchor="end">older than 90 days</text>
+</svg>
+"""
+
+
+def feed(title, url, jobs):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    entries = "".join(
+        f"<entry><id>{escape(j['url'])}</id><title>{escape(j['company'])}: {escape(j['title'])}</title><link href=\"{escape(j['url'])}\"/>"
+        f"<updated>{j['posted']}T00:00:00Z</updated><summary>{escape(' · '.join(filter(None, [_where(j, 90), j['pay']])))}</summary></entry>\n"
+        for j in jobs
+    )
+    return (
+        f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><id>{url}</id><title>{escape(title)}</title>'
+        f'<link href="{url}"/><link rel="self" href="{url}feed.xml"/><updated>{now}</updated><author><name>Actually Entry-Level</name></author>\n{entries}</feed>\n'
+    )
+
+
+def _row_html(job):
+    tags = "".join(f"<i>{t}</i>" for t in [job["pay"] and escape(job["pay"]), job["remote"] and "Remote", job["no_visa"] and ("US citizens only" if federal(job) else "No visa sponsorship")] if t)
+    more = "".join(f"<a href=\"{escape(j['url'])}\" rel=\"nofollow noopener\">{escape(_where(j, 70) or j['title'])}</a>" for j in job["also"])
+    return (
+        f"<li><a href=\"{escape(job['url'])}\" rel=\"nofollow noopener\"><b>{escape(job['title'])}</b><span>{escape(' · '.join(filter(None, [job['company'], _where(job, 70)])))}</span></a>"
+        f"<p>{tags}<time datetime=\"{job['posted']}\">{_day(job['posted'])}</time></p>"
+        f"{f'<details><summary>+{len(job["also"])} more posting{"s" * (len(job["also"]) > 1)}</summary>{more}</details>' if more else ''}</li>"
+    )
+
+
+def _page(template, depth, title, description, path, body):
+    root = "../" * depth
+    nav = "".join(f'<a href="{root}{slug}/">{escape(name)}</a>' for slug, name in FIELD_NAMES.items())
+    values = {"TITLE": escape(title), "DESCRIPTION": escape(description), "URL": f"{SITE}/{path}", "ROOT": root, "NAV": nav, "BODY": body, "SITE": SITE, "REPO": REPO}
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
+
+
+def site(docs: Path, template: str, jobs, stats, table):
+    pages = {}
+    here = unique(listed(jobs))
+    options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in FIELD_NAMES.items())
+    pages[""] = (
+        "Entry-level jobs that are actually entry-level",
+        f"{stats['listed']:,} junior, new-grad and intern jobs from {stats['boards']:,} company career pages, most of them read every day. The bot leaves out old ads and the ones that ask for 2+ years of experience.",
+        f"""<h1>Entry-level jobs that are <em>actually</em> entry-level.</h1>
+<p class="lead">A bot reads {stats['boards']:,} career pages, most of them every day. It keeps the junior, new-grad and intern jobs, and leaves out old ads and the ones that want 2+ years of experience. {stats['listed']:,} are left. Links go to the original posting.</p>
+<form id="filters" role="search"><input type="search" name="q" placeholder="Title, company or city" aria-label="Search jobs"><select name="field" aria-label="Field"><option value="">All fields</option>{options}</select>
+<select name="kind" aria-label="Type"><option value="">Any type</option><option value="entry">Jobs</option><option value="intern">Internships</option></select>
+<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select>
+<label><input type="checkbox" name="visa"> Hide “no visa”</label></form><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
+<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(here, 60)))}</ol><button id="more" hidden>Show more</button><script src="app.js" defer></script>""",
+    )
+    for slug, name in FIELD_NAMES.items():
+        rows = [j for j in here if j["field"] == slug]
+        pages[f"{slug}/"] = (
+            f"{name}: real entry-level jobs",
+            f"{len(rows):,} entry-level {name.lower()} jobs and internships from company career pages. The bot leaves out the ones that ask for 2+ years of experience. Updated {stats['date']}.",
+            f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}">Search and filter</a><a href="feed.xml">RSS</a></p><ol id="jobs">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
+            + (f'<p>These are the first {FIELD_ROWS}. <a href="../?field={slug}&amp;place=">See all {len(rows):,}</a></p>' if len(rows) > FIELD_ROWS else ""),
+        )
+    offenders = "".join(
+        f"<tr><th scope=\"row\">{escape(name)}</th><td>{row['fake']} of {row['fake'] + row['real']}</td><td><a href=\"{escape(row['worst']['url'])}\" rel=\"nofollow noopener\">{escape(row['worst']['title'])}</a><q>{escape(row['worst']['evidence'])}</q></td></tr>"
+        for name, row in wall(table)[:100]
+    )
+    pages["wall/"] = (
+        "“Entry-level” jobs that want 2+ years of experience",
+        "Companies with the most entry-level titles that ask for years of experience, quoted from their own postings.",
+        f"""<h1>These “entry-level” jobs want 2+ years.</h1><p class="lead">{stats['fake_share']}% of the postings titled “entry-level”, “junior” or “new grad” that we could judge require 2 or more years of experience. These companies have the most. Every quote is from the linked posting. A bot picked them, so some may be wrong: <a href="https://github.com/{REPO}/issues/new?template=wrong-verdict.yml">report a mistake</a>.</p>
+<table><thead><tr><th>Company</th><th>Want 2+ years</th><th>In their own words</th></tr></thead><tbody>{offenders}</tbody></table>""",
+    )
+    for path, (title, description, body) in pages.items():
+        folder = docs / path
+        folder.mkdir(exist_ok=True)
+        (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body))
+        if path != "wall/":
+            rows = [j for j in here if not path or j["field"] == path[:-1]]
+            rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)
+            (folder / "feed.xml").write_text(feed(title, f"{SITE}/{path}", rows))
+    urls = "".join(f"<url><loc>{SITE}/{path}</loc><lastmod>{stats['date']}</lastmod></url>" for path in pages)
+    (docs / "age.svg").write_text(bar(stats))
+    (docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    (docs / "search.json").write_text(_search(here))
+    (docs / "api" / "companies.json").write_text(_lines({n: {k: r[k] for k in ("real", "fake", "score")} for n, r in sorted(table.items())}))
+    (docs / "api" / "stats.json").write_text(json.dumps(stats, indent=1) + "\n")
+
+
+def _search(rows):
+    """What the search box needs and nothing else: api/jobs.json is several times larger."""
+    place = lambda j: [j["posted"], j["url"], j["where"], j["pay"], near(j) | j["remote"] << 1 | j["no_visa"] << 2 | federal(j) << 3]
+    return "[\n" + ",\n".join(
+        json.dumps([j["title"], j["company"], j["field"], j["kind"], [place(k) for k in (j, *j["also"])]], ensure_ascii=False, separators=(",", ":")) for j in rows
+    ) + "\n]\n"
+
+
+def _lines(mapping):
+    return "{\n" + ",\n".join(f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(v)}" for k, v in mapping.items()) + "\n}\n"
+
+
+def report(jobs, stats, table, today: date):
+    """Notes for the Monday release, which GitHub sends to everyone watching the repo."""
+    week = [j for j in unique(j for j in listed(jobs) if near(j)) if (today - date.fromisoformat(j["posted"])).days <= 7]
+    paid = spread([j for j in week if j["pay"] not in ("", "Unpaid")] or week, 15, 2)
+    return (
+        f"**{len(week):,} new real entry-level openings** in the US or remote this week. {stats['listed']:,} open worldwide.\n\n"
+        f"**{stats['old_share']}%** of junior, new-grad and intern jobs on company pages went up more than 90 days ago.\n\n### Fresh, with pay listed\n\n{_readme_table(paid)}\n\n"
+        f"### This week's wall\n\n{_wall_md(wall(table)[:5])}\n\n[Search everything]({SITE}/)\n"
+    )

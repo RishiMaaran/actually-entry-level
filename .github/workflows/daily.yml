@@ -1,0 +1,38 @@
+name: daily
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Publish even if a lot of postings disappeared
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency: daily
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 270
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover tests
+      - run: python3 -u -m bot ${{ inputs.accept && '--accept' || '' }}
+        timeout-minutes: 210 # a step that runs out of time counts as failed; a job would count as cancelled
+      - run: ./publish.sh
+        timeout-minutes: 40
+      # One open issue while the update is broken, closed by the first run that works.
+      - if: failure()
+        run: |
+          [ -n "$(gh issue list --label broken --json number --jq '.[].number')" ] ||
+            gh issue create --label broken --assignee "$GITHUB_REPOSITORY_OWNER" --title "The daily update is broken" \
+              --body "$(cat problem.txt 2>/dev/null || echo "The site still shows the last good data.") Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - run: |
+          gh issue list --label broken --json number --jq '.[].number' |
+            xargs -r -I{} gh issue close {} --comment "Working again."

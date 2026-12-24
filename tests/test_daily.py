@@ -1,0 +1,126 @@
+import contextlib
+import io
+import tempfile
+import unittest
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from unittest import mock
+
+from bot import __main__ as bot
+from bot.__main__ import is_stale, record
+
+
+class StaleTest(unittest.TestCase):
+    def test_year_in_title(self):
+        december, june = date(2026, 12, 24), date(2026, 6, 1)
+        for title, posted, today, stale in (
+            ("Summer 2027 Intern", "2026-05-01", december, False),
+            ("New Grad 2026/2027", "2026-05-01", december, False),
+            ("Summer 2026 Intern", "2026-05-01", december, True),
+            ("Summer 2026 Intern", "2026-12-20", december, False),
+            ("Summer 2026 Intern", "2026-01-05", june, False),
+            ("Summer 2025 Intern", "2026-12-20", december, True),
+            ("Junior Developer", "2026-05-01", december, True),
+            ("Junior Developer", "2026-12-20", december, False),
+            ("Junior Developer (req 120271)", "2026-05-01", december, True),
+        ):
+            with self.subTest(title=title, posted=posted, today=today):
+                self.assertEqual(is_stale(title, posted, today), stale)
+
+
+class WeeklyTest(unittest.TestCase):
+    """main() over several days, with made-up boards and no network."""
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root / "data").mkdir()
+        (root / "data" / "blocked.csv").write_text("ats,slug\n")
+        paths = {"API": "docs/api", "BOARDS": "data/boards.csv", "BLOCKED": "data/blocked.csv", "HISTORY": "data/history.csv", "RULES": "data/rules.sha256", "PROBLEM": "problem.txt"}
+        for name, path in paths.items():
+            self.enterContext(mock.patch.object(bot, name, root / path))
+        self.enterContext(mock.patch.object(bot, "discover", lambda known: []))
+        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+
+    def day(self, today, answer):
+        """Run one day; answer(board) gives the titles on that board. Returns (boards read, postings, stats)."""
+        asked = []
+
+        def scan(boards, known):
+            for board in boards:
+                asked.append(board["slug"])
+                titles = answer(board)
+                yield board, len(titles), [
+                    {"id": f"{board['slug']}-{title}", "title": title, "url": "https://e.com", "where": "", "company": "", "posted": today.isoformat(), "rev": "", "description": "Hi."}
+                    for title in titles
+                ]
+
+        clock = mock.Mock(now=lambda zone: datetime(today.year, today.month, today.day))
+        with mock.patch.object(bot, "scan", scan), mock.patch.object(bot, "datetime", clock), mock.patch.object(bot, "publish") as publish:
+            bot.main()
+        return asked, bot.load(), publish.call_args[0][1]
+
+    def test_posting_stays_until_its_board_is_read_again(self):
+        bot.BOARDS.write_text("ats,slug,name,fails\nworkable,acme,Acme,0\nlever,other,Other,0\n")
+        today, jobs = date(2026, 12, 21), {}
+        while "acme-Junior Cook" not in jobs:
+            asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"])
+            today += timedelta(days=1)
+        only_other = lambda board: ["Junior Cook"] if board["slug"] == "other" else []
+        for _ in range(6):
+            bot.RULES.write_text("changed")  # new rules must not lose the boards that wait
+            asked, jobs, stats = self.day(today, only_other)
+            self.assertEqual(asked, ["other"])
+            self.assertIn("acme-Junior Cook", jobs)
+            self.assertEqual((stats["boards"], stats["openings"]), (2, 2))
+            self.assertFalse(bot.PROBLEM.exists())
+            today += timedelta(days=1)
+        asked, jobs, stats = self.day(today, only_other)
+        self.assertCountEqual(asked, ["acme", "other"])
+        self.assertNotIn("acme-Junior Cook", jobs)
+        self.assertEqual((stats["boards"], stats["openings"]), (1, 1))
+
+    def test_new_board_is_read_on_the_day_it_is_added(self):
+        for i in range(7):  # whatever its day of the week is
+            bot.BOARDS.write_text("ats,slug,name,fails\nlever,other,Other,0\n")
+            with mock.patch.object(bot, "discover", lambda known: [("workable", "acme", "Acme")]):
+                asked, jobs, stats = self.day(date(2026, 12, 21) + timedelta(days=i), lambda board: ["Junior Cook"])
+            self.assertCountEqual(asked, ["acme", "other"])
+            self.assertIn("acme-Junior Cook", jobs)
+
+    def test_losing_all_of_todays_share_is_noticed(self):
+        bot.BOARDS.write_text("ats,slug,name,fails\n" + "".join(f"lever,l{i},L{i},0\n" for i in range(20)) + "".join(f"workable,w{i},W{i},0\n" for i in range(210)))
+        today = date(2026, 12, 21)
+        for _ in range(7):
+            asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"])
+            today += timedelta(days=1)
+        self.assertEqual(len(jobs), 230)
+        asked, jobs, stats = self.day(today, lambda board: ["Junior Cook"] if board["ats"] == "lever" else [])
+        self.assertEqual((len(jobs), stats["openings"]), (230, 230))
+        self.assertIn("workable", bot.PROBLEM.read_text())
+
+
+class FederalTest(unittest.TestCase):
+    def record(self, ats, description):
+        job = {"id": "x", "title": "Office Clerk", "url": "https://e.com", "where": "", "company": "", "posted": "2026-01-05", "rev": "", "kind": "entry"}
+        return record({**job, "description": description}, {"ats": ats, "slug": "all", "name": "A"}, None, date(2026, 12, 24))
+
+    def test_citizens_only_when_the_posting_says_so(self):
+        for text, no_visa in (
+            ("Six months of general experience.", False),
+            ("Work for U.S. Citizenship and Immigration Services.", False),
+            ("You must be a U.S. Citizen to apply for this job.", True),
+            ("Must be U.S. Citizen or U.S. National.", True),
+            ("Non-citizens may only be appointed when it is not possible to recruit qualified citizens in accordance with VA Policy.", True),
+            ("Must be a U.S. Citizen or U.S National. International students on valid visas may participate if they meet applicable requirements.", False),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.record("usajobs", text)["no_visa"], no_visa)
+        self.assertFalse(self.record("lever", "Help the team.")["no_visa"])
+
+    def test_old_federal_posting_is_still_open(self):
+        self.assertFalse(self.record("usajobs", "")["stale"])
+        self.assertTrue(self.record("lever", "")["stale"])
+
+
+if __name__ == "__main__":
+    unittest.main()

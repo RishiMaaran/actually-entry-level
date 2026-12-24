@@ -1,0 +1,18 @@
+name: Wrong verdict
+description: A job was judged wrong, or a company is on the wall by mistake.
+title: "Wrong: "
+labels: [wrong-verdict]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the posting
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What does the posting really ask for?
+      description: Paste the line about experience.
+    validations:
+      required: true

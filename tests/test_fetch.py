@@ -1,0 +1,189 @@
+import contextlib
+import io
+import threading
+import time
+import unittest
+from collections import Counter
+from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest import mock
+
+from bot import fetch, grow
+
+
+class Api(BaseHTTPRequestHandler):
+    """A job board API that misbehaves in the way its path names."""
+
+    calls = Counter()
+
+    def do_GET(self):
+        Api.calls[self.path] += 1
+        case = self.path.strip("/").split("-")[0]
+        if case == "gone" or (case == "limited" and Api.calls[self.path] < 3) or case == "broken":
+            self.send_response({"gone": 404, "limited": 429, "broken": 500}[case])
+            self.send_header("Retry-After", "0")
+            self.end_headers()
+            return
+        self.send_response(200)
+        if case == "cut":
+            self.send_header("Content-Length", "500")
+        self.end_headers()
+        with contextlib.suppress(OSError):  # the bot hung up
+            for _ in range(20 if case == "drip" else 0):
+                self.wfile.write(b" ")
+                time.sleep(0.05)
+            self.wfile.write(b"<html>moved</html>" if case == "html" else b'{"jobs": []}')
+
+    def log_message(self, *args):
+        pass
+
+
+class FetchTest(unittest.TestCase):
+    def setUp(self):
+        Api.calls.clear()
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Api)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.url = f"http://127.0.0.1:{server.server_port}/"
+        real_sleep = time.sleep
+        for patch in (
+            mock.patch.object(fetch.time, "sleep", lambda s: real_sleep(min(s, 0.05))),
+            mock.patch.dict(fetch.MIN_GAP, dict.fromkeys(fetch.MIN_GAP, 0)),
+            mock.patch.dict(fetch._next, dict.fromkeys(fetch._next, 0.0)),
+            mock.patch.dict(fetch._give_up_at),
+            mock.patch.object(fetch, "_scan_ends", float("inf")),
+            mock.patch.object(fetch, "FIRST_PAUSE", 0.1),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            patch.__enter__()
+            self.addCleanup(patch.__exit__, None, None, None)
+
+    def scan(self, slugs, ats="lever"):
+        client = lambda slug, known: (1, fetch.get(self.url + slug, ats)["jobs"])
+        with mock.patch.dict(fetch.CLIENTS, {ats: client}):
+            return {board["slug"]: total for board, total, _ in fetch.scan([{"ats": ats, "slug": s} for s in slugs], {})}
+
+    def test_one_bad_board_does_not_touch_the_others(self):
+        with mock.patch.object(fetch, "ANSWER_LIMIT", 0.3):
+            got = self.scan(["ok", "gone", "html", "cut", "broken", "drip", "ok2"])
+        self.assertEqual(got, {"ok": 1, "gone": None, "html": -1, "cut": -1, "broken": -1, "drip": -1, "ok2": 1})
+
+    def test_rate_limit_is_waited_out(self):
+        self.assertEqual(self.scan(["limited"]), {"limited": 1})
+
+    def test_retry_after_zero_still_pauses(self):
+        started = time.monotonic()
+        self.scan(["limited"])
+        self.assertGreaterEqual(time.monotonic() - started, 0.3)  # 0.1, then 0.2
+
+    def test_every_board_gets_one_day_per_round(self):
+        days = [date(2026, 12, 24 + n) for n in range(7)]
+        for ats, times in (("workable", 1), ("lever", 7)):
+            for slug in ("acme", "Globex", "initech-1"):
+                self.assertEqual(sum(fetch.its_day({"ats": ats, "slug": slug}, day) for day in days), times)
+
+    def test_silent_source_is_given_up(self):
+        with mock.patch.object(fetch, "SILENCE_LIMIT", 0.2):
+            got = self.scan(["broken"] + [f"broken-{n}" for n in range(200)])
+        self.assertEqual(set(got.values()), {-1})
+        self.assertLess(sum(Api.calls.values()), 60)
+
+    def test_scan_stops_at_its_time_limit(self):
+        with mock.patch.object(fetch, "SCAN_LIMIT", -1):
+            self.assertEqual(self.scan(["ok"]), {"ok": -1})
+
+    def test_unsafe_postings_are_cleaned(self):
+        jobs = [{"title": "Junior \ud83d\x00Dev", "url": "https://a.example/1"}, {"title": "Junior Dev", "url": "javascript:alert(1)"}]
+        self.assertEqual(fetch._clean(jobs), [{"title": "Junior Dev", "url": "https://a.example/1"}])
+
+    def test_pay_says_per_what(self):
+        self.assertEqual(fetch._money(8000, 8000, "USD", "1 MONTH"), "$8,000/mo")
+        self.assertEqual(fetch._money(1, 1, "USD", "1 HOUR"), "")
+        self.assertEqual(fetch._money(500, 700, "USD", "per-week-salary"), "$500–$700/wk")
+        self.assertEqual(fetch._money(200, 200, "GBP", "1 DAY"), "£200/day")
+        self.assertEqual(fetch._money(21.23, 27.24, "USD", "Per Hour"), "$21.23–$27.24/hr")
+        self.assertEqual(fetch._money(60000, 70000, "USD", "Annual salary, 40 hour week"), "$60k–$70k")
+
+
+FEDERAL = {
+    "usajobsControlNumber": 1, "positionTitle": "Nursing Assistant", "positionOpeningStatus": "Accepting applications",
+    "hiringpaths": [{"hiringPath": "The public"}], "payScale": "GS", "minimumGrade": "04", "salaryType": "Per Year",
+    "minimumSalary": 40000, "maximumSalary": 50000, "hiringAgencyName": "Veterans Health Administration", "hiringDepartmentName": "VA",
+    "positionlocations": [{"positionLocationCity": "Waco", "positionLocationState": "Texas", "positionLocationCountry": "United States"}],
+    "positionOpenDate": "2026-12-01", "positionCloseDate": "2027-01-10",
+}
+
+
+class ClientTest(unittest.TestCase):
+    def test_usajobs_keeps_only_starter_jobs_outsiders_can_get(self):
+        rows = [
+            FEDERAL,
+            {**FEDERAL, "usajobsControlNumber": 2, "hiringpaths": [{"hiringPath": "Internal to an agency"}]},
+            {**FEDERAL, "usajobsControlNumber": 3, "minimumGrade": "12"},
+            {**FEDERAL, "usajobsControlNumber": 4, "positionOpeningStatus": "Job canceled"},
+            {**FEDERAL, "usajobsControlNumber": 5, "minimumGrade": "00", "hiringpaths": [{"hiringPath": "Students"}]},
+        ]
+        pages = {"StartPosition": {"paging": {"next": "/page2"}, "data": rows[:3]}, "page2": {"data": rows[3:]}, "announcementtext": {"data": [{"duties": "Help."}]}}
+        with mock.patch.object(fetch, "get", lambda url, ats: next(answer for key, answer in pages.items() if key in url)):
+            total, jobs = fetch.usajobs("all", {})
+        self.assertEqual(total, 4)
+        self.assertEqual([(job["id"], job["kind"], job["country"]) for job in jobs], [("us-1", "entry", "United States"), ("us-5", "intern", "United States")])
+
+    def test_unreadable_posting_keeps_its_old_verdict_and_is_asked_again(self):
+        def get(url, ats):
+            if "announcementtext" in url:
+                raise TimeoutError
+            return {"data": [FEDERAL, {**FEDERAL, "usajobsControlNumber": 2}]}
+
+        with mock.patch.object(fetch, "get", get), contextlib.redirect_stdout(io.StringIO()):
+            _, jobs = fetch.usajobs("all", {"us-1": {"rev": "2026-12-31"}})
+        self.assertEqual([(job["id"], job["rev"], "description" in job) for job in jobs], [("us-1", "2026-12-31", False)])
+
+    def test_workable_joins_the_places_of_one_posting(self):
+        item = {"title": "Junior Analyst", "shortcode": "A1", "url": "https://apply.workable.com/j/A1", "published_on": "2026-12-01", "state": None}
+        answer = {"jobs": [{**item, "city": "Toronto", "country": "Canada"}, {**item, "city": "Austin", "country": "United States"}]}
+        with mock.patch.object(fetch, "get", lambda url, ats: answer):
+            total, (job,) = fetch.workable("acme", {})
+        self.assertEqual((total, job["where"], job["country"]), (1, "Toronto, Canada · Austin, United States", "United States"))
+
+
+class GrowTest(unittest.TestCase):
+    def discover(self, issues, known, client):
+        sent = []
+
+        def github(method, path, body=None):
+            if method == "GET":
+                return issues
+            sent.append((path.split("/")[1], body))
+
+        with (
+            mock.patch.dict(grow.CLIENTS, dict.fromkeys(grow.CLIENTS, client)), mock.patch.object(grow, "_github", github),
+            mock.patch.dict(grow.os.environ, GH_TOKEN="x"), contextlib.redirect_stdout(io.StringIO()),
+        ):
+            return list(grow.issues(known)), sent
+
+    def test_issue_is_closed_only_after_its_board_was_saved(self):
+        issue = [{"number": 7, "body": "https://jobs.lever.co/acme"}]
+        self.assertEqual(self.discover(issue, set(), lambda slug, known: (1, [])), ([("lever", "acme", "acme (lever)")], []))
+        added, sent = self.discover(issue, {("lever", "acme")}, None)
+        self.assertEqual((added, len(sent)), ([], 2))
+
+    def test_one_failing_issue_does_not_block_the_next(self):
+        def client(slug, known):
+            if slug == "down":
+                raise TimeoutError
+            return 1, []
+
+        issues = [{"number": 1, "body": "https://jobs.lever.co/down"}, {"number": 2, "body": None}, {"number": 3, "body": "https://jobs.lever.co/acme"}]
+        added, sent = self.discover(issues, set(), client)
+        self.assertEqual([slug for _, slug, _ in added], ["acme"])
+        self.assertEqual({path for path, _ in sent}, {"2"})
+
+    def test_links_name_the_right_system_and_only_plain_slugs(self):
+        text = "https://jobs.lever.co/greenhousefoods https://apply.workable.com/acme/j/A1 https://jobs.lever.co/%2e%2e%2fx https://jobs.lever.co/a%0Ab https://boards.greenhouse.io/embed/job_board/js?for=acme"
+        self.assertEqual(grow.boards_in(text), [("lever", "greenhousefoods"), ("workable", "acme"), ("greenhouse", "acme")])
+
+
+if __name__ == "__main__":
+    unittest.main()
