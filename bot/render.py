@@ -71,13 +71,16 @@ def claims_entry(job):
 
 
 def companies(jobs):
-    """Per-company score over full-time titles that claim to be entry-level."""
-    table = defaultdict(lambda: {"real": 0, "fake": 0, "worst": None})
-    for job in unique(j for j in jobs if claims_entry(j) and j["verdict"] in ("real", "fake")):
+    """Per-company score over full-time titles that claim to be entry-level. Old ads count neither way."""
+    table = defaultdict(lambda: {"real": 0, "fake": 0, "worst": None, "ads": set()})
+    for job in unique(j for j in jobs if claims_entry(j) and j["verdict"] in ("real", "fake") and not j["stale"]):
         row = table[job["company"]]
         row[job["verdict"]] += 1
-        if job["verdict"] == "fake" and (not row["worst"] or job["years"] > row["worst"]["years"]):
-            row["worst"] = job
+        if job["verdict"] == "fake":
+            # Without the company name, so sister companies that post the same ad can be matched.
+            row["ads"].add((job["title"].lower().replace(job["company"].lower(), ""), job["evidence"].lower()))
+            if not row["worst"] or job["years"] > row["worst"]["years"]:
+                row["worst"] = job
     return {
         name: {**row, "score": round(100 * row["real"] / (row["real"] + row["fake"]))}
         for name, row in table.items()
@@ -86,7 +89,12 @@ def companies(jobs):
 
 def wall(table):
     rows = [(name, row) for name, row in table.items() if row["fake"] and row["real"] + row["fake"] >= WALL_MINIMUM]
-    return sorted(rows, key=lambda r: (-r[1]["fake"], r[1]["score"], r[0]))
+    shown, picks = set(), []
+    for name, row in sorted(rows, key=lambda r: (-r[1]["fake"], r[1]["score"], r[0])):
+        if not row["ads"] <= shown:  # an ad shared by sister companies shows once
+            picks.append((name, row))
+            shown |= row["ads"]
+    return picks
 
 
 def summary(jobs):
@@ -259,7 +267,7 @@ def site(docs: Path, template: str, jobs, stats, table):
     pages["wall/"] = (
         "“Entry-level” jobs that want 2+ years of experience",
         "Companies with the most entry-level titles that ask for years of experience, quoted from their own postings.",
-        f"""<h1>These “entry-level” jobs want 2+ years.</h1><p class="lead">{stats['fake_share']}% of the postings titled “entry-level”, “junior” or “new grad” that we could judge require 2 or more years of experience. These companies have the most. Every quote is from the linked posting. A bot picked them, so some may be wrong: <a href="https://github.com/{REPO}/issues/new?template=wrong-verdict.yml">report a mistake</a>.</p>
+        f"""<h1>These “entry-level” jobs want 2+ years.</h1><p class="lead">{stats['fake_share']}% of the postings titled “entry-level”, “junior” or “new grad” that we could judge require 2 or more years of experience. These companies have the most, not counting old ads. Every quote is from the linked posting. A bot picked them, so some may be wrong: <a href="https://github.com/{REPO}/issues/new?template=wrong-verdict.yml">report a mistake</a>. Fix the posting and the bot takes you off after it reads the page again.</p>
 <table><thead><tr><th>Company</th><th>Want 2+ years</th><th>In their own words</th></tr></thead><tbody>{offenders}</tbody></table>""",
     )
     for path, (title, description, body) in pages.items():
