@@ -3,7 +3,7 @@
 **Open entry-level jobs and internships in every field, straight from company career pages.** Every day a bot reads thousands of those pages, checks each junior, new-grad and intern posting, and leaves out old ads and the ones that ask for 2 or more years of experience.
 
 <!-- NUMBERS -->
-**5,789 jobs today**, picked from 353,212 openings on 12,402 career pages. Updated 2026-12-24.
+**5,806 jobs today**, picked from 356,638 openings on 12,574 career pages. Updated 2026-12-24.
 <!-- /NUMBERS -->
 
 ### [Search all of them →](https://rishimaaran.github.io/actually-entry-level/)
@@ -32,12 +32,12 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | San Francisco Campus for Jewish Living | [Junior IT Service Desk Analyst](https://job-boards.greenhouse.io/sanfranciscocampusforjewishliving/jobs/4562230009)  | 302 Silver Ave. San Francisco, CA 94112 |  | Dec 23 |
 | Overview Energy | [Embedded Systems Intern](https://jobs.ashbyhq.com/overviewenergy/c6f13e87-c70c-411d-9bd3-7d3484c56849) 🚫 | Ashburn HQ |  | Dec 23 |
 | Companial | [Partner Technology Strategist – AI &amp; Azure (junior)](https://jobs.lever.co/companial/81cddd50-ac7a-4e04-915b-cec515815b06) 🌍 | remote |  | Dec 22 |
-| Tapestry | [2027 Intern, Software Engineering (Backend)](https://job-boards.greenhouse.io/tapestryenergy/jobs/8995772002)  | New York, NY |  | Dec 22 |
 | Element Biosciences | [Embedded System Intern](https://job-boards.greenhouse.io/elementbiosciences/jobs/6293629004)  | San Diego - Headquarters |  | Dec 22 |
 | Shield | [Engineer I, Software Test and Automation - New Grad - 6218](https://jobs.ashbyhq.com/shield/976ac0eb-06e7-498d-aa19-065ae4b6225d)  | San Diego, CA, US · Arlington, VA, US | $77k–$116k | Dec 22 |
 | T-Rex Solutions | [Junior Java Developer](https://www.trexsolutionsllc.com/current-opportunities-at-trex/?gh_jid=8996229002) 🌍 🚫 | 100% Remote |  | Dec 21 |
 | Element Biosciences | [Software Development Intern](https://job-boards.greenhouse.io/elementbiosciences/jobs/6293648004)  | San Diego - Headquarters |  | Dec 21 |
 | CyberMedia Technologies | [Junior Software Developer/Cobol Developer](https://job-boards.greenhouse.io/cybermediatechnologies/jobs/5517676008) 🚫 | Cleveland, Ohio |  | Dec 21 |
+| The New York Times | [Program Operations Intern, Global Security](https://job-boards.greenhouse.io/thenewyorktimes/jobs/4766224005)  | New York, NY | $20/hr | Dec 21 |
 
 [All 522 Software jobs →](https://rishimaaran.github.io/actually-entry-level/software/)
 </details>
@@ -64,7 +64,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 </details>
 
 <details>
-<summary><b>Design & Creative</b> · 182 open</summary>
+<summary><b>Design & Creative</b> · 183 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -81,7 +81,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | M Booth | [Summer 2027 Intern, Creative](https://job-boards.greenhouse.io/mbooth/jobs/8987757002)  | New York, NY |  | Dec 18 |
 | LS3P | [2027 Summer Intern - Architecture](https://www.ls3p.com/openpositions/?gh_jid=5320601007)  | Raleigh, North Carolina, United States +10 more |  | Dec 18 |
 
-[All 182 Design & Creative jobs →](https://rishimaaran.github.io/actually-entry-level/design/)
+[All 183 Design & Creative jobs →](https://rishimaaran.github.io/actually-entry-level/design/)
 </details>
 
 <details>
@@ -148,7 +148,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 </details>
 
 <details>
-<summary><b>Hardware & Engineering</b> · 884 open</summary>
+<summary><b>Hardware & Engineering</b> · 886 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -165,11 +165,11 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Overview Energy | [Mechanical Engineering Intern](https://jobs.ashbyhq.com/overviewenergy/15c4733e-c3ac-43c1-8cf6-d2442b67b0aa) 🚫 | Ashburn HQ |  | Dec 23 |
 | REGENT | [Hydrodynamics Engineering Intern](https://jobs.ashbyhq.com/REGENT/0c5d1546-fe85-400b-9b6e-834f96f89130)  | North Kingstown, Rhode Island, USA |  | Dec 23 |
 
-[All 884 Hardware & Engineering jobs →](https://rishimaaran.github.io/actually-entry-level/engineering/)
+[All 886 Hardware & Engineering jobs →](https://rishimaaran.github.io/actually-entry-level/engineering/)
 </details>
 
 <details>
-<summary><b>Health & Science</b> · 350 open</summary>
+<summary><b>Health & Science</b> · 352 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -186,11 +186,11 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Agricultural Research Service | [Biological Science Laboratory Technician](https://www.usajobs.gov/job/897542800) 🚫 | Madison, Wisconsin, United States +1 more | $50k–$73k | Dec 22 |
 | One Medical | [Phlebotomist Trainee/Medical Receptionist](http://www.onemedical.com/careers/all-departments/8510004?gh_jid=8510004)  | Miami, FL |  | Dec 22 |
 
-[All 350 Health & Science jobs →](https://rishimaaran.github.io/actually-entry-level/health-science/)
+[All 352 Health & Science jobs →](https://rishimaaran.github.io/actually-entry-level/health-science/)
 </details>
 
 <details>
-<summary><b>Business & Operations</b> · 949 open</summary>
+<summary><b>Business & Operations</b> · 950 open</summary>
 
 | Company | Job | Where | Pay | Posted |
 |:--|:--|:--|:--|:--|
@@ -207,7 +207,7 @@ Free, no account. Links go straight to the original posting. Star the repo to fi
 | Centers for Medicare &amp; Medicaid Services | [Budget Analyst](https://www.usajobs.gov/job/897763600) 🚫 | Woodlawn, Maryland, United States | $58k–$92k | Dec 23 |
 | U.S. Census Bureau | [Clerk](https://www.usajobs.gov/job/897613800) 🚫 | Charlestown, Indiana, United States | $37k–$47k | Dec 23 |
 
-[All 949 Business & Operations jobs →](https://rishimaaran.github.io/actually-entry-level/business/)
+[All 950 Business & Operations jobs →](https://rishimaaran.github.io/actually-entry-level/business/)
 </details>
 <!-- /JOBS -->
 
