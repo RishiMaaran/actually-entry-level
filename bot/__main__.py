@@ -6,23 +6,26 @@ import json
 import random
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import alerts, classify, render, skills, who
-from .fetch import DAYS_PER_ROUND, its_day, scan
+from . import alerts, classify, render, seasons, skills, who
+from .fetch import _money, DAYS_PER_ROUND, its_day, scan
 from .grow import discover
 
 ROOT = Path(__file__).parent.parent
 API = ROOT / "docs" / "api"
 BOARDS = ROOT / "data" / "boards.csv"
 BLOCKED = ROOT / "data" / "blocked.csv"  # boards to leave out for good: companies that asked, mass-posted ads, boards that are not public or have dead links
+SEASONS = ROOT / "data" / "seasons.csv"  # when each internship opened and closed, for next year
 HISTORY = ROOT / "data" / "history.csv"
 RULES = ROOT / "data" / "rules.sha256"
 PROBLEM = ROOT / "problem.txt"  # what publish.sh reports after the rest is online
 ALERTS = ROOT / "alerts.json"  # what bot/alerts.py mails out after the site is online
 STALE_DAYS = 90  # open longer than this: probably a ghost job
+OLDEST = 300  # too old even for a title that names an upcoming year
+OFTEN_REFUSES = {"workday"}  # turns most of GitHub's computers away, so a day without it is normal and not a broken run
 DEAD_AFTER = 7  # days a board may be missing before it is only checked on Sundays
 
 _STATES = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
@@ -62,12 +65,15 @@ def is_us(job) -> bool:
 
 def is_stale(title, posted, today) -> bool:
     """A year in the title says more than the posting date: "Summer 2027 Intern" opens a year ahead."""
+    age = (today - date.fromisoformat(posted)).days
+    if age > OLDEST:
+        return True
     year = max(map(int, re.findall(r"(?<!\d)20\d\d(?!\d)", title)), default=None)
     if year and year >= (today + timedelta(days=120)).year:  # in December, this year's jobs are not upcoming
         return False
     if year and year < today.year:
         return True
-    return (today - date.fromisoformat(posted)).days > STALE_DAYS
+    return age > STALE_DAYS
 
 
 def _iso(text) -> str:
@@ -75,27 +81,186 @@ def _iso(text) -> str:
     return m[0] if m else ""
 
 
-_HOURLY = re.compile(r"\$\s?(\d{2,3}(?:\.\d+)?)(?:\s?USD)?(?:\s*(?:-|–|—|to|and)\s*\$?\s?(\d{2,3}(?:\.\d+)?))?(?:\s?USD)?\s*(?:per|an|/|a)\s?-?\s?(?:hour|hr)\b", re.I)
+_NUMBER = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b)?"
+_SIGN = r"(?:(?:US|CA?)?[$€£]|\b(?:USD|CAD|EUR|GBP)\b\s?\$?)"
+_CODE = r"(?:\s?(USD|CAD|EUR|GBP)\b)?"
+_PER = r"(?:\s*\(?(?:/\s?(?:per )?|\b(?:per|an?|each)\b[ -]?)\s?(hour|hr|week|wk|bi-?weekly|month|mo|year|yr|annum)\b\.?|\s*[/,(]?\s?(hourly|weekly|bi-?weekly|monthly|annually|annual|yearly)\b)?"
+_AMOUNT = re.compile(rf"({_SIGN})\s?{_NUMBER}{_CODE}{_PER}(?:\s*(?:-|–|—|to\b|and\b)\s*{_SIGN}?\s?{_NUMBER}{_CODE}{_PER})?", re.I)
+_PAY_CUE = re.compile(r"\b(?:pay|pays|(?<!-)paid|salary|(?<!incentive )compensation|wages?|remuneration|(?:hourly|monthly|weekly|base|program) (?:rate|range))\b", re.I)
+_PERIOD = re.compile(r"\b(?:hourly|weekly|monthly|annual(?:ly|ized)?|yearly)\b", re.I)
+# Money that is not the wage: extras before or after the amount, and what a company earned, raised or manages.
+_NOT_PAY = re.compile(
+    r"\b(?:stipends?|bonus(?:es)?|allowances?|reimburs\w*|tuition|housing|rent|relocat\w*|401|insurance|rais(?:ed|ing)|revenues?|funding|valuation|sales|assets|budgets?|donat\w*|equity|stock|commissions?|differentials?|premiums?"
+    r"|referrals?|scholarships?|coverage|lifetime|fees?|costs?|sav(?:e|ings)|bill(?:ed|ing)|overtime|experienced|senior|per diem|meals?|vouchers?|OTE|up to|minimum wage|contribut\w*|match(?:ing)?|earning potential|incentives?|typically|clients?|customers?)\b", re.I
+)
+_AFTER_NOT_PAY = re.compile(r"^[\s(,-]{0,3}(?:[mb]n?\b|(?:SGD|AUD|NZD|HKD|MXN)\b|million|billion|trillion|%|(?!plus|and|with)(?:[\w-]+ ){0,2}(?:stipends?|bonus(?:es)?|allowances?|reimbursement|differentials?|funding|raised|OTE|commissions?|insurance)\b|(?:paid )?training|\(training|per (?:point|visit|day|semester|unit)|for (?:housing|rent|meals|relocation|travel))", re.I)
+_LIKELY = {"hour": (10, 200), "week": (200, 7000), "biweek": (500, 14000), "month": (500, 25000), "year": (18000, 500000)}  # outside of this it is something else
 
 
-def hourly(text) -> str:
-    """An hourly wage named in the ad itself, for the systems that have no pay field."""
-    found = [(float(m[1]), float(m[2] or m[1])) for m in _HOURLY.finditer(text)]
-    found = [f for f in found if 10 <= f[0] <= f[1] <= 200]
+def _period(text) -> str:
+    text = (text or "").lower()
+    return "hour" if text[:1] == "h" else "biweek" if text[:2] == "bi" else "week" if text[:1] == "w" else "month" if text[:1] == "m" else "year" if text else ""
+
+
+def pay_in(text) -> str:
+    """The pay named in the ad itself, for the systems that have no pay field. Extras and company figures do not count."""
+    found, last = [], ""
+    for line in classify.to_lines(text):
+        for m in _AMOUNT.finditer(line):
+            sign, low, low_k, code, per, per_ly, high, high_k, high_code, high_per, high_ly = m.groups()
+            before = line[: m.start()][-120:]
+            if len(re.findall(r"\w+", before)) < 4 and not _PAY_CUE.search(before) and len(last) < 90:
+                before = f"{last} {before}"  # "Pay range:" on a line of its own
+            cues = list(_PAY_CUE.finditer(before))
+            period = _period(high_per or high_ly or per or per_ly)
+            about = before[cues[-1].start() :] if cues else before
+            if period == "hour":  # "a stipend of $24/hour" is a wage
+                about = about.replace("stipend", "")
+            if _NOT_PAY.search(about) or _AFTER_NOT_PAY.match(line[m.end() :]):
+                continue
+            if not cues and period != "hour":
+                continue
+            low, high = float(low.replace(",", "")), float((high or low).replace(",", ""))
+            if high_k and not low_k and low < 1000:  # "$100-120K"
+                low_k = high_k
+            low, high = low * (1000 if low_k else 1), high * (1000 if high_k or (low_k and not m[7]) else 1)
+            if not period:
+                said = _PERIOD.findall(before)
+                period = _period(said[-1]) if said else "year" if low >= 20000 else ""
+            if period and _LIKELY[period][0] <= low <= high <= min(_LIKELY[period][1], 5 * low):
+                sign = sign.upper()
+                after = re.match(r"[\s(]{1,2}(USD|CAD|EUR|GBP)\b", line[m.end() :])  # "$20 - $30/hr (CAD)"
+                currency = high_code or code or (after and after[1]) or ("CAD" if sign[0] == "C" else "EUR" if "€" in sign else "GBP" if "£" in sign else sign[:3] if sign[0] in "EG" else "USD")
+                found.append((period, currency.upper(), low, high))
+        last = line
     if not found:
         return ""
-    low, high = round(min(f[0] for f in found)), round(max(f[1] for f in found))
-    return f"${low}/hr" if low == high else f"${low}–${high}/hr"
+    period, currency = found[0][:2]
+    same = [f for f in found if f[:2] == (period, currency)]
+    return _money(min(f[2] for f in same), max(f[3] for f in same), currency, {"biweek": "bi-week"}.get(period, period))
+
+
+_STATE_CODES = dict(zip(
+    "alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada"
+    "|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|district of columbia".split("|"),
+    _STATES.lower().split("|"),
+))
+_PROVINCES = {"ontario", "on", "quebec", "québec", "qc", "british columbia", "bc", "alberta", "ab"}
+_REGIONS = {*_STATE_CODES.values(), *_PROVINCES, *"canada|united kingdom|uk|england|ireland|germany|france|netherlands|spain|italy|switzerland|poland|israel|india|japan|china|australia|brazil|mexico".split("|")}
+_LEGAL = re.compile(r"\b(?:incorporated|inc|llc|llp|lp|ltd|limited|plc|gmbh|corp|corporation|co|company|holdings?|technologies|technology|group|usa|us|the)\b")
+_SEASON = re.compile(r"\b(summer|winter|spring|fall|autumn)\b(?:\s*['’]?(\d\d)\b)?|\b20(\d\d)\b|['’](\d\d)\b")
+_KIND = re.compile(r"\b(?:(intern)(?:ship)?s?|co-?op)\b")
+_VAGUE = re.compile(r"\bunited states(?: of america)?\b|\busa?\b|\bu\.s\.(?:a\.)?|\b(?:remote|hybrid|on-?site|in-?office|(?:multiple|various|several) locations|locations?|flexible|anywhere|virtual|hq|headquarters|corporate|hub|office|nationwide)\b")
+
+
+def _words(text) -> str:
+    text = re.sub(r"['’]|&|\s\+\s|\band\b", lambda m: "" if m[0] in "'’" else " ", text)
+    return " ".join(re.findall(r"[^\W_]+(?:\+\+|#)?", text))  # C, C++ and C# are different jobs
+
+
+def _places(where) -> set:
+    """(city, state and country) for each place that names one: nothing for "Remote" or "United States"."""
+    found = set()
+    where = re.sub(rf"\b({_STATES})\b *-", r"\1, ", re.sub(rf"(?<=\w) ({_STATES})(?=$|\W)", r", \1", where.replace("D.C.", "DC")))  # "Torrance CA", "IL-Bloomington"
+    for place in re.split(r"[·;|]|\bor\b", where.lower()):
+        for text in (re.sub(r"\(.*?\)", " ", place), re.sub(r"[()]", ",", place)):  # "Austin (HQ)", but also "USA (Austin)"
+            parts = list(filter(None, map(_words, re.split(r"[,>]| [-–] ", _VAGUE.sub(" ", text)))))
+            if parts:
+                break
+        else:
+            continue
+        if len(parts) > 2 and re.match(r"\d+ ", parts[0]):  # "201 Spear Street, San Francisco, CA"
+            del parts[0]
+        state = lambda part: part in _STATE_CODES.values() or (part in _STATE_CODES and part not in ("new york", "washington"))
+        if len(parts) > 1 and state(parts[0]):  # "CA, Santa Clara"
+            parts = [parts[1], parts[0], *parts[2:]]
+        city = "" if state(parts[0]) else {"new york city": "new york", "nyc": "new york", "sf": "san francisco", "montréal": "montreal"}.get(parts[0], parts[0])
+        rest = {_STATE_CODES.get(part, part) for part in (parts[1:] if city else parts)}
+        found.add((city, frozenset(rest | {"canada"} if rest & _PROVINCES else rest)))
+    return found
+
+
+def _ad(job):
+    """What two copies of an ad share: (company and role), (seasons, years, intern or co-op), places."""
+    company, title = job["company"].lower(), job["title"].lower()
+    seasons = list(_SEASON.finditer(title))
+    named = (
+        frozenset(m[1].replace("autumn", "fall") for m in seasons if m[1]), frozenset(m[2] or m[3] or m[4] for m in seasons if m[2] or m[3] or m[4]),
+        frozenset(m[1] or "co-op" for m in _KIND.finditer(title)),
+    )
+    return (_words(_LEGAL.sub(" ", company)) or company, _words(_KIND.sub(" ", _SEASON.sub(" ", title)))), named, _places(job["where"])
+
+
+def _covers(big, small) -> bool:
+    """The place is the same or wider. "New York, Seattle" is two cities, so only a state or country may be missing."""
+    (big_city, big_rest), (city, rest) = big, small
+    if not city:
+        return bool(rest & big_rest)
+    return city == big_city and (not (rest and big_rest) or bool(rest & big_rest)) and rest - big_rest <= _REGIONS
+
+
+def _inside(small, big) -> bool:
+    """Every place of one ad is also in the other."""
+    return all(any(_covers(b, s) for b in big) for s in small)
+
+
+def _by_role(jobs) -> dict:
+    """Internships with their _ad, grouped by company and role."""
+    groups = defaultdict(list)
+    for job in jobs:
+        if job["kind"] == "intern":
+            key, named, places = _ad(job)
+            groups[key].append((job, named, places))
+    return groups
+
+
+def _apart(a, b) -> bool:
+    """Both ads name a season, year or kind and neither includes the other: "Spring 2027" and "Winter 2027"."""
+    return any(x and y and not (x <= y or y <= x) for x, y in zip(a, b))
+
+
+def _other_years(a, b) -> bool:
+    return bool(a["who"] and b["who"] and not a["who"] & b["who"])
 
 
 def one_each(jobs: dict) -> dict:
-    """Without the student list's copies of ads the bot has read itself."""
-    def key(job):
-        company = re.sub(r"\b(?:inc|llc|ltd|corp|corporation|co|company|technologies|technology|group|usa|us)\b|[^a-z0-9]", "", job["company"].lower())
-        title = re.sub(r"\b(?:20\d\d|summer|intern(?:ship)?s?|co-?op)\b|[^a-z0-9]", "", job["title"].lower())
-        return company[:12], title
-    own = {key(j) for j in jobs.values() if not j["board"].startswith("community")}
-    return {i: j for i, j in jobs.items() if not j["board"].startswith("community") or key(j) not in own}
+    """One record per internship. A copy only goes when the kept one has all its places, so no city gets lost."""
+    jobs = dict(jobs)
+    for group in _by_role(jobs.values()).values():
+        if len(group) == 1:
+            continue
+        # With a spring and a summer ad, one without a season could be either, so it cannot stand in for them.
+        clash = any(_apart(a[1], b[1]) for i, a in enumerate(group) for b in group[:i])
+        group.sort(key=lambda ad: (
+            not ad[0]["board"].startswith("community/"), bool(render.listed([ad[0]])), len(ad[2]),
+            sum(map(bool, (*ad[1], *(ad[0][key] for key in ("who", "gpa", "closes", "pay", "skills"))))), ad[0]["posted"], ad[0]["id"],
+        ), reverse=True)
+        kept = []
+        for job, named, places in group:
+            same = next((
+                k for k, k_named, k_places in kept if all(y <= x or not (x or clash) for x, y in zip(k_named, named)) and _inside(places, k_places) and not _other_years(k, job)
+                and (k["us"] or not job["us"] or places or not k_places)  # "United States" is vague, but it is not covered by Toronto
+            ), None)
+            if not same:
+                kept.append((job, named, places))
+                continue
+            del jobs[job["id"]]
+            if job["us"]:  # "Pittsburgh" alone does not say so, "Pittsburgh, PA" does
+                jobs[same["id"]] = {**jobs[same["id"]], "us": True}
+    return jobs
+
+
+def unseen(jobs: dict, before: dict) -> list:
+    """Today's new jobs, without the ones that were listed yesterday as another copy."""
+    listed = _by_role(render.listed(before.values()))
+
+    def seen(job):
+        key, named, places = _ad(job)
+        return any(
+            not _apart(named, b_named) and (_inside(places, b_places) or _inside(b_places, places)) and not _other_years(job, b)
+            for b, b_named, b_places in listed.get(key, [])
+        )
+    return [j for i, j in jobs.items() if i not in before and not seen(j)]
 
 
 def record(job, board, old, today) -> dict:
@@ -107,18 +272,18 @@ def record(job, board, old, today) -> dict:
             no_visa = bool(_FEDERAL_CLOSED.search(text)) and not _FEDERAL_OPEN.search(text)
         else:
             no_visa = job.get("no_visa") or classify.no_visa(job["description"])
-        pay = job.get("pay", "") or hourly(job["description"])
+        pay = job.get("pay", "") or pay_in(job["description"])
         unpaid = pay == "Unpaid" or classify.unpaid(job["description"])
         judged = {"verdict": verdict, "years": years, "evidence": evidence, "no_visa": no_visa, "unpaid": unpaid, "pay": pay, "skills": skills.read(job["description"])}
     else:
         judged = {key: old[key] for key in ("verdict", "years", "evidence", "no_visa", "unpaid", "pay", "skills")}
-    title = " ".join(job["title"].split())
+    title, company = " ".join(job["title"].split()), " ".join((job["company"] or board["name"]).split())
     claim = classify.claim(title)
     kind = claim or job.get("kind")
     if board["ats"] == "usajobs":
         judged |= {"who": 0, "gpa": "", "closes": _iso(job["rev"])}  # the government lists its own closing dates
     elif "description" in job:
-        judged |= who.read(title, job["description"], today) if kind == "intern" else who.NOTHING
+        judged |= who.read(title, job["description"], today, company=company) if kind == "intern" else who.NOTHING
     else:
         judged |= {key: old[key] for key in who.NOTHING}
     if judged["verdict"] == "fake" and (not claim or classify.wide(title)):
@@ -127,7 +292,7 @@ def record(job, board, old, today) -> dict:
         judged |= {"verdict": "unclear", "years": 0, "evidence": ""}
     posted = job["posted"] or today.isoformat()
     return {
-        "id": job["id"], "title": title, "company": " ".join((job["company"] or board["name"]).split()), "url": job["url"],
+        "id": job["id"], "title": title, "company": company, "url": job["url"],
         "where": " ".join(job["where"].split()), "us": is_us(job), "remote": bool(job.get("remote") or re.search(r"\bremote\b", f"{job['where']} {title}", re.I)),
         "field": classify.field(title), "kind": kind, **judged, "posted": posted,
         # The government closes its own postings, so an old federal one is still open.
@@ -218,13 +383,15 @@ def main():
         if sum(asked[ats] for ats in asked if ats not in broken) < 0.1 * len(due):
             sys.exit(problem + " Nothing else could be read, so nothing was changed.")
         print(problem)
-        PROBLEM.write_text(problem + "\n")
+        if broken - OFTEN_REFUSES:
+            PROBLEM.write_text(problem + "\n")
 
     jobs = one_each(jobs)
     rows = list(jobs.values())
-    alerts.prepare([j for i, j in jobs.items() if i not in before], today, ALERTS)
+    alerts.prepare(unseen(jobs, before), today, ALERTS)
     stats = {"date": today.isoformat(), "boards": hiring, "openings": opened, **render.summary(rows)}
     save(rows)
+    seasons.update(rows, today, SEASONS)
     RULES.write_text(rules + "\n")
     with BOARDS.open("w", newline="") as file:
         writer = csv.DictWriter(file, ["ats", "slug", "name", "fails", "open"], lineterminator="\n")

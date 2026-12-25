@@ -1,5 +1,5 @@
 name: Add a company
-description: The bot adds it on its next daily run and closes this issue a day later.
+description: Paste a career page link. The bot adds it on its next daily run.
 title: "Add: "
 labels: [add-company]
 body:
@@ -7,7 +7,10 @@ body:
     id: links
     attributes:
       label: Career page links
-      description: Up to 5 Greenhouse, Lever, Ashby or Workable links.
+      description: |
+        Up to 5 links. Open any job on the company's site and copy the address if it starts with one of these:
+        `boards.greenhouse.io`, `job-boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com`, `apply.workable.com`.
+        The bot cannot add other sites from this form. It answers here and closes the issue a day later.
       placeholder: https://jobs.ashbyhq.com/yourcompany
     validations:
       required: true

@@ -20254,159 +20254,284 @@ workable,zycus-1,Zycus,0,0
 workable,zyte,Zyte,0,0
 workable,zzish,Zzish,0,0
 workday,3m.wd1,3M,0,0
+workday,7eleven.wd3,7-Eleven,0,0
 workday,abb.wd3,ABB,0,0
 workday,abbott.wd5,Abbott,0,0
 workday,abglobal.wd1,AllianceBernstein,0,0
 workday,accenture.wd103,Accenture,0,0
 workday,adobe.wd5,Adobe,0,100
+workday,advanceauto.wd5,Advance Auto Parts,0,0
 workday,aep.wd1,American Electric Power,0,0
 workday,aero.wd5,Aerospace Corporation,0,0
 workday,ag.wd3,Airbus,0,0
 workday,agilent.wd5,Agilent,0,0
 workday,aig.wd1,AIG,0,0
 workday,airproducts.wd5,Air Products,0,0
+workday,allegion.wd5,Allegion,0,0
 workday,alliance.wd3,Nissan,0,0
+workday,allisontransmission.wd1,Allison Transmission,0,0
 workday,allstate.wd5,Allstate,0,0
 workday,ally.wd1,Ally Financial,0,0
+workday,altera.wd1,Altera,0,0
 workday,amat.wd1,Applied Materials,0,0
+workday,ambarella.wd108,Ambarella,0,0
+workday,amfam.wd1,American Family Insurance,0,0
 workday,amgen.wd1,Amgen,0,0
 workday,analogdevices.wd1,Analog Devices,0,0
 workday,andersonuniversity.wd1,Anderson University,0,0
+workday,aoins.wd5,Auto-Owners Insurance,0,0
+workday,apacheip.wd1,Apache Industrial Services,0,0
+workday,applebank.wd5,Apple Bank,0,0
 workday,aptiv.wd5,Aptiv,0,0
+workday,ardian.wd103,Ardian,0,0
+workday,argonne.wd1,Argonne National Laboratory,0,0
+workday,arkbluecross.wd1,Arkansas Blue Cross,0,0
+workday,arlo.wd12,Arlo,0,0
+workday,arrowstreetcapital.wd5,Arrowstreet Capital,0,0
 workday,asml.wd3,ASML,0,0
+workday,aspentech.wd5,AspenTech,0,0
+workday,assurant.wd1,Assurant,0,0
 workday,astrazeneca.wd3,AstraZeneca,0,0
+workday,astreya.wd5,Astreya,0,0
 workday,att.wd1,AT&T,0,0
+workday,austalusa.wd1,Austal USA,0,0
 workday,autodesk.wd1,Autodesk,0,0
+workday,autonation.wd5,AutoNation,0,0
+workday,avav.wd1,AeroVironment,0,0
+workday,axcelis.wd1,Axcelis Technologies,0,0
+workday,axiscapital.wd1,AXIS Capital,0,0
+workday,axos.wd5,Axos Bank,0,0
+workday,badgermeter.wd5,Badger Meter,0,0
 workday,bah.wd1,Booz Allen Hamilton,0,0
+workday,baird.wd1,Baird,0,0
 workday,bakerhughes.wd5,Baker Hughes,0,0
+workday,barclays.wd3,Barclays,0,0
 workday,baxter.wd1,Baxter,0,0
 workday,bb.wd3,BlackBerry,0,0
+workday,bcbsks.wd1,Blue Cross and Blue Shield of Kansas,0,0
 workday,bdo.wd3,BDO,0,0
 workday,biibhr.wd3,Biogen,0,0
 workday,blackrock.wd1,BlackRock,0,0
 workday,blackstone.wd1,Blackstone,0,0
+workday,bloomberg.wd1,Bloomberg Industry Group,0,0
+workday,bloomenergy.wd1,Bloom Energy,0,0
 workday,blueorigin.wd5,Blue Origin,0,0
 workday,bmo.wd3,BMO,0,0
 workday,bnl.wd1,Brookhaven National Laboratory,0,0
 workday,boeing.wd1,Boeing,0,107
 workday,borgwarner.wd5,BorgWarner,0,0
 workday,boseallaboutme.wd503,Bose,0,0
+workday,bostondynamics.wd1,Boston Dynamics,0,0
 workday,bpinternational.wd3,bp,0,0
+workday,bracco.wd103,Bracco,0,0
+workday,bristolmyerssquibb.wd5,Bristol Myers Squibb,0,0
 workday,broadcom.wd1,Broadcom,0,0
 workday,brown.wd5,Brown University,0,0
 workday,caa.wd1,Creative Artists Agency,0,0
 workday,caci.wd1,CACI,0,0
 workday,cadence.wd1,Cadence,0,0
 workday,calvin.wd5,Calvin University,0,0
+workday,campbellsoup.wd5,Campbell's,0,0
+workday,campingworld.wd5,Camping World,0,0
+workday,canadiansolar.wd5,Canadian Solar,0,0
 workday,capitalone.wd12,Capital One,0,0
 workday,cardinalhealth.wd1,Cardinal Health,0,0
+workday,carmax.wd1,CarMax,0,0
 workday,carrier.wd5,Carrier,0,0
 workday,cat.wd5,Caterpillar,0,0
 workday,cbh.wd12,Cherry Bekaert,0,0
+workday,cboe.wd1,Cboe Global Markets,0,0
 workday,cbrands.wd5,Constellation Brands,0,0
+workday,ccc.wd5,CCC Intelligent Solutions,0,0
 workday,ccf.wd1,Cleveland Clinic,0,0
+workday,centene.wd5,Centene,0,0
+workday,cfa.wd5,Chick-fil-A,0,0
+workday,chartermfg.wd5,Charter Manufacturing,0,0
 workday,chatham.wd12,Chatham University,0,0
+workday,chathamfinancial.wd501,Chatham Financial,0,0
 workday,chevron.wd5,Chevron,0,0
 workday,chewy.wd5,Chewy,0,0
 workday,chipotle.wd5,Chipotle,0,0
+workday,chrobinson.wd5,C.H. Robinson,0,0
 workday,cibc.wd3,CIBC,0,0
+workday,ciena.wd5,Ciena,0,0
 workday,cigna.wd5,Cigna,0,0
+workday,cir.wd108,Cambridge Investment Research,0,0
 workday,cisco.wd5,Cisco,0,0
+workday,cisive.wd108,Cisive,0,0
 workday,citi.wd5,Citi,0,0
+workday,clarioclinical.wd1,Clario,0,0
+workday,clarios.wd5,Clarios,0,0
 workday,clorox.wd1,Clorox,0,0
+workday,cmegroup.wd1,CME Group,0,0
+workday,cmu.wd115,Carnegie Mellon University,0,0
 workday,cna.wd1,CNA,0,0
+workday,cohesity.wd5,Cohesity,0,0
 workday,coke.wd1,Coca-Cola,0,0
+workday,colliers.wd3,Colliers,0,0
 workday,coloradomtn.wd5,Colorado Mountain College,0,0
 workday,comcast.wd115,Comcast,0,0
+workday,compassion.wd5,Compassion International,0,0
 workday,conocophillips.wd1,ConocoPhillips,0,0
+workday,cooperstandard.wd1,Cooper Standard,0,0
+workday,copart.wd12,Copart,0,0
+workday,copeland.wd5,Copeland,0,0
+workday,cranecompany.wd5,Crane,0,0
+workday,crowdstrike.wd5,CrowdStrike,0,0
 workday,crowe.wd12,Crowe,0,0
 workday,cvshealth.wd1,CVS Health,0,0
+workday,dairynet.wd1,Dairyland Power Cooperative,0,0
 workday,dallascollege.wd1,Dallas College,0,0
 workday,danaher.wd1,Danaher,0,0
 workday,depauw.wd5,DePauw University,0,0
+workday,directsupply.wd501,Direct Supply,0,0
 workday,disney.wd5,Disney,0,4
 workday,dow.wd1,Dow,0,0
+workday,draftkings.wd1,DraftKings,0,0
 workday,draper.wd5,Draper,0,0
+workday,drivetime.wd1,DriveTime,0,0
 workday,dukeenergy.wd1,Duke Energy,0,0
 workday,dupont.wd5,DuPont,0,0
 workday,ebay.wd5,eBay,0,0
+workday,ebi.wd5,Ensign-Bickford Industries,0,0
 workday,ecolab.wd1,Ecolab,0,0
 workday,eisneramper.wd1,EisnerAmper,0,0
 workday,elevancehealth.wd1,Elevance Health,0,0
+workday,emcins.wd5,EMC Insurance,0,0
 workday,emerson.wd5,Emerson College,0,0
+workday,entegris.wd1,Entegris,0,0
+workday,entrust.wd1,Entrust,0,0
 workday,equifax.wd5,Equifax,0,0
 workday,erm.wd3,ERM,0,0
 workday,etsy.wd5,Etsy,0,0
+workday,everestre.wd5,Everest,0,0
+workday,eversource.wd1,Eversource Energy,0,0
+workday,expedia.wd108,Expedia Group,0,0
 workday,factset.wd108,FactSet,0,0
+workday,faithtechnologies.wd1,Faith Technologies,0,0
+workday,fanniemae.wd1,Fannie Mae,0,0
 workday,fedex.wd1,FedEx,0,0
 workday,ferguson.wd1,Ferguson,0,0
+workday,ffive.wd5,F5,0,0
+workday,fhlbi.wd1,Federal Home Loan Bank of Indianapolis,0,0
 workday,fifththird.wd5,Fifth Third,0,0
+workday,firstpremier.wd503,First PREMIER Bank,0,0
 workday,firststudent.wd1,First Student,0,0
 workday,fis.wd5,FIS,0,0
 workday,fiserv.wd5,Fiserv,0,0
+workday,flybreeze.wd503,Breeze Airways,0,0
 workday,fmr.wd1,Fidelity Investments,0,0
+workday,formfactor.wd1,FormFactor,0,0
 workday,fox.wd1,Fox Corporation,0,0
+workday,freddiemac.wd5,Freddie Mac,0,0
+workday,frostbank.wd5,Frost Bank,0,0
+workday,gaig.wd1,Great American Insurance Group,0,0
 workday,gdit.wd5,GDIT,0,0
 workday,geaerospace.wd5,GE Aerospace,0,0
 workday,gehc.wd5,GE HealthCare,0,0
 workday,geico.wd1,GEICO,0,0
+workday,generac.wd5,Generac,0,0
 workday,generalmotors.wd5,General Motors,0,0
 workday,genmills.wd1,General Mills,0,0
 workday,gevernova.wd5,GE Vernova,0,0
 workday,ghr.wd1,Bank of America,0,0
 workday,gilead.wd1,Gilead Sciences,0,0
+workday,global.wd1,Global Partners,0,0
 workday,globalfoundries.wd1,GlobalFoundries,0,0
 workday,globalhr.wd5,RTX,0,0
+workday,gnw.wd1,Genworth Financial,0,0
+workday,godirect.wd5,Voya Financial,0,0
+workday,gorbel.wd501,Gorbel,0,0
+workday,graco.wd501,Graco,0,0
+workday,granite.wd1,Granite Construction,0,0
+workday,greenheckgroup.wd504,Greenheck Group,0,0
 workday,gsk.wd5,GSK,0,0
 workday,guardianlife.wd5,Guardian Life,0,0
 workday,guggenheim.wd1,Guggenheim Securities,0,0
+workday,hcmportal.wd5,UPS,0,0
+workday,hcsc.wd1,Health Care Service Corporation,0,0
+workday,healthcare.wd1,Solventum,0,0
 workday,hec.wd5,Hilcorp,0,0
+workday,highmarkhealth.wd1,Highmark Health,0,0
 workday,hitachi.wd1,Hitachi,0,0
 workday,hl.wd1,Houlihan Lokey,0,0
 workday,homedepot.wd5,Home Depot,0,0
 workday,hp.wd5,HP,0,0
 workday,hpe.wd5,HPE,0,0
+workday,hubinternational.wd1,HUB International,0,0
 workday,humana.wd5,Humana,0,0
 workday,huntington.wd12,Huntington,0,0
+workday,iatinsurancegroup.wd1,IAT Insurance Group,0,0
 workday,illumina.wd1,Illumina,0,0
+workday,imh.wd108,Intermountain Health,0,0
+workday,ingredion.wd1,Ingredion,0,0
+workday,inmar.wd1,Inmar Intelligence,0,0
+workday,insperity.wd12,Insperity,0,0
+workday,insulet.wd5,Insulet,0,0
 workday,intel.wd1,Intel,0,100
 workday,interdigital.wd5,InterDigital,0,0
+workday,invenergyllc.wd1,Invenergy,0,0
+workday,invitationhomes.wd503,Invitation Homes,0,0
+workday,irhythmtech.wd5,iRhythm Technologies,0,0
+workday,itw.wd5,Illinois Tool Works,0,0
+workday,jabil.wd5,Jabil,0,0
 workday,jci.wd5,Johnson Controls,0,0
 workday,jj.wd5,Johnson & Johnson,0,0
 workday,jll.wd1,JLL,0,0
+workday,kauffman.wd1,Ewing Marion Kauffman Foundation,0,0
+workday,kbi.wd5,Kontoor Brands,0,0
+workday,kbr.wd5,KBR,0,0
 workday,kcura.wd1,Relativity,0,0
 workday,keybank.wd5,KeyBank,0,0
 workday,kimberlyclark.wd1,Kimberly-Clark,0,0
+workday,kiongroup.wd3,KION Group,0,0
 workday,kla.wd1,KLA,0,0
 workday,kohls.wd504,Kohl's,0,0
 workday,kyndryl.wd5,Kyndryl,0,0
+workday,labcorp.wd1,Labcorp,0,0
 workday,lambweston.wd1,Lamb Weston,0,0
+workday,learfield.wd5,Learfield,0,0
 workday,lego.wd103,LEGO,0,0
 workday,leidos.wd5,Leidos,0,0
 workday,lesley.wd503,Lesley University,0,0
 workday,lewisandclark.wd5,Lewis & Clark College,0,0
 workday,liberty.wd5,Liberty University,0,0
+workday,lifefitness.wd1,Life Fitness,0,0
 workday,lilly.wd115,Lilly,0,0
+workday,livenation.wd503,Live Nation Entertainment,0,0
+workday,llbean.wd1,L.L.Bean,0,0
 workday,lowes.wd5,Lowe's,0,0
 workday,lplfinancial.wd1,LPL Financial,0,0
 workday,lseg.wd3,LSEG,0,0
+workday,lthc.wd1,Excellus BlueCross BlueShield,0,0
+workday,lumentum.wd5,Lumentum,0,0
 workday,madisoncollege.wd115,Madison College,0,0
 workday,magna.wd3,Magna,0,0
+workday,mantech.wd1,ManTech,0,0
 workday,marmon.wd501,Marmon,0,0
 workday,mars.wd3,Mars,0,0
 workday,marvell.wd1,Marvell,0,0
+workday,maryfreebed.wd12,Mary Free Bed Rehabilitation Hospital,0,0
 workday,massmutual.wd1,MassMutual,0,0
 workday,mastercard.wd1,Mastercard,0,0
 workday,mckesson.wd3,McKesson,0,0
 workday,medtronic.wd1,Medtronic,0,0
+workday,menasha.wd12,Menasha,0,0
 workday,merceruniversity.wd1,Mercer University,0,0
+workday,meredith.wd5,People Inc.,0,0
 workday,mica.wd5,Maryland Institute College of Art,0,0
+workday,michaels.wd5,Michaels,0,0
+workday,microchiphr.wd5,Microchip Technology,0,0
 workday,micron.wd1,Micron,0,0
+workday,midlandsb.wd1,Midland States Bank,0,0
 workday,mksinst.wd1,MKS,0,0
 workday,mmc.wd1,Marsh,0,0
 workday,modernatx.wd1,Moderna,0,0
 workday,moelis.wd1,Moelis & Company,0,0
+workday,monolithicpower.wd12,Monolithic Power Systems,0,0
+workday,moog.wd5,Moog,0,0
 workday,morningstar.wd5,Morningstar,0,0
+workday,mosaic.wd5,The Mosaic Company,0,0
 workday,motorolasolutions.wd5,Motorola Solutions,0,0
 workday,mpc.wd1,Marathon Petroleum,0,0
 workday,ms.wd5,Morgan Stanley,0,0
@@ -20415,67 +20540,131 @@ workday,mtb.wd5,M&T Bank,0,0
 workday,mufgub.wd3,MUFG,0,0
 workday,nasdaq.wd1,Nasdaq,0,0
 workday,nationwide.wd1,Nationwide,0,0
+workday,nc.wd108,State of North Carolina,0,0
+workday,ncratleos.wd1,NCR Atleos,0,0
+workday,nelnet.wd1,Nelnet,0,0
+workday,neogen.wd5,Neogen,0,0
+workday,neurocrine.wd5,Neurocrine Biosciences,0,0
+workday,newrez.wd1,Newrez,0,0
 workday,ngc.wd1,Northrop Grumman,0,0
 workday,nike.wd1,Nike,0,0
+workday,njm.wd1,NJM Insurance Group,0,0
 workday,nordstrom.wd501,Nordstrom,0,0
 workday,northwesternmutual.wd5,Northwestern Mutual,0,0
 workday,novartis.wd3,Novartis,0,0
-workday,nrel.wd5,National Renewable Energy Laboratory,0,0
+workday,nrel.wd5,National Laboratory of the Rockies,0,0
 workday,nrf.wd3,Norton Rose Fulbright,0,0
 workday,ntrs.wd1,Northern Trust,0,0
 workday,nvidia.wd5,NVIDIA,0,100
+workday,nwis.wd12,Nightwing,0,0
 workday,nxp.wd116,NXP Semiconductors,0,0
 workday,nytimes.wd5,The New York Times,0,0
+workday,oclc.wd1,OCLC,0,0
+workday,omya.wd3,Omya,0,0
+workday,originbank.wd1,Origin Bank,0,0
+workday,oshkoshcorporation.wd5,Oshkosh Corporation,0,0
 workday,otis.wd504,Otis,0,0
 workday,oxy.wd5,Oxy,0,0
 workday,pacificlife.wd1,Pacific Life,0,0
+workday,pae.wd1,Amentum,0,0
 workday,parsons.wd5,Parsons,0,0
 workday,paypal.wd1,PayPal,0,0
 workday,pfizer.wd1,Pfizer,0,0
 workday,pg.wd5,P&G,0,0
 workday,pinebridge.wd5,PineBridge Investments,0,0
+workday,pipersandler.wd501,Piper Sandler,0,0
 workday,pixar.wd501,Pixar Animation Studios,0,0
 workday,pjtpartners.wd1,PJT Partners,0,0
+workday,plains.wd1,Plains,0,0
+workday,plexus.wd504,Plexus,0,0
 workday,pnc.wd5,PNC,0,0
 workday,polaris.wd5,Polaris,0,0
 workday,ppg.wd5,PPG,0,0
-workday,prudential.wd3,Prudential,0,0
+workday,prologis.wd5,Prologis,0,0
+workday,proofpoint.wd5,Proofpoint,0,0
+workday,prudential.wd3,Prudential plc,0,0
+workday,psu.wd1,Penn State,0,0
+workday,ptc.wd1,PTC,0,0
 workday,pwc.wd3,PwC,0,0
+workday,q2ebanking.wd5,Q2,0,0
+workday,qtsdatacenters.wd5,QTS,0,0
 workday,qualcomm.wd12,Qualcomm,0,0
+workday,quickenloans.wd5,Rocket Companies,0,0
+workday,racetrac.wd5,RaceTrac,0,0
+workday,radiancetech.wd12,Radiance Technologies,0,0
 workday,raymondjames.wd1,Raymond James,0,0
+workday,rb.wd5,Federal Reserve System,0,0
+workday,realtyincome.wd108,Realty Income,0,0
 workday,redhat.wd5,Red Hat,0,0
+workday,regalrexnord.wd1,Regal Rexnord,0,0
 workday,regeneron.wd1,Regeneron,0,0
 workday,regions.wd5,Regions,0,0
 workday,regis.wd501,Regis University,0,0
+workday,revvity.wd103,Revvity,0,0
+workday,rgare.wd1,RGA,0,0
+workday,rhsc.wd5,Delta Dental of Michigan,0,0
 workday,richmond.wd5,University of Richmond,0,0
-workday,roberthalf.wd1,Protiviti,0,0
+workday,risepoint.wd503,Risepoint,0,0
+workday,rlicorp.wd1,RLI,0,0
+workday,roberthalf.wd1,Robert Half / Protiviti,0,0
+workday,roche.wd3,Roche,0,0
 workday,rockwellautomation.wd1,Rockwell Automation,0,0
 workday,rollsroyce.wd3,Rolls-Royce,0,0
+workday,rsli.wd503,Reliance Matrix,0,0
 workday,rsm.wd1,RSM,0,0
+workday,ryan.wd1,Ryan,0,0
+workday,ryder.wd5,Ryder,0,0
+workday,saabusa.wd1,Saab,0,0
 workday,salesforce.wd12,Salesforce,0,154
 workday,sanofi.wd3,Sanofi,0,0
+workday,sec.wd3,Samsung Electronics,0,0
+workday,selinc.wd1,Schweitzer Engineering Laboratories,0,0
+workday,semtech.wd1,Semtech,0,0
+workday,servco.wd5,Servco Pacific,0,0
 workday,sfmc.wd1,Saint Francis Healthcare System,0,0
+workday,sierraspace.wd1,Sierra Space,0,0
+workday,signetjewelers.wd1,Signet Jewelers,0,0
+workday,silabs.wd1,Silicon Labs,0,0
+workday,simon.wd1,Simon Property Group,0,0
+workday,simonsfoundation.wd1,Simons Foundation,0,0
 workday,sluhn.wd1,St. Luke's University Health Network,0,0
 workday,smithcollege.wd5,Smith College,0,0
 workday,snapchat.wd1,Snap,0,0
+workday,snc.wd1,Sierra Nevada Corporation,0,0
 workday,sonyglobal.wd1,Sony,0,0
 workday,sou.wd1,Southern Oregon University,0,0
+workday,spgi.wd5,S&P Global,0,0
 workday,statestreet.wd1,State Street,0,0
+workday,sterlingmets.wd5,New York Mets,0,0
 workday,stjude.wd1,St. Jude Children’s Research Hospital,0,0
 workday,stryker.wd1,Stryker,0,0
+workday,stvinc.wd5,STV,0,0
 workday,sunlife.wd3,Sun Life,0,0
 workday,swbc.wd1,SWBC,0,0
+workday,swib.wd12,State of Wisconsin Investment Board,0,0
 workday,swinerton.wd1,Swinerton,0,0
+workday,symbotic.wd504,Symbotic,0,0
 workday,synchronyfinancial.wd5,Synchrony,0,0
+workday,synnex.wd5,TD SYNNEX,0,0
 workday,takeda.wd502,Takeda,0,0
 workday,tamus.wd1,Texas A&M System,0,0
+workday,tapestry.wd108,Tapestry,0,0
 workday,target.wd5,Target,0,100
-workday,tcsedsystem.wd1,Saybrook,0,0
+workday,tcbrands.wd1,Callaway Golf,0,0
+workday,tcsedsystem.wd1,The Community Solution Education System,0,0
+workday,tdwilliamson.wd1,T.D. Williamson,0,0
+workday,tencent.wd1,Tencent,0,0
+workday,texascapitalbank.wd12,Texas Capital Bank,0,0
+workday,theclearinghouse.wd108,The Clearing House,0,0
+workday,theocc.wd5,The Options Clearing Corporation,0,0
 workday,thermofisher.wd5,Thermo Fisher Scientific,0,0
 workday,thomsonreuters.wd5,Thomson Reuters,0,0
+workday,thrivent.wd5,Thrivent,0,0
 workday,tiaa.wd1,TIAA,0,0
+workday,tmnas.wd5,Tokio Marine North America Services,0,0
 workday,tmobile.wd1,T-Mobile,0,0
 workday,toyota.wd503,Toyota,0,0
+workday,tranetechnologies.wd12,Trane Technologies,0,0
 workday,transamerica.wd5,Transamerica,0,0
 workday,transunion.wd5,TransUnion,0,0
 workday,travelers.wd5,Travelers,0,0
@@ -20483,29 +20672,53 @@ workday,trimble.wd1,Trimble,0,0
 workday,trinity.wd1,Trinity University,0,0
 workday,troweprice.wd5,T. Rowe Price,0,0
 workday,truist.wd1,Truist,0,0
+workday,trustage.wd1,TruStage,0,0
+workday,trwd.wd1,Tarrant Regional Water District,0,0
+workday,tt.wd503,Thornton Tomasetti,0,0
+workday,ttmtech.wd5,TTM Technologies,0,0
+workday,uasys.wd5,University of Arkansas System,0,0
+workday,ucar.wd5,University Corporation for Atmospheric Research,0,0
+workday,uhaul.wd1,U-Haul,0,0
+workday,uline.wd1,Uline,0,0
 workday,ulsuno.wd1,LSU New Orleans,0,0
+workday,umb.wd1,UMB,0,0
+workday,umiami.wd1,University of Miami,0,0
 workday,unilever.wd3,Unilever,0,0
 workday,unioncollege.wd5,Union College,0,0
+workday,unitytech.wd1,Unity,0,0
 workday,unum.wd1,Unum,0,0
 workday,usaa.wd1,USAA,0,0
 workday,usbank.wd1,U.S. Bank,0,0
 workday,usfca.wd5,University of San Francisco,0,0
+workday,usfoods.wd1,US Foods,0,0
 workday,utaustin.wd1,University of Texas at Austin,0,0
 workday,uva.wd1,University of Virginia,0,0
+workday,valeo.wd3,Valeo,0,0
+workday,valmont.wd1,Valmont,0,0
 workday,vanguard.wd5,Vanguard,0,0
+workday,venerable.wd5,Venerable,0,0
+workday,veradigm.wd12,Veradigm,0,0
 workday,verizon.wd12,Verizon,0,0
+workday,vermeer.wd5,Vermeer,0,0
 workday,vertexinc.wd1,Vertex Inc.,0,0
+workday,veteransunited.wd1,Veterans United Home Loans,0,0
+workday,viavisolutions.wd1,VIAVI Solutions,0,0
 workday,visa.wd5,Visa,0,0
+workday,vrtx.wd501,Vertex Pharmaceuticals,0,0
 workday,vumc.wd1,Vanderbilt University Medical Center,0,0
 workday,walmart.wd504,Walmart,0,100
 workday,warnerbros.wd5,Warner Bros. Discovery,0,0
 workday,wattswater.wd5,Watts Water Technologies,0,0
+workday,weg.wd501,WEG,0,0
 workday,wellington.wd5,Wellington,0,0
 workday,wf.wd1,Wells Fargo,0,0
+workday,wgu.wd5,WGU,0,0
+workday,whitecap.wd1,White Cap,0,0
 workday,willamette.wd501,Willamette University,0,0
 workday,wmeimg.wd1,WME,0,0
 workday,workday.wd5,Workday,0,0
 workday,wpengine.wd1,WP Engine,0,0
 workday,xcelenergy.wd1,Xcel Energy,0,0
 workday,zebra.wd501,Zebra Technologies,0,0
+workday,zoll.wd5,ZOLL Medical,0,0
 workday,zoom.wd5,Zoom,0,0

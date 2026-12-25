@@ -2,7 +2,7 @@
 (() => {
   // A page for one job, not a company's list of jobs.
   const ONE_JOB = /\/jobs\/\d+|[?&]gh_jid=\d+|[?&]token=\d+|\/[0-9a-f]{8}-[0-9a-f-]{27}|\/j\/[0-9A-F]{6,}/i;
-  const COLORS = { no: "#d3121b", yes: "#11713a", maybe: "#444" };
+  const FLAT = { no: "#ff6546", yes: "#3cc46d", maybe: "#dfa62c" };
   let seen = "", box, tries = 0;
 
   function show(ad) {
@@ -10,11 +10,13 @@
     box = document.createElement("div");
     const root = box.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
-    style.textContent = `:host{all:initial;position:fixed;right:18px;bottom:18px;z-index:2147483647}
-      div{position:relative;width:290px;box-sizing:border-box;background:#fff;color:#111;border:1px solid #111;padding:38px 16px 16px;font:14px/1.45 Arial,sans-serif}
-      b{display:inline-block;white-space:nowrap;font:700 18px/1 Arial,sans-serif;text-transform:uppercase;color:${COLORS[ad.tone]};border:3px solid;padding:6px 9px;transform:rotate(-3deg)}
-      p{margin:12px 0 0;overflow-wrap:anywhere}q{font-family:"Courier New",monospace}mark{background:none;font-weight:700;color:#d3121b}
-      button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;font:20px/1 Arial;cursor:pointer;color:#111}`;
+    // Arial, because a page cannot load a font that lives inside the extension.
+    style.textContent = `:host{all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483647}
+      div{position:relative;width:304px;box-sizing:border-box;background:#fff;color:#000;border:4px solid #000;font:16px/24px Arial,sans-serif}
+      b{display:block;padding:12px 48px 12px 12px;border-bottom:4px solid #000;background:${FLAT[ad.tone]};font:700 22px/24px Arial,sans-serif}
+      p{margin:12px;overflow-wrap:anywhere}mark{background:#000;color:${FLAT[ad.tone]};font-weight:700;padding:2px 4px;white-space:nowrap}
+      button{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;font:24px/1 Arial,sans-serif;cursor:pointer;color:#000}
+      button:focus-visible{outline:3px solid #000;outline-offset:-4px}`;
     const card = document.createElement("div"), stamp = document.createElement("b"), close = document.createElement("button");
     stamp.textContent = ad.stamp;
     close.textContent = "×";

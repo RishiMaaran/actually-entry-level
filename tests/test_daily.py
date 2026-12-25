@@ -23,6 +23,9 @@ class StaleTest(unittest.TestCase):
             ("Junior Developer", "2026-05-01", december, True),
             ("Junior Developer", "2026-12-20", december, False),
             ("Junior Developer (req 120271)", "2026-05-01", december, True),
+            ("Summer 2027 Intern", "2026-02-27", december, False),  # 300 days
+            ("Summer 2027 Intern", "2026-02-26", december, True),
+            ("Summer 2027 Intern", "2023-05-01", december, True),
         ):
             with self.subTest(title=title, posted=posted, today=today):
                 self.assertEqual(is_stale(title, posted, today), stale)
@@ -35,7 +38,7 @@ class WeeklyTest(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "data").mkdir()
         (root / "data" / "blocked.csv").write_text("ats,slug\n")
-        paths = {"API": "docs/api", "BOARDS": "data/boards.csv", "BLOCKED": "data/blocked.csv", "HISTORY": "data/history.csv", "RULES": "data/rules.sha256", "PROBLEM": "problem.txt", "ALERTS": "alerts.json"}
+        paths = {"API": "docs/api", "BOARDS": "data/boards.csv", "BLOCKED": "data/blocked.csv", "HISTORY": "data/history.csv", "RULES": "data/rules.sha256", "PROBLEM": "problem.txt", "ALERTS": "alerts.json", "SEASONS": "data/seasons.csv"}
         for name, path in paths.items():
             self.enterContext(mock.patch.object(bot, name, root / path))
         self.enterContext(mock.patch.object(bot, "discover", lambda known: []))
@@ -87,6 +90,15 @@ class WeeklyTest(unittest.TestCase):
             self.assertCountEqual(asked, ["acme", "other"])
             self.assertIn("acme-Junior Cook", jobs)
 
+    def test_a_source_that_often_refuses_keeps_its_jobs_and_the_day_stays_green(self):
+        bot.BOARDS.write_text("ats,slug,name,fails\n" + "".join(f"{ats},{ats}{i},N{i},0\n" for ats in ("lever", "workday") for i in range(200)))
+        today = date(2026, 12, 21)
+        with mock.patch.dict(bot.DAYS_PER_ROUND, {"workday": 1}):
+            self.day(today, lambda board: ["Junior Cook"])
+            _, jobs, _ = self.day(today + timedelta(days=1), lambda board: ["Junior Cook"] if board["ats"] == "lever" else [])
+        self.assertEqual(len(jobs), 400)
+        self.assertFalse(bot.PROBLEM.exists())
+
     def test_losing_all_of_todays_share_is_noticed(self):
         bot.BOARDS.write_text("ats,slug,name,fails\n" + "".join(f"lever,l{i},L{i},0\n" for i in range(20)) + "".join(f"workable,w{i},W{i},0\n" for i in range(30 * bot.DAYS_PER_ROUND["workable"])))
         today, total = date(2026, 12, 21), 20 + 30 * bot.DAYS_PER_ROUND["workable"]
@@ -129,6 +141,8 @@ class FederalTest(unittest.TestCase):
     def test_old_federal_posting_is_still_open(self):
         self.assertFalse(self.record("usajobs", "")["stale"])
         self.assertTrue(self.record("lever", "")["stale"])
+        job = {"id": "x", "title": "Student Trainee 2027", "url": "https://e.com", "where": "", "company": "", "posted": "2024-01-05", "rev": "", "kind": "entry", "description": ""}
+        self.assertFalse(record(job, {"ats": "usajobs", "slug": "all", "name": "A"}, None, date(2026, 12, 24))["stale"])
 
 
 if __name__ == "__main__":

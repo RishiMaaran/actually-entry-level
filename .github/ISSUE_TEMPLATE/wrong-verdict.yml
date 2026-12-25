@@ -1,18 +1,31 @@
-name: Wrong verdict
-description: A job was judged wrong, or a company is on the wall by mistake.
+name: Report a wrong job
+description: Wrong year or GPA, closed, listed twice, or on the wall by mistake.
 title: "Wrong: "
 labels: [wrong-verdict]
 body:
   - type: input
     id: link
     attributes:
-      label: Link to the posting
+      label: Link to the job
+      placeholder: https://job-boards.greenhouse.io/company/jobs/123
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What is wrong?
+      options:
+        - Class year
+        - GPA
+        - Years of experience
+        - The job is closed
+        - It is listed twice
+        - Something else
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: What does the posting really ask for?
-      description: Paste the line about experience.
-    validations:
-      required: true
+      label: What does the ad say?
+      description: Paste the line if you have it. You can leave this empty.
+      placeholder: "Example: Must be a rising junior or senior"

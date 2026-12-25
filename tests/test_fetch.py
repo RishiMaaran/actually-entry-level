@@ -1,10 +1,11 @@
 import contextlib
 import io
+import json
 import threading
 import time
 import unittest
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
@@ -147,6 +148,91 @@ class ClientTest(unittest.TestCase):
         with mock.patch.object(fetch, "get", lambda url, ats: answer):
             total, (job,) = fetch.workable("acme", {})
         self.assertEqual((total, job["where"], job["country"]), (1, "Toronto, Canada · Austin, United States", "United States"))
+
+
+BASE = "https://acme.wd5.myworkdayjobs.com/"
+
+
+class WorkdayTest(unittest.TestCase):
+    def setUp(self):
+        self.links, self.asked = [], []
+        self.enterContext(mock.patch.object(fetch, "get", self.get))
+
+    def get(self, url, ats="", tries=3, parse=json.loads):
+        path = url.removeprefix(BASE)
+        if path == "robots.txt":
+            return f"Sitemap: {BASE}Jobs/siteMap.xml\nUser-agent: *\nAllow: /Jobs/\n"
+        if path == "Jobs/siteMap.xml":
+            return "".join(f"<loc>{BASE}Jobs/job/{link}</loc>" for link in self.links)
+        self.asked.append(path.removeprefix("Jobs/job/"))
+        data = {"title": self.asked[-1].rsplit("/", 1)[-1].rsplit("_", 1)[0].replace("-", " "), "description": "Know Python.", "datePosted": "2026-12-20"}
+        return f'<script type="application/ld+json">{json.dumps(data)}</script>'
+
+    def on(self, today):
+        clock = mock.Mock(wraps=date)
+        clock.today.return_value = today
+        return mock.patch.object(fetch, "date", clock)
+
+    def test_internships_are_read_before_the_limit_cuts_in(self):
+        self.links = ["Austin/Junior-Analyst_R1", "Austin/Senior-Engineer_R2", "Austin/Data-Intern_R3", "Austin/Entry-Level-Clerk_R4", "Austin/Design-Intern_R5"]
+        with mock.patch.object(fetch, "NEW_PER_EMPLOYER", 3):
+            fetch.workday("acme.wd5", {})
+        self.assertEqual(self.asked, ["Austin/Data-Intern_R3", "Austin/Design-Intern_R5", "Austin/Junior-Analyst_R1"])
+
+    def test_new_jobs_abroad_cost_no_page(self):
+        abroad = ["India---Pune", "Toronto-ON-Canada", "CHN---Minhang", "Mexico---Mexico-City", "Hong-Kong", "Remote-United-Kingdom"]
+        read = [
+            "US-CA-Santa-Clara", "Quincy-Massachusetts", "Albuquerque-New-Mexico", "Mexico-MO", "Poland-OH", "Indiana---Indianapolis", "La-Canada", "China-Lake",
+            "New-England", "USA---Remote", "Lebanon", "2-Locations", "Building-7", "Vancouver-Washington",
+        ]
+        self.links = [f"{place}/Data-Intern_R{n}" for n, place in enumerate(abroad + read)] + ["Data-Intern-India_R99"]
+        total, jobs = fetch.workday("acme.wd5", {})
+        self.assertEqual([link.split("/")[0] for link in self.asked], read + ["Data-Intern-India_R99"])
+        self.assertEqual((total, len(jobs)), (len(self.links), len(read) + 1))
+
+    def test_every_known_ad_is_read_again_within_four_visits(self):
+        self.links = [f"Austin/Data-Intern_R{n}" for n in range(20)]
+        old = {f"wd-acme-R{n}": {"id": f"wd-acme-R{n}", "board": "workday/acme.wd5", "url": f"{BASE}Jobs/job/{link}", "rev": "read", "title": "Data Intern", "where": "", "us": True, "posted": "2026-12-01", "remote": False} for n, link in enumerate(self.links)}
+        for visit in range(fetch.REREAD_ROUNDS):
+            with self.on(date.fromordinal(date(2026, 12, 24).toordinal() + visit * fetch.DAYS_PER_ROUND["workday"])):
+                self.assertEqual(len(fetch.workday("acme.wd5", old)[1]), 20)
+        self.assertEqual(sorted(self.asked), sorted(self.links))
+
+
+class CommunityTest(unittest.TestCase):
+    def read(self, today, years, posted=None):
+        """The list as read on this day, when only the repos of these years exist."""
+        self.asked = []
+        stamp = int(datetime.combine(posted or today, datetime.min.time(), timezone.utc).timestamp())
+        item = {"id": "a", "title": "Data Intern", "url": "https://e.com/1", "company_name": "Acme", "season": "Summer", "active": True, "date_posted": stamp}
+
+        def get(url, ats):
+            self.asked.append(int(url.split("/Summer")[1][:4]))
+            if self.asked[-1] not in years:
+                raise fetch.Gone(url)
+            return [item]
+
+        clock = mock.Mock(wraps=date)
+        clock.today.return_value = today
+        with mock.patch.object(fetch, "get", get), mock.patch.object(fetch, "date", clock):
+            total, jobs = fetch.community("x", {})
+        self.assertEqual(total, len(jobs))
+        return [job["title"] for job in jobs]
+
+    def test_the_year_follows_the_season(self):
+        self.assertEqual((self.read(date(2027, 7, 31), {2027, 2028}), self.asked), (["Data Intern (Summer 2027)"], [2027]))
+        self.assertEqual((self.read(date(2027, 8, 1), {2027, 2028}), self.asked), (["Data Intern (Summer 2028)"], [2028]))
+
+    def test_last_years_list_serves_until_the_new_one_opens(self):
+        # Its ads are for the summer it names, not for the next one.
+        self.assertEqual((self.read(date(2027, 8, 1), {2027}), self.asked), (["Data Intern (Summer 2027)"], [2028, 2027]))
+        with self.assertRaises(fetch.Gone):
+            self.read(date(2027, 8, 1), set())
+
+    def test_entries_older_than_300_days_are_dropped(self):
+        today = date(2026, 12, 24)
+        self.assertEqual(len(self.read(today, {2027}, date(2026, 2, 27))), 1)
+        self.assertEqual(self.read(today, {2027}, date(2026, 2, 26)), [])
 
 
 class GrowTest(unittest.TestCase):

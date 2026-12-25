@@ -6,7 +6,7 @@ the shape of the Workable answer come from github.com/kalil0321/ats-scrapers (MI
 
 Workday has no public API. The bot reads what each employer's robots.txt offers to every crawler: the
 sitemap, and the JobPosting data on the job page. Employers that forbid robots, such as Amazon, come
-from the student list at github.com/vanshb03/Summer2027-Internships (MIT, see NOTICE), without the ad's text.
+from the yearly student list at github.com/vanshb03 (MIT, see NOTICE), without the ad's text.
 """
 
 import gzip
@@ -22,10 +22,10 @@ import urllib.request
 import urllib.robotparser
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from .classify import claim
-from .render import REPO
+from .render import REPO, season
 
 AGENT = f"actually-entry-level-bot (+https://github.com/{REPO})"
 WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "community": 1}
@@ -34,8 +34,8 @@ WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1,
 # Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second
 # and about 500 at one per three seconds. Workday refuses one request in five at 1.5 seconds and half at one.
 MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "community": 1.0}
-# Read each board once in this many days: about 285 Workable boards and 64 Workday employers a day.
-DAYS_PER_ROUND = {"workable": 21, "workday": 4}
+# Read each board once in this many days: about 285 Workable boards and 67 Workday employers a day.
+DAYS_PER_ROUND = {"workable": 21, "workday": 7}
 FIRST_PAUSE = 10  # seconds to hold after a 429, doubled each time
 ANSWER_LIMIT = 120  # seconds one answer may take in total, however slowly it drips in
 SILENCE_LIMIT = 15 * 60  # an API that gave no usable answer for this long is down for today
@@ -316,14 +316,38 @@ _POSTING = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", r
 _STUDENT_SITE = re.compile(r"intern(?!al|ation)|student|campus|universit|early.?car|graduate|college|futureforce", re.I)
 _CLOSED_SITE = re.compile(r"internal|employee|referral|alumni|contingent|private|confidential|sandbox|preview|test\b", re.I)
 SITES_PER_EMPLOYER = 6
-NEW_PER_EMPLOYER = 60  # pages one employer may cost per day; the rest wait until tomorrow
+NEW_PER_EMPLOYER = 60  # new ads read per visit to one employer; the rest wait for the next visit
 SITEMAP_FULL = 100  # Workday cuts most sitemaps here, so a posting that is not in it can still be open
+REREAD_ROUNDS = 4  # a known ad is read again on every fourth visit to its employer
+_STATE_NAMES = (
+    "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland"
+    "|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma"
+    "|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|Wisconsin|Wyoming"
+)
+_STATE_CODES = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR"
+# "Mexico MO" is in Missouri and "Berlin DE" could be Delaware, so any sign of a state counts as the US.
+_MAYBE_US = re.compile(rf"\b(?:(?i:United States|USA|Puerto Rico|{_STATE_NAMES})|US|{_STATE_CODES})\b")
+# Left out because US towns carry the name alone: Lebanon, Jordan, Peru, Cuba, Malta, Jamaica, Panama, Turkey.
+_ABROAD = re.compile(
+    r"\b(?i:(?<!La )Canada|Mexico|India|China(?! Lake| Grove)|Hong Kong|Taiwan|Japan|(?:South )?Korea|Singapore|Malaysia|Indonesia|Thailand|Vietnam|Philippines|Pakistan|Bangladesh"
+    r"|Sri Lanka|Australia|New Zealand|United Kingdom|UK|(?<!New )England|Ireland|Germany|Deutschland|France|Spain|Portugal|Italy|Netherlands|Belgium|Luxembourg|Switzerland"
+    r"|Austria|Poland|Czech(?:ia| Republic)|Slovakia|Hungary|Romania|Bulgaria|Serbia|Croatia|Greece|Ukraine|Denmark|Sweden|Norway|Finland|Israel|Egypt|Morocco|Nigeria|Kenya"
+    r"|South Africa|Saudi Arabia|United Arab Emirates|UAE|Qatar|Kuwait|Brazil|Brasil|Argentina|Chile|Colombia|Costa Rica)\b"
+    r"|^(?:CHN|DEU|GBR|FRA|ITA|JPN|KOR|MEX|BRA|POL|SGP|TWN)\b"
+)
 
 
 def _workday_place(text: str) -> str:
     """'US, CA, Santa Clara' and 'USA - MA - Lexington' become 'Santa Clara, CA'."""
     m = re.match(r"(?:US|USA|United States(?: of America)?)\s*[-,–|]\s*([A-Z]{2})\s*[-,–|]\s*([^|]+)$", text.strip())
     return f"{m[2].strip()}, {m[1]}" if m else text.strip()
+
+
+def _abroad(url: str) -> bool:
+    """Whether the address says the job is in another country: /job/India---Pune/Data-Intern_R1."""
+    place, _, title = urllib.parse.unquote(url.split("/job/", 1)[-1]).partition("/")
+    place = re.sub(r"[-_\s]+", " ", place).strip()
+    return bool(title and _ABROAD.search(place) and not _MAYBE_US.search(place))
 
 
 def _workday_page(url: str) -> dict | None:
@@ -358,19 +382,21 @@ def workday(slug: str, known: dict):
             if link.startswith(base) and "/job/" in link and rules.can_fetch(AGENT, link):
                 links.setdefault(f"wd-{tenant.split('.')[0]}-{number}", link)
     old = {i: j for i, j in known.items() if j["board"] == f"workday/{tenant}"}
-    week = date.today().toordinal() % 7
-    jobs, fresh = [], 0
-    for key in {**links, **(old if full else {})}:
+    # The address holds the title, so only starter jobs cost a page. Internships come before the day's limit cuts in.
+    new = {}
+    for key, link in links.items():
+        name = urllib.parse.unquote(link.rsplit("/", 1)[-1].rsplit("_", 1)[0]).replace("-", " ")
+        if key not in old and (kind := claim(name)) and not _abroad(link):
+            new[key] = kind
+    fresh = sorted(new, key=lambda key: new[key] != "intern")[:NEW_PER_EMPLOYER]
+    # Counted in visits: an employer is always read on the same weekday, so counting days would never reach most ads.
+    visit = date.today().toordinal() // DAYS_PER_ROUND["workday"] % REREAD_ROUNDS
+    jobs = []
+    for key in fresh + [key for key in old if full or key in links]:
         before = old.get(key)
         url = links.get(key) or before["url"]
-        if not before:
-            # The address holds the title, so only starter jobs cost a page.
-            name = urllib.parse.unquote(url.rsplit("/", 1)[-1].rsplit("_", 1)[0]).replace("-", " ")
-            if not claim(name) or fresh >= NEW_PER_EMPLOYER:
-                continue
-            fresh += 1
         job = {"id": key, "url": url, "company": "", "rev": "read"}
-        if before and before["rev"] == "read" and (zlib.crc32(key.encode()) % 7 != week):
+        if before and before["rev"] == "read" and zlib.crc32(key.encode()) % REREAD_ROUNDS != visit:
             jobs.append(job | {"title": before["title"], "where": before["where"], "country": "United States" if before["us"] else "Abroad", "posted": before["posted"], "remote": before["remote"]})
             continue
         try:
@@ -387,17 +413,24 @@ def workday(slug: str, known: dict):
     return len(links), jobs
 
 
-COMMUNITY = "https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/HEAD/.github/scripts/listings.json"
-COMMUNITY_YEAR = 2027
+COMMUNITY = "https://raw.githubusercontent.com/vanshb03/Summer{}-Internships/HEAD/.github/scripts/listings.json"
+COMMUNITY_DAYS = 300  # some entries are still marked active years after they were posted
 
 
 def community(slug: str, known: dict):
-    items = [i for i in get(COMMUNITY, "community") if i.get("active") and i.get("is_visible", True)]
+    year = season(date.today())
+    try:
+        listed = get(COMMUNITY.format(year), "community")
+    except Gone:  # next summer's list opens some time after August; until then the ads are for this one's
+        year -= 1
+        listed = get(COMMUNITY.format(year), "community")
+    oldest = (date.today() - timedelta(days=COMMUNITY_DAYS)).isoformat()
+    items = [i for i in listed if i.get("active") and i.get("is_visible", True) and _day(i["date_posted"] * 1000) >= oldest]
     jobs = []
     for item in items:
         title = item["title"].strip()
         if item.get("season") == "Summer" and not re.search(r"20\d\d", title):
-            title += f" (Summer {COMMUNITY_YEAR})"
+            title += f" (Summer {year})"
         jobs.append({
             "id": f"cm-{item['id']}", "title": title, "url": item["url"], "where": " · ".join(item.get("locations") or []), "company": item["company_name"], "kind": "intern",
             "posted": _day(item["date_posted"] * 1000), "rev": str(item.get("date_updated") or ""), "description": "",

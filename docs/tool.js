@@ -28,12 +28,5 @@ document.querySelector("#tool").addEventListener("submit", (event) => {
 save.addEventListener("click", () => Sheet.save(current));
 
 share.addEventListener("click", async () => {
-  const file = new File([await Sheet.picture(current)], "entry-level-check.png", { type: "image/png" });
-  try {
-    if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
-    said.textContent = "Picture copied. Paste it anywhere.";
-  } catch (error) {
-    if (error.name !== "AbortError") said.textContent = "Your browser blocked that. Use Save picture.";
-  }
+  said.textContent = await Sheet.share(current);
 });

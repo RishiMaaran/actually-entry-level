@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from bot.who import closes, gpa, who
+from bot.who import closes, gpa, read, who
 
 TODAY = date(2026, 12, 24)
 F, SO, J, SR, G = 1, 2, 4, 8, 16
@@ -35,6 +35,88 @@ class WhoTest(unittest.TestCase):
         ):
             self.check(line, 0)
 
+    def title(self, title, expected, description="", company=""):
+        self.assertEqual(read(title, description, TODAY, company=company)["who"], expected, title)
+
+    def test_titles_for_graduate_students(self):
+        for title in (
+            "Data Science PhD Intern", "2027 Engineering Intern – MS/PhD – Infrastructure (Data Foundry)", "Summer Law Interns (Student Volunteer)", "Intern, Parkinson's Disease Research (PhD Only)",
+            "2027 Summer MBA Internship", "JD Summer Intern", "Software Engineering Intern, Masters (Summer 2027)", "Master's Data Science Internship 2027 (USA)", "Summer 1L Legal Intern",
+            "SEC Scholars Legal Program (1L, 2L, 3L, or LL.M.)", "Psychology Doctoral Intern", "Postdoc Research Intern", "Graduate Student Research Assistant Intern", "Robotics Intern (MS)",
+        ):
+            self.title(title, G)
+            self.title(title, G, "<p>Be curious. Pursuing a bachelor's degree is a plus.</p><p>Open to students of all years.</p>")
+
+    def test_titles_that_include_undergraduates(self):
+        for title, expected in {
+            "2027 Summer Intern, BS/MS, Software Engineer": 31, "2027 Summer Intern, BS/MS/PhD, Software Engineer": 31, "Research Intern (Undergrad or Masters)": 31, "Undergraduate/Graduate Research Intern": 31,
+            "Software Engineer Intern, Undergrad": 15, "Computing Undergraduate Intern": 15, "Intern, Vascular Cell Biology (BS)": 15,
+        }.items():
+            self.title(title, expected)
+
+    def test_titles_that_only_look_like_a_degree(self):
+        for title in (
+            "Growth & Marketing Intern / New Graduate", "MS Office Support Intern", "Marketing Intern - Jackson, MS", "Intern, Microsoft Teams", "Summer College Interns (Student Non-Law Volunteer)",
+            "Legal and HR Operations Co-Op (High School Summer Opportunity)", "Law Enforcement Intern", "Flight Control Law Intern", "Master Data Management & Governance Intern", "Scrum Master Intern",
+            "Legal Intern", "Junior Software Developer Co-op", "Customer Care Internship - 2nd Shift", "Graduate Internship",
+        ):
+            self.title(title, 0)
+        self.title("Legal Intern", G, "<li>Current law school students who will have completed their first year of school</li>")
+
+    def test_titles_with_class_years(self):
+        for title, expected in {
+            "SWE Intern, Autonomy - Rising Freshmen, Sophomores & Juniors": F | SO, "SWE Intern, Autonomy - Rising Senior (Summer 2027)": J, "First-Year Engineering Intern": F, "Freshman Internship Program": F,
+            "Undergrad Software Engineering Intern (Grad Year: Spring 2028)": J, "Class of 2028 Equity Research Intern": J, "Operations Internship (MBA / Upperclassman)": SO | J | SR | G,
+        }.items():
+            self.title(title, expected)
+
+    def test_known_programs(self):
+        self.title("Explore Program Engineering Intern (Summer 2027)", F | SO, company="Microsoft")
+        self.title("First-Year Explore Program Engineering Intern (Summer 2027)", F, company="Microsoft")
+        self.title("Explore Program Intern", 0, company="Contoso")
+        self.title("Software Engineer Intern", 0, company="Microsoft")
+
+    def test_years_counted_in_numbers(self):
+        self.check("Second- or third-year Engineering undergraduate student", F | SO | J)
+        self.check("Currently a third-year undergraduate student", J)
+        self.check("Undergraduate students who have completed at least two years of college", SO | J | SR)
+        self.check("Completed at least one year of a bachelor's program", 31)
+        self.check("Currently enrolled as a 3rd-year student or below", F | SO | J)
+        self.check("Currently a second or third year law student", G)
+        self.check("Work alongside our first-year analysts at the university", 0)
+
+    def test_every_year(self):
+        self.check("Undergraduate and graduate students of all years are welcome to apply", 31)
+        self.check("Half day work from home Fridays all year long", 0)
+
+    def test_misleading_lines(self):
+        self.check("We are unable to accept applications from first-year undergraduate students", 0)
+        self.check("Full-time sophomore or junior college student with a 3.5 GPA or higher", F | SO | J)
+        self.check("Recent graduates are based at our depot, 2030 Nannestad", 0)
+        self.check("Masters or PhD students graduating in 2028", G)
+        self.check("Enrolled in a graduate program by the start of employment and holds a bachelor's degree in physics", G)
+        for completed in ("recently completed", "already completed", "completed"):
+            self.check(f"Currently pursuing or {completed} a Bachelor’s or Master’s degree in Computer Science", 0)
+        # "be" is not a B.E. degree.
+        self.check("You will be a student who is pursuing a PhD in Physics", G)
+
+    def test_several_lines(self):
+        for lines, expected in (
+            (["We place rising sophomores, juniors and seniors.", "Rising undergraduate junior or senior."], SO | J), (["Undergraduates: rising seniors", "Seniors graduating in May 2027"], J | SR),
+            (["Preferred Qualifications:", "Currently a junior or senior undergraduate"], 0), (["Preferred Qualifications:", "Python", "Requirements:", "Currently a junior or senior undergraduate"], J | SR),
+        ):
+            self.assertEqual(who("Marketing Intern", lines, TODAY) & 15, expected, lines)
+
+    def test_one_long_workday_line(self):
+        ad = (
+            "At Acme we build things that matter and we have done so for more than a hundred years in forty countries, with teams that care about each other and about the work"
+            " Job Description Join our operations team for twelve weeks and work next to senior engineers on a real project that ships to customers before the end of the summer"
+            " Minimum Qualifications Currently enrolled as a sophomore or junior in a bachelor's degree program Minimum GPA of 3.2 Ability to work on site in Ohio"
+            " Preferred Qualifications Rising seniors with a GPA of 3.8 Experience with Python and with spreadsheets, databases or any other way of keeping numbers"
+            " Benefits Housing stipend Posting End Date: 01/15/2027 Equal opportunity employer"
+        )
+        self.assertEqual(read("Operations Intern", ad, TODAY), {"who": SO | J, "gpa": "3.2", "closes": "2027-01-15"})
+
     def test_gpa(self):
         for line, expected in {
             "Minimum GPA of 3.4.": "3.4", "GPA of 3.2 or higher (on a 4.0 scale)": "3.2", "Minimum Grade Point Average of 3.0 out of 4.0": "3.0", "At least 3.25/4.0 GPA": "3.25",
@@ -46,5 +128,8 @@ class WhoTest(unittest.TestCase):
         for lines, expected in (
             (["Application Deadline: 01/08/2027"], "2027-01-08"), (["Application Deadline:", "February 1, 2027"], "2027-02-01"), (["Apply by January 3rd to be considered."], "2027-01-03"),
             (["Priority Application Deadline: November 16, 2026."], ""), (["Work under tight deadline pressures."], ""), (["Applications close when filled"], ""),
+            (["Our internships are open until January 8, 2027 at 5:00 PM"], "2027-01-08"), (["Posting End Date: 2027-01-31"], "2027-01-31"), (["Applications accepted through 15 January 2027"], "2027-01-15"),
+            (["Anticipated closing date: 1/20/2027"], "2027-01-20"), (["Applications will close on 8th February 2027"], "2027-02-08"), (["Application Window: 17th December - 31st December"], "2026-12-31"),
+            (["Applications received by February 1, 2027 receive full consideration"], ""), (["Applications are reviewed on a rolling basis from 1 January 2027"], ""), (["Open until filled, starts June 1, 2027"], ""),
         ):
             self.assertEqual(closes(lines, TODAY), expected, lines)

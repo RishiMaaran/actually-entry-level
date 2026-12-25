@@ -8,16 +8,18 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from .classify import _YEARS, _num, FIELDS, claim
+from .classify import FIELDS, claim
 
 OWNER = "RishiMaaran"  # the only place to change it: the README links follow on the next run
 REPO = f"{OWNER}/actually-entry-level"
 SITE = f"https://{OWNER.lower()}.github.io/actually-entry-level"
 FIELD_NAMES = {slug: name for slug, name, _ in FIELDS}
-README_ROWS = 20
+README_ROWS = 12
 FIELD_ROWS = 100
 OLD_DAYS = 90
 WALL_MINIMUM = 3  # postings a company needs before it can be ranked
+YEARS = ((1, "Freshman", "freshmen"), (2, "Sophomore", "sophomores"), (4, "Junior", "juniors"), (8, "Senior", "seniors"), (16, "Grad student", "grad students"))
+YEAR_FEEDS = {1: "freshman", 2: "sophomore", 4: "junior", 8: "senior", 16: "grad"}
 
 
 # Control characters break the feeds; direction marks flip the text after them.
@@ -135,9 +137,14 @@ def listed(jobs):
 
 def fit(job):
     """Who may apply, in words: "Sophomores, juniors · 3.0 GPA · Closes Jan 8"."""
-    names = [name for name, bit in (("freshmen", 1), ("sophomores", 2), ("juniors", 4), ("seniors", 8), ("grad students", 16)) if job.get("who", 0) & bit]
+    names = [many for bit, _, many in YEARS if job.get("who", 0) & bit]
     people = "Any year" if len(names) == 5 else "Grad students only" if names == ["grad students"] else ", ".join(names).capitalize()
     return " · ".join(filter(None, [people, job.get("gpa") and f"{job['gpa']} GPA", job.get("closes") and f"Closes {_day(job['closes'])}"]))
+
+
+def naming(jobs, bit):
+    """Internships open in the US or remote whose ad names this class year. The home page counts the same ones."""
+    return unique(j for j in listed(jobs) if j["kind"] == "intern" and near(j) and j.get("who", 0) & bit)
 
 
 def _md(text):
@@ -166,8 +173,9 @@ def _tags(job):
 
 
 def _readme_table(jobs):
+    """Ads that name a class year first, then the newest."""
     lines = ["| Company | Job | Where | Pay | Who can apply | Posted |", "|:--|:--|:--|:--|:--|:--|"]
-    for job in jobs:
+    for job in sorted(jobs, key=lambda j: (bool(j.get("who")), j["posted"]), reverse=True):
         title = _md(job["title"])
         lines.append(
             f"| {_md(job['company'])} | [{title}]({_href(job['url'])}) {_tags(job)} "
@@ -184,6 +192,10 @@ def _wall_md(rows):
     return "\n".join(lines)
 
 
+def _years_md(jobs):
+    return " · ".join(f"[{one.replace(' ', '\u00a0')}]({SITE}/?year={bit}) ({len(naming(jobs, bit)):,})" for bit, one, _ in YEARS)
+
+
 def readme(path: Path, jobs, stats, table):
     year = season(date.fromisoformat(stats["date"]))
     summer = [j for j in unique(j for j in listed(jobs) if near(j)) if for_summer(j, year)]
@@ -198,6 +210,7 @@ def readme(path: Path, jobs, stats, table):
         "NUMBERS": f"**{stats['listed']:,} jobs today**, picked from {stats['openings']:,} openings on {stats['boards']:,} career pages. Updated {stats['date']}.",
         "AGE": f"**{stats['old_share']}%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer {date.fromisoformat(stats['date']).year + 1}”.",
         "SHARE": f"**{stats['fake_share']}%** of the “entry-level” and “junior” jobs we could judge ask for 2 or more years of experience.",
+        "YEARS": _years_md(jobs),
         "JOBS": "\n\n".join(sections),
         "WALL": _wall_md(wall(table)[:10]),
     }
@@ -210,22 +223,8 @@ def readme(path: Path, jobs, stats, table):
     path.write_text(text)
 
 
-def bar(stats):
-    """How long starter jobs have been open, as an SVG. It paints its own background, so it reads on GitHub's dark theme too."""
-    split = 440 - 440 * stats["old"] / (stats["titles"] or 1)
-    old = stats["old_share"]
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="480" role="img" aria-label="Of {stats['titles']:,} junior, new-grad and intern jobs on company pages, {old}% were posted more than 90 days ago">
-<style>text{{font:17px Arial,Helvetica,sans-serif;fill:#111}}.b{{font-size:25px;font-weight:700}}.bg{{fill:#fff;stroke:#111}}</style>
-<rect class="bg" x=".5" y=".5" width="479" height="147"/>
-<text x="20" y="32">{stats['titles']:,} junior, new-grad and intern jobs</text>
-<rect x="20" y="48" width="{max(split - 2, 0):.1f}" height="34" fill="#1a7f4b"/><rect x="{split + 22:.1f}" y="48" width="{max(438 - split, 0):.1f}" height="34" fill="#d1483a"/>
-<text class="b" x="20" y="112">{100 - old}%</text><text class="b" x="460" y="112" text-anchor="end">{old}%</text>
-<text x="20" y="134">posted in the last 90 days</text><text x="460" y="134" text-anchor="end">older than 90 days</text>
-</svg>
-"""
-
-
-def feed(title, url, jobs):
+def feed(title, url, jobs, page=None):
+    """`page` is where a reader lands, for feeds that have no page of their own."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     entries = "".join(
         f"<entry><id>{escape(j['url'])}</id><title>{escape(j['company'])}: {escape(j['title'])}</title><link href=\"{escape(j['url'])}\"/>"
@@ -234,7 +233,7 @@ def feed(title, url, jobs):
     )
     return (
         f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><id>{url}</id><title>{escape(title)}</title>'
-        f'<link href="{url}"/><link rel="self" href="{url}feed.xml"/><updated>{now}</updated><author><name>Actually Entry-Level</name></author>\n{entries}</feed>\n'
+        f'<link href="{escape(page or url)}"/><link rel="self" href="{url}feed.xml"/><updated>{now}</updated><author><name>Actually Entry-Level</name></author>\n{entries}</feed>\n'
     )
 
 
@@ -262,20 +261,6 @@ def _row_html(job):
     )
 
 
-def _sheet(name, job, hidden):
-    """One marked-up ad from the wall. docs/sheet.js draws the same thing for an ad somebody pastes."""
-    line = job["evidence"]
-    m = next((m for m in _YEARS.finditer(line) if _num(m[1]) == job["years"]), None)
-    quoted = f"{escape(line[:m.start()])}<mark>{escape(m[0].rstrip())}</mark>{escape(line[m.start() + len(m[0].rstrip()):])}" if m else escape(line)
-    says = f"The title says starter job. The ad wants {job['years']} years."
-    data = {"title": job["title"], "company": name, "line": line, "years": job["years"], "stamp": "Not entry-level", "tone": "no", "say": says}
-    return (
-        f'<article class="sheet"{" hidden" if hidden else ""} data-ad="{escape(json.dumps(data, ensure_ascii=False))}"><h2>{escape(job["title"])}</h2>'
-        f'<p class="who">{escape(name)} · <a href="{escape(job["url"])}" rel="nofollow noopener">the ad</a></p>'
-        f'<p class="line">“{quoted}”</p><p class="stamp no">Not entry-level</p><p class="pen">{says}</p></article>'
-    )
-
-
 def _page(template, depth, title, description, path, body, poster=""):
     root = "../" * depth
     nav = "".join(f'<a href="{root}{slug}/">{escape(name)}</a>' for slug, name in FIELD_NAMES.items())
@@ -288,13 +273,12 @@ def _home(first, year, updated):
     def radio(name, value, text, checked=False):
         return f'<label><input form="filters" type="radio" name="{name}" value="{value}"{" checked" if checked else ""}><span class="word">{escape(text)}</span></label>'
 
-    years = ((1, "Freshman"), (2, "Sophomore"), (4, "Junior"), (8, "Senior"), (16, "Grad student"))
     options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in FIELD_NAMES.items())
     poster = f"""<div class="pick-year">
 <h1>Internships you can actually apply for</h1>
 <p class="guide">Pick your year <span>Ads that name it</span></p>
 <div class="years" role="radiogroup" aria-label="Your class year">
-{''.join(radio("year", bit, name) for bit, name in years)}{radio("year", "", "Show all", True)}
+{''.join(radio("year", bit, name) for bit, name, _ in YEARS)}{radio("year", "", "Show all", True)}
 </div>
 <button class="under" id="openme" type="button" aria-expanded="false" aria-controls="me"><span><span class="full">Match my </span>résumé</span></button>
 </div>
@@ -329,20 +313,22 @@ def _home(first, year, updated):
 
 
 def site(docs: Path, template: str, jobs, stats, table):
+    # Both build on this module, so they can only be loaded once it is ready.
+    from . import alerts
+    from . import wall as marked
+
     pages = {}
     here = unique(listed(jobs))
     year = season(date.fromisoformat(stats["date"]))
     open_here = [j for j in here if near(j)]
     # The wildest ones first.
     ads = sorted(wall(table), key=lambda r: (-r[1]["worst"]["years"], r[0]))[:12]
-    examples = "".join(_sheet(name, row["worst"], i > 0) for i, (name, row) in enumerate(ads))
+    examples = "".join(marked.sheet(row["worst"], i > 0) for i, (_, row) in enumerate(ads))
     no_ads = "" if ads else " hidden"
     pages["extension/"] = (
         "The Chrome extension: check a job ad in one click",
         "Stamps entry-level job ads that ask for 2+ years of experience. Free, open source, and nothing leaves your browser.",
-        """<h1>The Chrome extension</h1><p class="lead">On job pages hosted by Greenhouse, Lever, Ashby and Workable, the stamp shows up in the corner by itself. On other sites, click the icon and it reads the page you’re on. On LinkedIn, copy the ad and paste it in, because LinkedIn doesn’t allow extensions to touch its pages.</p>
-<p><a class="button" href="../extension.zip" download>Download the extension</a></p><h2>Install it</h2><ol class="lead"><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>, top right.</li><li>Click <b>Load unpacked</b> and pick the <b>actually-entry-level</b> folder.</li></ol>
-<p class="lead">It isn’t in the Chrome Web Store yet, so it won’t update by itself. It sends nothing anywhere: the rules run in your browser.</p>""",
+        marked.EXTENSION_PAGE,
     )
     scripts = lambda *names: "".join(f'<script src="{name}.js" defer></script>' for name in names)
     pages["check/"] = (
@@ -352,22 +338,12 @@ def site(docs: Path, template: str, jobs, stats, table):
 <p class="lead">You get a stamp, and the line that gives it away. Nothing you paste leaves your browser.</p>
 <form id="tool" hidden><textarea id="ad" aria-label="Job ad" placeholder="Paste the whole ad here, title first"></textarea><div class="acts"><button class="go">Check it</button><a href="../extension/">Get it as a Chrome extension</a></div></form><noscript><p>The checker needs JavaScript.</p></noscript></div>
 <div><div id="paper" aria-live="polite">{examples}</div><div class="acts"><button id="share"{no_ads}>Share picture</button><button id="save"{no_ads}>Save picture</button><button id="next"{no_ads}>Another real one</button><span id="said" class="small" role="status"></span></div></div></div>
-<p><a href="../wall/">See every company on the wall</a></p>{scripts("../rules", "../check", "../sheet", "../tool")}""",
-    )
-    threads = json.loads((Path(__file__).parent.parent / "data" / "alerts.json").read_text())
-    options = "".join(
-        f'<tr><th scope="row">{escape(name)}</th><td><a class="button" href="https://github.com/{REPO}/issues/{threads[slug]}">Email me</a></td><td><button type="button" class="copy" data-link="{SITE}/{slug}/feed.xml">Copy feed link</button></td></tr>'
-        for slug, name in FIELD_NAMES.items() if slug in threads
+<p><a href="../wall/">See every ad on the wall</a></p>{scripts("../rules", "../check", "../sheet", "../tool")}""",
     )
     pages["alerts/"] = (
         "Get emailed new internships",
         "One email a day with the new internships in your field. Free, and you can stop any time.",
-        f"""<h1>Get new internships by email.</h1><p class="lead">One email a day, only on days with something new in your field.</p>
-<ol class="lead"><li>Press <b>Email me</b> next to your field. It opens a page on GitHub.</li><li>Press <b>Subscribe</b> there, on the right side (at the bottom on a phone).</li></ol>
-<p class="lead">GitHub sends the emails, so you need a free GitHub account and we never see your address. To stop, press Unsubscribe in any email.</p>
-<table class="alerts"><tbody>{options}</tbody></table><p id="copied" class="small" role="status"></p>
-<h2>No GitHub account?</h2><p class="lead">Press <b>Copy feed link</b>, then paste it at <a href="https://blogtrottr.com" rel="noopener">blogtrottr.com</a> with your email. It’s a separate free service that turns feeds into emails.</p>
-<script>for(const b of document.querySelectorAll(".copy"))b.onclick=()=>navigator.clipboard.writeText(b.dataset.link).then(()=>{{b.textContent="Copied"}},()=>{{document.querySelector("#copied").textContent=b.dataset.link}})</script>""",
+        alerts.page(),
     )
     first = [j for j in open_here if j["kind"] == "intern"]
     poster, body = _home(first, year, stats["date"])
@@ -384,15 +360,10 @@ def site(docs: Path, template: str, jobs, stats, table):
             f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}&amp;kind=">Search and filter</a><a href="feed.xml">RSS</a></p><ol class="jobs read">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
             + (f'<p>These are the first {FIELD_ROWS}. <a href="../?field={slug}&amp;kind=&amp;place=">See all {len(rows):,}</a></p>' if len(rows) > FIELD_ROWS else ""),
         )
-    offenders = "".join(
-        f"<tr><th scope=\"row\">{escape(name)}</th><td>{row['fake']} of {row['fake'] + row['real']}</td><td><a href=\"{escape(row['worst']['url'])}\" rel=\"nofollow noopener\">{escape(row['worst']['title'])}</a><q>{escape(row['worst']['evidence'])}</q></td></tr>"
-        for name, row in wall(table)[:100]
-    )
     pages["wall/"] = (
         "“Entry-level” jobs that want 2+ years of experience",
-        "Companies with the most entry-level titles that ask for years of experience, quoted from their own postings.",
-        f"""<h1>These “entry-level” jobs want 2+ years.</h1><p class="lead">{stats['fake_share']}% of the postings titled “entry-level”, “junior” or “new grad” that we could judge require 2 or more years of experience. These companies have the most, not counting old ads. Every quote is from the linked posting. A bot picked them, so some may be wrong: <a href="https://github.com/{REPO}/issues/new?template=wrong-verdict.yml">report a mistake</a>. Fix the posting and the bot takes you off after it reads the page again.</p>
-<table><thead><tr><th>Company</th><th>Want 2+ years</th><th>In their own words</th></tr></thead><tbody>{offenders}</tbody></table>""",
+        "Ads for starter jobs and internships that ask for 2 or more years of experience, quoted from the ads themselves.",
+        marked.page(jobs),
     )
     for path, (title, description, body) in pages.items():
         folder = docs / path
@@ -402,8 +373,12 @@ def site(docs: Path, template: str, jobs, stats, table):
             rows = [j for j in here if j["kind"] == "intern" and near(j) and (not path or j["field"] == path[:-1])]
             rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)
             (folder / "feed.xml").write_text(feed(title, f"{SITE}/{path}", rows))
+    for bit, _, many in YEARS:
+        path = f"year/{YEAR_FEEDS[bit]}/"
+        (docs / path).mkdir(parents=True, exist_ok=True)
+        rows = spread(sorted(naming(jobs, bit), key=lambda j: j["posted"], reverse=True), 60)
+        (docs / path / "feed.xml").write_text(feed(f"Internships that name {many}", f"{SITE}/{path}", rows, f"{SITE}/?year={bit}"))
     urls = "".join(f"<url><loc>{SITE}/{path}</loc><lastmod>{stats['date']}</lastmod></url>" for path in pages)
-    (docs / "age.svg").write_text(bar(stats))
     (docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (docs / "search.json").write_text(_search(here))
     (docs / "api" / "companies.json").write_text(_lines({n: {k: r[k] for k in ("real", "fake", "score")} for n, r in sorted(table.items())}))
