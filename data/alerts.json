@@ -1,0 +1,11 @@
+{
+ "software": 2,
+ "data-ai": 3,
+ "design": 4,
+ "finance": 5,
+ "marketing": 6,
+ "sales": 7,
+ "engineering": 8,
+ "health-science": 9,
+ "business": 10
+}
