@@ -1,6 +1,7 @@
 const form = document.querySelector("#filters"), list = document.querySelector("#jobs");
 const count = document.querySelector("#count"), more = document.querySelector("#more");
 const note = document.querySelector("#note"), reset = form.querySelector("[type=reset]");
+const board = document.querySelector("#wall"), firm = document.querySelector("#firm");
 const extras = form.querySelector(".only"), active = document.querySelector("#on");
 const resume = document.querySelector("#me"), openResume = document.querySelector("#openme");
 const PAGE = 60;
@@ -17,6 +18,7 @@ const visits = store.get("visits", {});
 if (visits.now !== today) store.set("visits", { now: today, before: visits.now });
 const since = visits.now !== today ? visits.now : visits.before;
 const DEFAULTS = { q: "", field: "", kind: "intern", place: "us", summer: "", pay: "", visa: "", year: "", gpa: "", sure: "", sort: "" };
+const own = () => location.hash === "#mine";
 // "Austin, TX" is found by "texas", and "Texas" by "tx".
 const STATES = "Alabama AL Alaska AK Arizona AZ Arkansas AR California CA Colorado CO Connecticut CT Delaware DE Florida FL Georgia GA Hawaii HI Idaho ID Illinois IL Indiana IN Iowa IA Kansas KS Kentucky KY Louisiana LA Maine ME Maryland MD Massachusetts MA Michigan MI Minnesota MN Mississippi MS Missouri MO Montana MT Nebraska NE Nevada NV New_Hampshire NH New_Jersey NJ New_Mexico NM New_York NY North_Carolina NC North_Dakota ND Ohio OH Oklahoma OK Oregon OR Pennsylvania PA Rhode_Island RI South_Carolina SC South_Dakota SD Tennessee TN Texas TX Utah UT Vermont VT Virginia VA Washington WA West_Virginia WV Wisconsin WI Wyoming WY"
   .split(" ").map((part) => part.replace("_", " ")).reduce((all, part, i, parts) => (i % 2 ? [...all, [parts[i - 1], part]] : all), []);
@@ -28,7 +30,7 @@ function states(where) {
 // What the person said about themselves. It stays in this browser and never goes into the address.
 const known = SKILLS.map(([name, source]) => [name, new RegExp(source)]);
 const mySkills = new Set(store.get("skills", []).filter((name) => SKILLS.some(([known]) => known === name)));
-let groups, matches = [], shown = 0, timer;
+let groups, matches = [], firms = new Map(), order = [], shown = 0, listed = true, timer;
 
 function el(tag, text, props) {
   const node = Object.assign(document.createElement(tag), props);
@@ -79,7 +81,7 @@ function tally() {
 
 function actions(job) {
   const box = el("div", "", { className: "do" });
-  if (location.hash === "#mine") {
+  if (own()) {
     const applied = el("button", job.applied ? "Applied" : "Mark applied", { type: "button", ariaPressed: String(!!job.applied) });
     applied.onclick = () => {
       job.applied = job.applied ? "" : today;
@@ -112,7 +114,12 @@ function actions(job) {
 }
 
 function badge(job) {
-  if (job.logo) return el("img", "", { className: "logo", src: `logos/${job.logo}.webp`, width: 44, height: 44, alt: "", loading: "lazy" });
+  const [, color, mark] = BRANDS[job.logo] || [];
+  if (mark) {
+    const picture = el("img", "", { className: "logo", src: `logos/${mark}`, width: 44, height: 44, alt: "", loading: "lazy" });
+    picture.style.background = color;
+    return picture;
+  }
   const letter = el("span", job.company.match(/[\p{L}\p{N}]/u)?.[0].toUpperCase() || "?", { className: "logo" });
   letter.setAttribute("aria-hidden", "true");
   return letter;
@@ -132,9 +139,10 @@ function row([job, ...also]) {
   const title = link(job, job.title), company = el("p", job.company), spot = place(job);
   title.className = "t";
   if (since && job.posted > since) company.append(" ", el("mark", "New"));
-  main.append(company, title, el("p", spot, { className: "dim" }));
+  const cities = spot.split(" · ");
+  main.append(company, title, el("p", cities.length > 3 ? `${cities.slice(0, 2).join(" · ")} and ${cities.length - 2} more places` : spot, { className: "dim", title: cities.length > 3 ? spot : "" }));
   const rules = el("p", "", { className: "facts" });
-  const year = location.hash === "#mine" ? "" : form.elements.year.value;
+  const year = own() ? "" : form.elements.year.value;
   if (job.who) rules.append(pips(job.who, year));
   else if (year) rules.append(el("span", "No year listed", { className: "dim" }));
   if (job.pay) rules.append(el("b", job.pay));
@@ -160,9 +168,83 @@ function row([job, ...also]) {
 }
 
 function show() {
-  list.append(...matches.slice(shown, shown + PAGE).map(row));
+  const all = listed ? matches : order;
+  (listed ? list : board).append(...all.slice(shown, shown + PAGE).map((item, i) => (listed ? row(item) : tile(item, shown + i))));
   shown += PAGE;
-  more.hidden = shown >= matches.length;
+  more.hidden = shown >= all.length;
+}
+
+// Dollars an hour, so a monthly and an hourly ad can be compared. 0 if the ad gives no clear US pay.
+const HOURS = { hr: 1, wk: 40, mo: 173.3 };
+function hourly(pay) {
+  const [, low, lowK, high, highK, unit] = pay.match(/^\$([\d.,]+)(k?)(?:–\$([\d.,]+)(k?))?(?:\/(hr|wk|mo))?$/) || [];
+  if (!low) return 0;
+  const most = +(high || low).replaceAll(",", "") * ((high ? highK : lowK) ? 1000 : 1);
+  const rate = unit ? most / HOURS[unit] : most >= 15000 ? most / 2080 : most < 200 ? most : 0; // "$6,000" alone may be a stipend
+  return rate <= 250 ? rate : 0;
+}
+
+// What a tile says depends on the order: how many, how much, until when or since when.
+const SAYS = {
+  "": { value: (roles) => -roles.length, text: (roles) => roles.length.toLocaleString() },
+  pay: { value: (roles) => -Math.max(...roles.map(([job]) => job.rate)), text: (roles) => `$${Math.round(Math.max(...roles.map(([job]) => job.rate)))}/hr` },
+  closes: { value: (roles) => +roles.map(([job]) => job.closes).sort()[0].replaceAll("-", ""), text: (roles) => day(roles.map(([job]) => job.closes).sort()[0]).split(",")[0] },
+  newest: { value: (roles) => -roles.map(([job]) => job.posted).sort().at(-1).replaceAll("-", ""), text: (roles) => day(roles.map(([job]) => job.posted).sort().at(-1)).split(",")[0] },
+};
+
+const label = (key, roles) => BRANDS[key]?.[0] || roles[0][0].company;
+const light = (color) => 0.3 * parseInt(color.slice(1, 3), 16) + 0.59 * parseInt(color.slice(3, 5), 16) + 0.11 * parseInt(color.slice(5, 7), 16) > 140;
+const numbers = new Map(); // a steady name per company, so the browser can slide its tile to the new spot
+
+// _tile_html() in bot/render.py draws the same thing for the first paint.
+function tile({ key, roles, text }, i) {
+  const item = el("li", "", { className: "tile" }), open = el("a", "", { href: `#at=${encodeURIComponent(key)}` });
+  const color = BRANDS[key]?.[1], sort = form.elements.sort.value;
+  if (color) {
+    item.style.background = color;
+    item.dataset.ink = light(color) ? "dark" : "light";
+    open.append(el("img", "", { src: `logos/${BRANDS[key][2]}`, alt: "", loading: i < 24 ? "eager" : "lazy" }));
+  }
+  if (sort ? i === 0 : color && roles.length >= 40) item.classList.add("xl");
+  else if (sort ? i < 4 : color && roles.length >= 15) item.classList.add("wide");
+  open.append(el("b", label(key, roles)), el("span", text, { className: "n" }));
+  if (i < 36) {
+    if (!numbers.has(key)) numbers.set(key, numbers.size);
+    item.style.viewTransitionName = `t${numbers.get(key)}`;
+  }
+  item.append(open);
+  return item;
+}
+
+function gather(sort) {
+  firms = new Map();
+  for (const group of matches) {
+    const key = group[0].logo || group[0].company;
+    if (firms.has(key)) firms.get(key).push(group);
+    else firms.set(key, [group]);
+  }
+  const { value, text } = SAYS[sort] || SAYS[""];
+  order = [...firms].map(([key, roles]) => ({ key, roles, rank: roles[0][0].rank, value: value(roles), text: text(roles) }));
+  // Names people know come first, except for deadlines, where a day late is too late.
+  const known = ({ rank }) => (sort ? Number(rank > 2) : rank);
+  order.sort(sort === "closes" ? (a, b) => a.value - b.value || a.rank - b.rank : (a, b) => known(a) - known(b) || a.value - b.value);
+}
+
+// A company's jobs, at an address of their own: Back closes them, and the link can be shared.
+function openFirm() {
+  const key = location.hash.startsWith("#at=") && decodeURIComponent(location.hash.slice(4));
+  const roles = key && firms.get(key);
+  if (!roles) return firm.open && firm.close();
+  const picture = firm.querySelector("img"), color = BRANDS[key]?.[1];
+  picture.hidden = !color;
+  if (color) picture.src = `logos/${BRANDS[key][2]}`;
+  const top = firm.querySelector(".top");
+  top.style.background = color || "";
+  top.dataset.ink = color && light(color) ? "dark" : "light";
+  firm.querySelector("h2").textContent = label(key, roles);
+  firm.querySelector("ol").replaceChildren(...roles.map(row));
+  if (!firm.open) firm.showModal();
+  firm.scrollTop = 0;
 }
 
 // Household names, then other well-known companies, then everyone else. Inside each, one role per
@@ -184,10 +266,11 @@ const byYear = (a, b) => Number(!a.who) - Number(!b.who);
 const byDeadline = (a, b) => a.closes.localeCompare(b.closes);
 
 function filter() {
-  const own = location.hash === "#mine";
-  document.body.classList.toggle("own", own);
-  mine.toggleAttribute("aria-current", own);
-  if (own) {
+  document.body.classList.toggle("own", own());
+  mine.toggleAttribute("aria-current", own());
+  if (own()) {
+    listed = true;
+    board.replaceChildren();
     note.hidden = learn.hidden = true;
     matches = Object.values(saved).reverse().map((job) => [job]);
     list.replaceChildren();
@@ -218,7 +301,7 @@ function filter() {
     let eligible = false;
     const places = [];
     for (const job of group) {
-      if (!fits(job) || (f.sort === "closes" && !job.closes)) continue;
+      if (!fits(job) || (f.sort === "closes" && !job.closes) || (f.sort === "pay" && !job.rate)) continue;
       if (f.gpa && job.gpa && +job.gpa > +f.gpa) continue;
       eligible = true;
       if (f.year && (job.who || f.sure) && !(job.who & f.year)) continue;
@@ -240,19 +323,30 @@ function filter() {
   const fresh = since ? matches.filter(([job]) => job.posted > since).length : 0;
   if (f.sort === "match") matches = matches.map((group) => [match(group[0])?.score ?? -1, group]).sort((a, b) => b[0] - a[0]).map(([, group]) => group);
   else if (f.sort === "closes") matches.sort((a, b) => byDeadline(a[0], b[0]));
+  else if (f.sort === "pay") matches.sort((a, b) => b[0].rate - a[0].rate);
   else if (!f.sort) matches = spread(matches, f.year);
-  list.replaceChildren();
-  shown = 0;
-  show();
+  gather(f.sort);
+  // Looking for something exact needs the jobs themselves. Everything else is a wall of companies.
+  const slide = !listed && board.childElementCount && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  listed = words.length > 0 || f.sort === "match";
+  const draw = () => {
+    list.replaceChildren();
+    board.replaceChildren();
+    shown = 0;
+    show();
+  };
+  if (slide && !listed && !firm.open) document.startViewTransition(draw);
+  else draw();
   const noun = { intern: "internship", entry: "job", "": "opening" }[f.kind];
   const me = YEARS.find(([bit]) => bit === +f.year)?.[1];
-  count.textContent = matches.length ? `${matches.length.toLocaleString()} ${noun}${matches.length === 1 ? "" : "s"}` : "No matches";
+  count.textContent = matches.length ? `${matches.length.toLocaleString()} ${noun}${matches.length === 1 ? "" : "s"} at ${order.length.toLocaleString()} ${order.length === 1 ? "company" : "companies"}` : "Nobody, with these filters";
   const info = [];
   if (!matches.length) info.push("Try a broader search or reset the filters.");
   else if (me) {
     info.push(confirmed ? `${confirmed.toLocaleString()} say they take ${me}${matches.length > confirmed ? ", the rest list no year" : ""}.` : "None of these ads list a year.");
     if (hidden) info.push(`${hidden.toLocaleString()} for other years ${hidden === 1 ? "is" : "are"} hidden.`);
   }
+  if (f.sort === "pay" && !listed) info.push("Highest pay an ad lists, best-known companies first.");
   if (fresh) info.push(`${fresh.toLocaleString()} new since your last visit.`);
   note.textContent = info.join(" ");
   note.hidden = !info.length;
@@ -264,7 +358,7 @@ function filter() {
   learn.textContent = `Skills worth learning for these: ${top.map(([name, times]) => `${name} (${times} ads)`).join(", ")}`;
   const query = new URLSearchParams(Object.entries(f).filter(([key, value]) => value !== DEFAULTS[key]));
   reset.hidden = !query.size;
-  history.replaceState(null, "", query.size ? `?${query}` : location.pathname);
+  history.replaceState(null, "", (query.size ? `?${query}` : location.pathname) + (location.hash.startsWith("#at=") ? location.hash : ""));
   store.set("filters", String(query));
 }
 
@@ -277,8 +371,6 @@ for (const [key, value] of new URLSearchParams(location.search || store.get("fil
   else if (input) input.value = value;
   if (input?.selectedIndex === -1) input.selectedIndex = 0;
 }
-const tabs = document.querySelector(".fields"), tab = tabs.querySelector(":checked").parentNode;
-if (tab.offsetLeft + tab.offsetWidth > tabs.clientWidth) tabs.scrollLeft = tab.offsetLeft - 60; // on a phone the picked field can sit off screen
 const learn = document.querySelector("#learn"), chips = document.querySelector("#chips"), said = document.querySelector("#cvsaid");
 const cv = document.querySelector("#cvtext"), adder = document.querySelector("#addskill");
 document.querySelector("#skillnames").append(...SKILLS.map(([name]) => el("option", "", { value: name })));
@@ -296,9 +388,8 @@ function drawSkills() {
   }));
   if (!mySkills.size) chips.textContent = "None yet";
   document.querySelector("#clearme").hidden = !mySkills.size;
-  const best = form.elements.sort.querySelector("[value=match]");
-  best.hidden = best.disabled = !mySkills.size;
-  if (!mySkills.size && form.elements.sort.value === "match") form.elements.sort.value = "";
+  form.querySelector("[value=match]").parentNode.hidden = !mySkills.size;
+  if (!mySkills.size && form.elements.sort.value === "match") form.querySelector('[name=sort][value=""]').checked = true;
 }
 
 // Fill in skills, GPA and year from a résumé.
@@ -322,7 +413,7 @@ function readResume(text) {
   const advanced = /\b(?:ph\.?d|master of|master['’]s|m\.s\.|mba)\b[^\n]{0,80}(?:expected|candidate|present|20[2-3]\d)/i.test(text);
   if (ends.length || advanced) {
     const bit = advanced ? 16 : 8 >> Math.min(3, Math.max(...ends) - summer);
-    for (const radio of form.elements.year) radio.checked = radio.value === String(bit);
+    form.elements.year.value = bit;
     told.push(YEARS.find(([year]) => year === bit)[1].replace("freshmen", "freshman").replace(/s$/, ""));
   }
   drawSkills();
@@ -376,13 +467,9 @@ const later = () => {
   clearTimeout(timer);
   timer = setTimeout(filter, 120);
 };
-// The year radios and sort select belong to the form but sit outside it.
-document.addEventListener("input", (event) => {
-  if (event.target.form === form) later();
-});
+form.addEventListener("input", later);
 form.addEventListener("reset", () => {
   extras.open = false;
-  form.elements.q.focus();
   later();
 });
 openResume.onclick = () => {
@@ -406,9 +493,18 @@ mine.addEventListener("click", () => {
   const nav = mine.closest("nav");
   if (nav.matches(":popover-open")) nav.hidePopover();
 });
-addEventListener("hashchange", filter);
+addEventListener("hashchange", () => {
+  if (own() !== document.body.classList.contains("own")) filter();
+  openFirm();
+});
+firm.addEventListener("close", () => {
+  if (location.hash.startsWith("#at=")) history.replaceState(null, "", location.pathname + location.search);
+});
+firm.addEventListener("click", (event) => {
+  if (event.target === firm || event.target.id === "shut") firm.close();
+});
 tally();
-if (location.hash === "#mine") filter();
+if (own()) filter();
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   document.activeElement.blur(); // closes the phone keyboard, which covers the results
@@ -416,7 +512,7 @@ form.addEventListener("submit", (event) => {
 more.addEventListener("click", () => {
   const next = shown;
   show();
-  list.children[next].querySelector("a").focus({ preventScroll: true });
+  (listed ? list : board).children[next].querySelector("a").focus({ preventScroll: true });
 });
 if (location.search) count.textContent = "Loading the full list…";
 fetch("search.json")
@@ -424,16 +520,17 @@ fetch("search.json")
   .then((rows) => {
     groups = rows.map(([title, company, field, kind, places, logo = "", rank = 3]) =>
       places.filter((spot) => !spot[7] || spot[7] >= today).map(([posted, url, where, pay, flags, who, gpa, closes, skills]) => ({
-        who, gpa, closes, logo, rank, skills: skills.map((i) => SKILLS[i][0]), listed: flags & 16, title, company, field, kind, posted, url, where, pay, near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
+        who, gpa, closes, logo, rank, skills: skills.map((i) => SKILLS[i][0]), listed: flags & 16, title, company, field, kind, posted, url, where, pay, rate: hourly(pay), near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
         name: plain(title),
         text: plain(`${title} ${company} ${where} ${states(where)}${flags & 2 ? " remote" : ""}`),
       })),
     ).filter((group) => group.length);
     filter();
+    openFirm();
   })
   .catch(() => {
     clearTimeout(timer);
     for (const control of form.elements) control.disabled = true;
     openResume.disabled = true;
-    if (location.hash !== "#mine") count.textContent = "Search could not load. Reload to try again. The jobs below are unfiltered.";
+    if (!own()) count.textContent = "Search could not load. Reload to try again. The wall below is unfiltered.";
   });

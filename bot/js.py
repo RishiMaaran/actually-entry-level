@@ -13,7 +13,7 @@ from . import classify, skills
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS, EXTENSION = ROOT / "docs", ROOT / "extension"
-SHARED = ["rules.js", "check.js", "sheet.js", "sheet.css", *(f"fonts/{p.name}" for p in sorted((DOCS / "fonts").glob("*.woff2")))]
+SHARED = ["rules.js", "check.js", "sheet.js", "sheet.css", "fonts/archivo.woff2"]
 ZIP = DOCS / "extension.zip"
 
 _W = r"\p{L}\p{N}_"  # Python's \w knows every alphabet, JavaScript's only a to z

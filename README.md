@@ -2,7 +2,7 @@
 
 A bot reads internship ads every day and finds the ones that take your year.
 
-<a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="The site: pick your year, and each internship shows which years it takes"></a>
+<a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
 <!-- YEARS -->
 [Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (200) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (404) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (680) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (336) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (745)

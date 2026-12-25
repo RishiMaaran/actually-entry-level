@@ -22,16 +22,20 @@ WALL_MINIMUM = 3  # postings a company needs before it can be ranked
 YEARS = ((1, "Freshman", "freshmen"), (2, "Sophomore", "sophomores"), (4, "Junior", "juniors"), (8, "Senior", "seniors"), (16, "Grad student", "grad students"))
 YEAR_FEEDS = {1: "freshman", 2: "sophomore", 4: "junior", 8: "senior", 16: "grad"}
 YEAR_TAGS = ((1, "Fr"), (2, "So"), (4, "Jr"), (8, "Sr"), (16, "Gr"))
-TABS = {"design": "Design", "finance": "Finance", "marketing": "Marketing", "sales": "Sales", "engineering": "Engineering", "health-science": "Health", "business": "Business"}  # short enough to fit in one row
+# The words that fit in "Who has ... internships for a sophomore".
+IN_WORDS = {"software": "software", "data-ai": "data & AI", "design": "design", "finance": "finance", "marketing": "marketing", "sales": "sales", "engineering": "engineering", "health-science": "health", "business": "business"}
 
 
 def _plain(name):
     return re.sub(r"[^\w&+]+", " ", name.lower().replace("'", "").replace("’", "")).strip()
 
 
-# Companies most students know, with the file of their logo. "top" ones are household names.
+# Companies most students know, with the file of their logo and the colour of their tile. "top" ones are household names.
 with (Path(__file__).parent.parent / "data" / "known.csv").open(newline="") as _file:
-    KNOWN = {_plain(row["name"]): (row["logo"], 1 if row["top"] == "1" else 2) for row in csv.DictReader(_file)}
+    _rows = list(csv.DictReader(_file))
+KNOWN = {_plain(row["name"]): (row["logo"], 1 if row["top"] == "1" else 2) for row in _rows}
+# One name per logo, the shortest: "Sony Music" for "Sony Music Entertainment Internship Program (US)".
+BRANDS = {row["logo"]: [row["name"], row["color"], f"{row['logo']}.{row['mark']}"] for row in sorted(_rows, key=lambda r: -len(r["name"])) if row["logo"]}
 
 
 # Control characters break the feeds; direction marks flip the text after them.
@@ -258,7 +262,8 @@ def feed(title, url, jobs, page=None):
 def _logo_html(job, root):
     logo = known(job)[0]
     if logo:
-        return f'<img class="logo" src="{root}logos/{logo}.webp" width="44" height="44" alt="" loading="lazy">'
+        _, color, mark = BRANDS[logo]
+        return f'<img class="logo" style="background:{color}" src="{root}logos/{mark}" width="44" height="44" alt="" loading="lazy">'
     letter = re.search(r"\w", job["company"])
     return f'<span class="logo" aria-hidden="true">{escape(letter[0].upper() if letter else "?")}</span>'
 
@@ -296,41 +301,56 @@ def _page(template, depth, title, description, path, body):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
 
 
-def _home(first, year, updated):
-    def radio(name, value, text, checked=False):
-        return f'<label><input type="radio" name="{name}" value="{value}"{" checked" if checked else ""}><span>{escape(text)}</span></label>'
+def _tile_html(roles):
+    """The first paint of the wall. tile() in docs/app.js draws the same thing."""
+    logo = known(roles[0])[0]
+    name, color, mark = BRANDS.get(logo, (roles[0]["company"], "", ""))
+    size = "xl" if len(roles) >= 40 else "wide" if len(roles) >= 15 else ""
+    look = f'style="background:{color}" data-ink="{"dark" if _light(color) else "light"}"' if color else ""
+    picture = f'<img src="logos/{mark}" alt="">' if mark else ""
+    return f'<li class="tile {size}" {look}><a href="#at={quote(logo or roles[0]["company"], safe="")}">{picture}<b>{escape(name)}</b><span class="n">{len(roles)}</span></a></li>'
 
-    # Names people know first, then the newest. filter() in docs/app.js does the same with the full list.
-    ranked = spread(sorted(first, key=lambda j: known(j)[1]), 60, each=1)
+
+def _light(color):
+    red, green, blue = (int(color[i : i + 2], 16) for i in (1, 3, 5))
+    return 0.3 * red + 0.59 * green + 0.11 * blue > 140
+
+
+def _home(first, year, updated):
+    def pick(name, label, choices):
+        return f'<select name="{name}" aria-label="{label}">{"".join(f"""<option value="{value}">{escape(text)}</option>""" for value, text in choices)}</select>'
+
+    def order(value, text, extra=""):
+        return f'<label{extra}><input type="radio" name="sort" value="{value}"{"" if value else " checked"}>{text}</label>'
+
+    firms = defaultdict(list)
+    for job in first:
+        firms[known(job)[0] or job["company"]].append(job)
+    wall = sorted(firms.values(), key=lambda roles: (known(roles[0])[1], -len(roles)))
     return f"""<form id="filters" role="search">
-<div class="hero"><div class="say"><h1>Find internships open to your year</h1>
-<p>We read company career pages and hide the ads that want a different year.</p></div>
-<div class="ask"><div class="years" role="radiogroup" aria-label="Your class year">
-{''.join(radio("year", bit, name) for bit, name in ((1, "Fresh"), (2, "Soph"), (4, "Junior"), (8, "Senior"), (16, "Grad")))}{radio("year", "", "Any", True)}
-</div>
-<input type="search" name="q" placeholder="Job, company or city" aria-label="Search jobs, companies or cities" autocomplete="off"></div></div>
-<div class="fields" role="radiogroup" aria-label="Field">{radio("field", "", "All", True)}{''.join(radio("field", slug, TABS.get(slug, name)) for slug, name in FIELD_NAMES.items())}</div>
-<div class="controls"><select name="kind" aria-label="Job type"><option value="intern" selected>Internships</option><option value="entry">First jobs</option><option value="">Both</option></select>
-<select name="place" aria-label="Location"><option value="us">US + remote</option><option value="remote">Remote only</option><option value="">Anywhere</option></select>
+<h1 class="ask">Who has {pick("field", "Field", (("", "any"), *IN_WORDS.items()))} {pick("kind", "Job type", (("intern", "internships"), ("entry", "first jobs"), ("", "internships or first jobs")))} for {pick("year", "Your class year", (("", "anyone"), (1, "a freshman"), (2, "a sophomore"), (4, "a junior"), (8, "a senior"), (16, "a grad student")))} {pick("place", "Location", (("us", "in the US"), ("remote", "working remotely"), ("", "anywhere")))}</h1>
+<p id="count" aria-live="polite">{len(first):,} internships at {len(firms):,} companies</p><p id="note" class="note">Updated {_day(updated)}</p>
+<div class="controls"><input type="search" name="q" placeholder="Job, company or city" aria-label="Search jobs, companies or cities" autocomplete="off">
 <details class="only"><summary>Filters<span id="on"></span></summary><div>
 <label id="sure" hidden><input type="checkbox" name="sure" value="1">Only ads that name my year</label>
 <label><input type="checkbox" name="summer" value="{year}">Summer {year} only</label>
 <label><input type="checkbox" name="pay" value="1">Shows pay</label>
 <label><input type="checkbox" name="visa" value="1">Hide jobs that rule out sponsorship</label>
 <label>My GPA <input type="number" name="gpa" min="0" max="4" step="0.01" placeholder="3.2" inputmode="decimal"></label>
-</div></details><button id="openme" type="button" aria-expanded="false" aria-controls="me">Match my résumé</button><button type="reset" hidden>Reset</button></div></form>
-<div class="own-tools"><h1>Saved jobs</h1><p>Kept in this browser only. <a href="#">Back to search</a></p></div>
+</div></details><div class="order"><div role="radiogroup" aria-label="Order">{order("", "Most openings")}{order("pay", "Best pay")}{order("closes", "Closing soon")}{order("newest", "Just posted")}{order("match", "Fits my résumé", " hidden")}</div>
+<button id="openme" type="button" aria-expanded="false" aria-controls="me">Match my résumé</button><button type="reset" hidden>Start over</button></div></div></form>
+<div class="own-tools"><h1>Saved jobs</h1><p>Kept in this browser only. <a href="#">Back to the wall</a></p></div>
 <section id="me" class="panel" aria-label="Your résumé" hidden>
 <div><p>Your résumé stays in this browser.</p><div class="acts"><label class="button" for="cv">Choose a PDF</label><input type="file" id="cv" accept=".pdf,.txt,application/pdf,text/plain"></div>
 <textarea id="cvtext" aria-label="Résumé text" placeholder="Or paste your résumé or skills here"></textarea>
 <div class="acts"><button type="button" class="go" id="readcv">Find my skills</button><span id="cvsaid" role="status"></span></div></div>
 <div><h2>Your skills</h2><div id="chips"></div><div class="acts"><input id="addskill" list="skillnames" placeholder="Add a skill" aria-label="Add a skill"><button type="button" id="clearme" hidden>Clear all</button></div><datalist id="skillnames"></datalist></div></section>
-<section id="results"><noscript><style>.ask,.fields,.controls,.sort{{display:none!important}}</style><p class="note">Search needs JavaScript. Browse by field at the bottom of this page.</p></noscript>
-<div class="head"><h2 id="count" aria-live="polite">{len(first):,} internships</h2>
-<select class="sort" name="sort" form="filters" aria-label="Order"><option value="">Well-known first</option><option value="newest">Newest</option><option value="closes">Closing soon</option><option value="match" hidden disabled>Best match</option></select><p id="note" class="note">Updated {_day(updated)}</p></div>
+<section id="results"><noscript><p class="note">The wall needs JavaScript. Browse by field at the bottom of this page.</p></noscript>
 <p id="learn" class="note" hidden></p>
-<ol id="jobs" class="jobs">{"".join(map(_row_html, ranked))}</ol>
-<button id="more" type="button" hidden>Show more</button></section>"""
+<ol id="wall" class="wall-of">{"".join(map(_tile_html, wall[:48]))}</ol>
+<ol id="jobs" class="jobs"></ol>
+<button id="more" type="button" hidden>Show more</button></section>
+<dialog id="firm" aria-labelledby="firmname"><div class="top"><img alt="" hidden><h2 id="firmname" tabindex="-1" autofocus></h2><button type="button" id="shut" aria-label="Close">Close</button></div><ol class="jobs"></ol></dialog>"""
 
 
 def site(docs: Path, template: str, jobs, stats, table):
@@ -368,9 +388,9 @@ def site(docs: Path, template: str, jobs, stats, table):
     )
     first = [j for j in open_here if j["kind"] == "intern"]
     pages[""] = (
-        f"Summer {year} internships open to your year",
+        f"Who has Summer {year} internships for your year",
         f"Browse {len(first):,} US and remote internships. Pick your class year and the ads that want a different one disappear. Pay, GPA requirements and deadlines where listed.",
-        _home(first, year, stats["date"]) + scripts("skills") + '<script src="app.js?v=logos" defer></script>',
+        _home(first, year, stats["date"]) + scripts("brands", "skills") + '<script src="app.js?v=wall" defer></script>',
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
@@ -401,6 +421,7 @@ def site(docs: Path, template: str, jobs, stats, table):
     urls = "".join(f"<url><loc>{SITE}/{path}</loc><lastmod>{stats['date']}</lastmod></url>" for path in pages)
     (docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (docs / "search.json").write_text(_search(here))
+    (docs / "brands.js").write_text("// Made from data/known.csv by bot/render.py. Do not edit.\nglobalThis.BRANDS = " + json.dumps(BRANDS, ensure_ascii=False, separators=(",", ":")) + ";\n")
     (docs / "api" / "companies.json").write_text(_lines({n: {k: r[k] for k in ("real", "fake", "score")} for n, r in sorted(table.items())}))
     (docs / "api" / "stats.json").write_text(json.dumps(stats, indent=1) + "\n")
 
