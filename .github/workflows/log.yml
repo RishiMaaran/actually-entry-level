@@ -1,0 +1,23 @@
+# One line a day in data/runs.csv: how the daily update went. It does not depend on that update,
+# so a failed or missing run is written down too.
+name: log
+on:
+  schedule: # GitHub sometimes skips or delays a run, so there are three tries a day
+    - cron: "43 15 * * *"
+    - cron: "13 19 * * *"
+    - cron: "43 21 * * *"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: log
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./log.sh
