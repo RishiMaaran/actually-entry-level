@@ -161,11 +161,11 @@ H-E-B,heb.com,0
 Hasbro,hasbro.com,1
 Hershey,thehersheycompany.com,1
 Hewlett Packard Enterprise,hpe.com,0
-Hilton,hilton.com,0
+Hilton,hilton.com,1
 Home Depot,homedepot.com,1
 Honda,honda.com,1
-Honeywell,honeywell.com,0
-Honeywell Aerospace,honeywell.com,0
+Honeywell,honeywell.com,1
+Honeywell Aerospace,honeywell.com,1
 HP,hp.com,1
 HP Inc.,hp.com,1
 HP IQ,hp.com,1
@@ -195,7 +195,7 @@ Khan Academy,khanacademy.org,0
 KKR,kkr.com,0
 KPMG,kpmg.com,1
 Kraft Heinz,kraftheinz.com,0
-Kroger,kroger.com,0
+Kroger,kroger.com,1
 L'Oreal,loreal.com,1
 L'Oréal,loreal.com,1
 L3Harris,l3harris.com,0
@@ -213,6 +213,7 @@ Lowe's,,1
 Lucid Motors,lucidmotors.com,0
 Lululemon,lululemon.com,1
 Lyft,lyft.com,1
+Macy's,macys.com,1
 Major League Baseball,mlb.com,1
 Marriott,marriott.com,1
 Marriott International,marriott.com,1
@@ -257,6 +258,7 @@ NHL,nhl.com,1
 Nike,nike.com,1
 Nintendo,nintendo.com,1
 Nissan,nissanusa.com,0
+Nokia,nokia.com,0
 Northrop Grumman,northropgrumman.com,0
 Northwestern Mutual,northwesternmutual.com,0
 Notion,notion.so,0
@@ -373,6 +375,7 @@ Universal Music,universalmusic.com,0
 UPS,ups.com,1
 Vans,vans.com,0
 Verizon,,1
+Vertiv,vertiv.com,0
 Virgin Galactic,virgingalactic.com,0
 Visa,visa.com,1
 Volkswagen,vw.com,0

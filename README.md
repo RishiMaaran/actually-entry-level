@@ -26,13 +26,13 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
 | Samsung Research America Internship | [2027 Summer Intern, Security Research Engineer (KNOX)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8993554002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
-| Intel | [Firmware Development Undergraduate Engineer Intern (Summer 2027)](https://go.vansh.nyc/20J)  | Santa Clara, CA · Hillsboro, OR · Folsom… |  | Freshmen, sophomores, juniors, seniors | Dec 14 |
 | Lockheed Martin | [Cyber Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/28v) 🚫 | Herndon, VA |  |  | Dec 22 |
 | T-Mobile | [CyberSecurity Engineer Intern (Summer 2027)](https://go.vansh.nyc/27G)  | Atlanta, GA |  |  | Dec 22 |
 | Amazon | [Junior Software Development Engineer Intern (Summer 2027)](https://go.vansh.nyc/25C)  | Tempe, AZ +2 more |  |  | Dec 18 |
 | Amazon | [Junior Software Development Engineer Intern, Junior Developer Program (Summer 2027)](https://go.vansh.nyc/25y)  | Portland, OR +7 more |  |  | Dec 18 |
 | Disney | [AI Software Engineering Intern (Summer 2027)](https://go.vansh.nyc/24Y)  | Orlando, FL |  |  | Dec 18 |
 | Lockheed Martin | [Software Engineer Intern, Cyber (Summer 2027)](https://go.vansh.nyc/25k) 🚫 | Hanover, MD |  |  | Dec 17 |
+| Honeywell | [Cybersecurity Data Engineering &amp; AI/Analytics Intern (Summer 2027)](https://go.vansh.nyc/23Z) 🚫 | Charlotte, NC |  |  | Dec 17 |
 | Microsoft | [Security Research Intern, SPEAR Team (Summer 2027)](https://go.vansh.nyc/232)  | Redmond, WA |  |  | Dec 16 |
 | TikTok | [Software Engineer Intern, Video-on-Demand Algorithm (Summer 2027)](https://go.vansh.nyc/22F)  | San Jose, CA |  |  | Dec 16 |
 | NVIDIA | [Developer Relations Intern, Physical AI (Summer 2027)](https://go.vansh.nyc/23v)  | Santa Clara, CA |  |  | Dec 15 |
@@ -67,7 +67,6 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Samsung Research America Internship | [2027 Summer Intern, Tech Incubation &amp; Acceleration](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981580002)  | 665 Clyde Avenue, Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 16 |
 | Waymo | [2027 Summer Intern, MS/PhD, Vehicle Dynamics Modeling and Simulation](https://careers.withwaymo.com/jobs?gh_jid=8471060)  | Mountain View, CA, USA | $70/hr | Grad students only | Dec 10 |
 | Sony Music Global | [Summer 2027 Internship, Miami - Onsite](https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8966002002)  | United States, Florida, Miami +1 more |  | Any year · Closes Jan 15, 2027 | Dec 1 |
-| Sony Music Global | [Summer 2027 Internship, Los Angeles - Onsite](https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8965995002)  | United States, California, Los Angeles +1 more | $17.2/hr | Any year · Closes Jan 15, 2027 | Dec 1 |
 | T-Mobile | [CSOC Intern (Summer 2027)](https://go.vansh.nyc/27m)  | Bellevue, WA · Overland Park, KS · Frisco… |  |  | Dec 19 |
 | Lockheed Martin | [College Student Technical Intern (Summer 2027)](https://go.vansh.nyc/26C) 🚫 | Manassas, VA |  |  | Dec 17 |
 | Lockheed Martin | [Technical College Student Intern (Summer 2027)](https://go.vansh.nyc/25t)  | Jupiter, FL |  |  | Dec 17 |
@@ -75,6 +74,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Costco | [Digital Services Intern, Payment Services (Summer 2027)](https://go.vansh.nyc/20l)  | Issaquah, WA |  |  | Dec 14 |
 | Crocs and HEYDUDE | [Business Intelligence Intern (Summer 2027)](https://go.vansh.nyc/1Z9)  | Broomfield, CO |  |  | Dec 11 |
 | SpaceX | [Summer 2027 Internship/Co-op](https://boards.greenhouse.io/spacex/jobs/8694573002?gh_jid=8694573002) 🚫 | Flexible - Any SpaceX Site | $28/hr |  | Dec 10 |
+| Honeywell | [Product Management Intern (Summer 2027)](https://go.vansh.nyc/1RS)  | Richardson, TX |  |  | Dec 3 |
 
 **[All 402 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
 
@@ -82,7 +82,6 @@ A bot reads internship ads every day and finds the ones that take your year.
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| Riot Games | [Anti-Cheat Engineering Intern (Masters/PhD) - Summer 2027](https://www.riotgames.com/en/work-with-us/job/8356789?gh_jid=8356789) 🚫 | Los Angeles, USA | $80.77/hr | Grad students only · 2.5 GPA · Closes Jan 4, 2027 | Nov 11 |
 | Disney | [Site Reliability Engineering Intern (Summer 2027)](https://go.vansh.nyc/25T)  | Orlando, FL |  |  | Dec 19 |
 | Amazon | [NLP Engineer Intern, Artificial General Intelligence (Summer 2027)](https://go.vansh.nyc/22V)  | Boston, MA |  |  | Dec 16 |
 | Boeing | [Boeing ALVA Summer 2027 Engineering Internship Program (Paid)](https://boeing.wd1.myworkdayjobs.com/INTERN/job/USA---Everett-WA/Boeing-ALVA-Summer-2027-Engineering-Internship-Program--Paid-_JR2026531081) 🚫 | USA - Everett, WA |  |  | Dec 15 |
@@ -91,6 +90,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Adobe | [Design Engineer Intern (Summer 2027)](https://go.vansh.nyc/1XW)  | San Francisco, CA · San Jose, CA |  |  | Dec 10 |
 | Activision Blizzard | [Site Reliability Engineering Intern (Summer 2027)](https://go.vansh.nyc/1My)  | Irvine, CA |  |  | Nov 30 |
 | Intel | [Design Verification Engineer Intern (Summer 2027)](https://go.vansh.nyc/1M3)  | Austin, TX · Santa Clara, CA · Hillsboro… |  |  | Nov 24 |
+| Honeywell Aerospace | [Semiconductor Engineer Intern (Summer 2027)](https://go.vansh.nyc/1E3)  | United States |  |  | Nov 20 |
 | Ford Motor Company | [Vehicle Access System Engineering Intern, Advanced EV (Summer 2027)](https://go.vansh.nyc/1DN)  | Allen Park, MI |  |  | Nov 19 |
 | Activision Blizzard | [Game Systems Engineering Intern (Summer 2027)](https://go.vansh.nyc/1zl)  | United States |  |  | Nov 13 |
 | Blizzard Entertainment | [Animation &amp; Cinematic Tools Engineering Intern (Summer 2027)](https://go.vansh.nyc/1zQ)  | Irvine, CA |  |  | Nov 13 |
