@@ -7,8 +7,9 @@ site=$(python3 -c 'from bot.render import SITE; print(SITE)')
 # Exported because the rebase below writes commits too: the Actions runner has no git identity,
 # and on a personal computer git would use the owner's name and time zone.
 export TZ=UTC
-export GIT_AUTHOR_NAME=entry-level-bot GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
-export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
+# The owner is the author, so the daily update counts on his GitHub profile. The bot stays the committer.
+export GIT_AUTHOR_NAME=Rishi GIT_AUTHOR_EMAIL="151056546+RishiMaaran@users.noreply.github.com"
+export GIT_COMMITTER_NAME=entry-level-bot GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
 
 git add README.md data docs
 if git diff --cached --quiet; then
