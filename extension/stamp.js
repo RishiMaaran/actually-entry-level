@@ -2,7 +2,7 @@
 (() => {
   // A page for one job, not a company's list of jobs.
   const ONE_JOB = /\/jobs\/\d+|[?&]gh_jid=\d+|[?&]token=\d+|\/[0-9a-f]{8}-[0-9a-f-]{27}|\/j\/[0-9A-F]{6,}/i;
-  const FLAT = { no: "#ff6546", yes: "#3cc46d", maybe: "#dfa62c" };
+  const FLAT = { no: "#f2555a", yes: "#3cc46d", maybe: "#dfa62c" };
   let seen = "", box, tries = 0;
 
   function show(ad) {

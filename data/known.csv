@@ -1,0 +1,394 @@
+name,logo,top
+3M,3m.com,0
+ABB,abb.com,0
+Abbott,abbott.com,0
+AbbVie,abbvie.com,0
+Accenture,accenture.com,0
+AccuWeather,accuweather.com,0
+Activision,activision.com,1
+Activision Blizzard,activision.com,1
+Adidas,adidas.com,1
+Adobe,adobe.com,1
+Affirm,affirm.com,0
+Agoda,agoda.com,0
+Airbnb,airbnb.com,1
+Akuna Capital,akunacapital.com,0
+Allstate,allstate.com,0
+Amazon,amazon.com,1
+Amazon.com Services LLC,amazon.com,1
+AMD,,0
+American Airlines,aa.com,1
+American Express,americanexpress.com,1
+Amgen,,0
+Analog Devices,analog.com,0
+Anduril,anduril.com,0
+Anduril Industries,anduril.com,0
+Anheuser-Busch,anheuser-busch.com,0
+Anthropic,anthropic.com,1
+Apple,apple.com,1
+Applied Materials,appliedmaterials.com,0
+AppLovin,applovin.com,0
+Arm,arm.com,0
+Asana,asana.com,0
+ASML,asml.com,0
+AstraZeneca,astrazeneca.com,0
+AT&T,att.com,1
+Atlassian,atlassian.com,0
+Aurora,aurora.tech,0
+Autodesk,autodesk.com,0
+BAE Systems,baesystems.com,0
+Bain,bain.com,0
+Bain & Company,bain.com,0
+Bank of America,bankofamerica.com,1
+BASF,basf.com,0
+BCG,bcg.com,0
+Best Buy,bestbuy.com,1
+BlackRock,blackrock.com,0
+Blackstone,blackstone.com,0
+Blizzard,blizzard.com,1
+Blizzard Entertainment,blizzard.com,1
+Block,block.xyz,0
+Bloomberg,bloomberg.com,0
+Bloomberg Industry Group,bloomberg.com,0
+Blue Origin,blueorigin.com,0
+BMW,bmw.com,1
+BNY,bny.com,0
+Boeing,,1
+Booking.com,booking.com,0
+Booz Allen,boozallen.com,0
+Booz Allen Hamilton,boozallen.com,0
+Bosch,bosch.com,0
+Bose,bose.com,0
+Boston Consulting Group,bcg.com,0
+Boston Dynamics,bostondynamics.com,0
+Boston Scientific,bostonscientific.com,0
+BP,bp.com,0
+Brex,brex.com,0
+Broadcom,broadcom.com,0
+Bungie,bungie.net,0
+ByteDance,bytedance.com,0
+Canva,canva.com,1
+Capital One,capitalone.com,1
+Caterpillar,caterpillar.com,0
+CBRE,cbre.com,0
+Charles Schwab,schwab.com,0
+Chevron,chevron.com,0
+Chewy,chewy.com,0
+Chick-fil-A,chick-fil-a.com,1
+Chime,chime.com,0
+Chipotle,chipotle.com,1
+Cigna,thecignagroup.com,0
+Cisco,,0
+Citadel,citadel.com,0
+Citi,citi.com,1
+Citigroup,citi.com,1
+Cloudflare,cloudflare.com,0
+Coca-Cola,coca-cola.com,1
+Coinbase,coinbase.com,0
+Comcast,comcast.com,1
+ConocoPhillips,conocophillips.com,0
+Costco,costco.com,1
+Crayola,crayola.com,1
+Crocs,crocs.com,1
+Crocs and HEYDUDE,crocs.com,1
+CrowdStrike,crowdstrike.com,0
+Cummins,cummins.com,0
+Cursor,cursor.com,0
+CVS Health,cvshealth.com,1
+Databricks,databricks.com,0
+Datadog,datadoghq.com,0
+Dell,dell.com,1
+Dell Technologies,dell.com,1
+Deloitte,deloitte.com,1
+Delta Air Lines,delta.com,1
+DHL,dhl.com,0
+Discord,discord.com,1
+Disney,disney.com,1
+Dolby,dolby.com,0
+Domino's,dominos.com,0
+DoorDash,doordash.com,1
+DoorDash Canada,doordash.com,1
+DoorDash USA,doordash.com,1
+Dow,dow.com,0
+DraftKings,draftkings.com,0
+Dropbox,dropbox.com,0
+DRW,drw.com,0
+Duolingo,duolingo.com,1
+Duolingo University Recruitment,duolingo.com,1
+DuPont,,0
+eBay,ebay.com,0
+Electronic Arts,ea.com,1
+ElevenLabs,elevenlabs.io,0
+Eli Lilly,lilly.com,0
+Eli Lilly and Company,lilly.com,0
+Emerson,emerson.com,0
+Emerson Electric,emerson.com,0
+Epic Games,epicgames.com,1
+ESPN,espn.com,1
+Estée Lauder,,0
+Etsy,etsy.com,0
+Expedia,expediagroup.com,0
+Expedia Group,expediagroup.com,0
+ExxonMobil,,0
+EY,ey.com,1
+FanDuel,fanduel.com,0
+FedEx,fedex.com,1
+Fidelity,fidelity.com,1
+Figma,figma.com,0
+Ford,ford.com,1
+Ford Motor,ford.com,1
+Ford Motor Company,ford.com,1
+Gap,gap.com,0
+Garmin,garmin.com,1
+Garmin International,garmin.com,1
+GE Aerospace,geaerospace.com,0
+GE HealthCare,gehealthcare.com,0
+GE Vernova,gevernova.com,0
+Genentech,gene.com,0
+General Dynamics,gd.com,0
+General Dynamics Information Technology,gd.com,0
+General Dynamics Mission Systems,gd.com,0
+"General Dynamics Mission Systems, Inc.",gd.com,0
+General Mills,generalmills.com,1
+General Motors,gm.com,1
+GitHub,github.com,0
+GitLab,gitlab.com,0
+Goldman Sachs,goldmansachs.com,1
+Google,google.com,1
+GoPro,gopro.com,1
+Grammarly,grammarly.com,0
+H-E-B,heb.com,0
+Hasbro,hasbro.com,1
+Hershey,thehersheycompany.com,1
+Hewlett Packard Enterprise,hpe.com,0
+Hilton,hilton.com,0
+Home Depot,homedepot.com,1
+Honda,honda.com,1
+Honeywell,honeywell.com,0
+Honeywell Aerospace,honeywell.com,0
+HP,hp.com,1
+HP Inc.,hp.com,1
+HP IQ,hp.com,1
+HubSpot,hubspot.com,0
+Hugging Face,huggingface.co,0
+Hyatt,hyatt.com,0
+Hyundai,hyundai.com,0
+Hyundai Motor Company,hyundai.com,0
+IBM,ibm.com,1
+Illumina,,0
+IMC,imc.com,0
+IMC Trading,imc.com,0
+Instacart,instacart.com,0
+Intel,intel.com,1
+Intuit,intuit.com,0
+Intuitive,intuitive.com,0
+Jane Street,janestreet.com,0
+JLL,jll.com,0
+John Deere,,1
+Johnson & Johnson,jnj.com,1
+JPMorgan,jpmorganchase.com,1
+JPMorgan Chase,jpmorganchase.com,1
+JPMorganChase,jpmorganchase.com,1
+Jump Trading,jumptrading.com,0
+Kellogg,kelloggcompany.com,0
+Khan Academy,khanacademy.org,0
+KKR,kkr.com,0
+KPMG,kpmg.com,1
+Kraft Heinz,kraftheinz.com,0
+Kroger,kroger.com,0
+L'Oreal,loreal.com,1
+L'Oréal,loreal.com,1
+L3Harris,l3harris.com,0
+L3Harris Technologies,l3harris.com,0
+Lego,lego.com,1
+Leidos,leidos.com,0
+Levi Strauss,levi.com,0
+Liberty Mutual,libertymutual.com,0
+LinkedIn,linkedin.com,1
+Live Nation,livenation.com,1
+Live Nation Entertainment,livenation.com,1
+Lockheed Martin,lockheedmartin.com,1
+Logitech,logitech.com,0
+Lowe's,,1
+Lucid Motors,lucidmotors.com,0
+Lululemon,lululemon.com,1
+Lyft,lyft.com,1
+Major League Baseball,mlb.com,1
+Marriott,marriott.com,1
+Marriott International,marriott.com,1
+Mars,mars.com,1
+Mastercard,mastercard.com,1
+Mattel,mattel.com,1
+Mayo Clinic,mayoclinic.org,0
+McDonald's,mcdonalds.com,1
+McKinsey,mckinsey.com,1
+McKinsey & Company,mckinsey.com,1
+Medtronic,medtronic.com,0
+Mercedes-Benz,mercedes-benz.com,1
+Merck,merck.com,0
+Merck & Co.,merck.com,0
+Meta,meta.com,1
+MetLife,metlife.com,0
+Micron,micron.com,0
+Micron Technology,micron.com,0
+Microsoft,microsoft.com,1
+Mitsubishi Motors,mitsubishicars.com,0
+"Mitsubishi Motors North America, Inc.",mitsubishicars.com,0
+MLB,mlb.com,1
+Moderna,modernatx.com,0
+Molson Coors,molsoncoors.com,0
+Mondelez,mondelezinternational.com,0
+MongoDB,mongodb.com,0
+Moody's,moodys.com,0
+Morgan Stanley,morganstanley.com,1
+Mozilla,mozilla.org,0
+NASA,nasa.gov,1
+Nasdaq,nasdaq.com,0
+NBA,nba.com,1
+NBCUniversal,,1
+Nestle,nestle.com,1
+Netflix,netflix.com,1
+New Balance,newbalance.com,1
+New York Life,newyorklife.com,0
+New York Life Insurance,newyorklife.com,0
+New York Times,nytimes.com,1
+NFL,nfl.com,1
+NHL,nhl.com,1
+Nike,nike.com,1
+Nintendo,nintendo.com,1
+Nissan,nissanusa.com,0
+Northrop Grumman,northropgrumman.com,0
+Northwestern Mutual,northwesternmutual.com,0
+Notion,notion.so,0
+Novartis,novartis.com,0
+NVIDIA,nvidia.com,1
+Okta,okta.com,0
+OpenAI,openai.com,1
+Optiver,optiver.com,0
+Oracle,oracle.com,0
+P&G,pg.com,1
+Palantir,palantir.com,0
+Palantir Technologies,palantir.com,0
+Palo Alto Networks,paloaltonetworks.com,0
+Paramount,paramount.com,1
+PayPal,paypal.com,1
+Peace Corps,peacecorps.gov,0
+Peloton,onepeloton.com,0
+PepsiCo,pepsico.com,1
+Perplexity,perplexity.ai,0
+Pfizer,pfizer.com,1
+Pinterest,pinterest.com,1
+Plaid,plaid.com,0
+PlayStation,playstation.com,1
+PNC,pnc.com,0
+PNC Financial Services,pnc.com,0
+Point72,point72.com,0
+Porsche,porsche.com,1
+Procter & Gamble,pg.com,1
+Progressive,progressive.com,0
+Prudential,prudential.com,0
+PwC,pwc.com,1
+Qualcomm,qualcomm.com,0
+Ralph Lauren,ralphlauren.com,0
+Ramp,ramp.com,0
+Red Bull,redbull.com,1
+Reddit,reddit.com,1
+Riot Games,riotgames.com,1
+Rivian,rivian.com,1
+Rivian and Volkswagen Group Technologies,rivian.com,1
+Robinhood,robinhood.com,0
+Roblox,roblox.com,1
+Roche,roche.com,0
+Rocket Lab,rocketlabusa.com,0
+Rocket Lab Corporation,rocketlabusa.com,0
+Rockwell Automation,rockwellautomation.com,0
+RTX,rtx.com,0
+S&P Global,spglobal.com,0
+SAIC,,0
+Salesforce,salesforce.com,0
+Samsung,samsung.com,1
+Samsung Research America Internship,samsung.com,1
+Samsung Semiconductor,samsung.com,1
+Scale AI,scale.com,0
+Schneider Electric,se.com,0
+SeatGeek,seatgeek.com,0
+SentinelOne,sentinelone.com,0
+Sephora,sephora.com,1
+ServiceNow,servicenow.com,0
+SharkNinja,sharkninja.com,0
+Shell,shell.com,0
+Shopify,shopify.com,0
+Siemens,siemens.com,0
+Siemens Digital Industries Software,siemens.com,0
+Skydio,skydio.com,0
+Snap,snap.com,1
+Snowflake,snowflake.com,0
+SoFi,sofi.com,0
+Sonos,sonos.com,0
+Sony,sony.com,1
+Sony Music,sonymusic.com,1
+Sony Music Entertainment Internship Program (US),sonymusic.com,1
+Sony Music Global,sonymusic.com,1
+Southwest Airlines,southwest.com,1
+SpaceX,spacex.com,1
+Splunk,splunk.com,0
+Spotify,spotify.com,1
+Starbucks,starbucks.com,1
+State Farm,statefarm.com,0
+State Street,,0
+Stripe,stripe.com,0
+Stryker,stryker.com,0
+Susquehanna,sig.com,0
+Susquehanna International Group,sig.com,0
+T-Mobile,t-mobile.com,1
+Tapestry,tapestry.com,0
+Target,target.com,1
+Teach For America,teachforamerica.org,0
+Tesla,tesla.com,1
+Texas Instruments,ti.com,0
+The Coca-Cola Company,coca-cola.com,1
+The Estée Lauder Companies,,0
+The Hershey Company,thehersheycompany.com,1
+The Home Depot,homedepot.com,1
+The New York Times,nytimes.com,1
+The Walt Disney Company,disney.com,1
+The Washington Post,washingtonpost.com,1
+Ticketmaster,ticketmaster.com,1
+TikTok,tiktok.com,1
+Toyota,toyota.com,1
+Toyota Research Institute,toyota.com,1
+Travelers,travelers.com,0
+Twilio,twilio.com,0
+Twitch,twitch.tv,1
+Two Sigma,twosigma.com,0
+U.S. Bank,usbank.com,0
+Uber,uber.com,1
+Uber Freight,uber.com,1
+Ubisoft,ubisoft.com,0
+Ulta,ulta.com,0
+Under Armour,underarmour.com,1
+Unilever,unilever.com,0
+UnitedHealth,,0
+Universal Music,universalmusic.com,0
+UPS,ups.com,1
+Vans,vans.com,0
+Verizon,,1
+Virgin Galactic,virgingalactic.com,0
+Visa,visa.com,1
+Volkswagen,vw.com,0
+Volvo,volvocars.com,0
+Walmart,walmart.com,1
+Walt Disney,disney.com,1
+Warner Bros,wbd.com,1
+Warner Bros. Discovery,wbd.com,1
+Washington Post,washingtonpost.com,1
+Wayfair,wayfair.com,0
+Waymo,waymo.com,1
+Wells Fargo,wellsfargo.com,1
+Wikimedia,wikimediafoundation.org,0
+Workday,workday.com,0
+WWE,wwe.com,1
+Yelp,yelp.com,0
+Zillow,zillow.com,0
+Zoom,zoom.us,1
+Zoox,zoox.com,0

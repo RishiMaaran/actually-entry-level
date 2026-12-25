@@ -3,11 +3,6 @@ const count = document.querySelector("#count"), more = document.querySelector("#
 const note = document.querySelector("#note"), reset = form.querySelector("[type=reset]");
 const extras = form.querySelector(".only"), active = document.querySelector("#on");
 const resume = document.querySelector("#me"), openResume = document.querySelector("#openme");
-const yearCounts = Array.from(form.elements.year, (radio) => {
-  const label = el("span", "", { className: "total" });
-  radio.parentNode.append(label);
-  return [+radio.value, label];
-});
 const PAGE = 60;
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const SHORT = { nyc: "new york", sf: "san francisco", swe: "software engineer", ml: "machine learning" };
@@ -46,7 +41,7 @@ const place = (job) => job.where || (job.remote ? "Remote" : "");
 // "C++, Montréal" becomes " c++ montreal ", so a search word can match the start of any word.
 const plain = (text) => ` ${text.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}+#]+/gu, " ").trim()} `;
 
-const YEARS = [[1, "freshmen"], [2, "sophomores"], [4, "juniors"], [8, "seniors"], [16, "grad students"]];
+const YEARS = [[1, "freshmen", "Fr"], [2, "sophomores", "So"], [4, "juniors", "Jr"], [8, "seniors", "Sr"], [16, "grad students", "Gr"]];
 const day = (iso) => {
   const [year, month, date] = iso.split("-");
   return `${MONTHS[month - 1]} ${+date}${+year === new Date().getFullYear() ? "" : `, ${year}`}`;
@@ -72,14 +67,14 @@ function match(job) {
 
 function keep(job) {
   if (saved[job.url]) delete saved[job.url];
-  else saved[job.url] = Object.fromEntries(["title", "company", "where", "pay", "posted", "url", "remote", "noVisa", "federal", "who", "gpa", "closes", "skills", "listed"].map((key) => [key, job[key]]));
+  else saved[job.url] = Object.fromEntries(["title", "company", "where", "pay", "posted", "url", "remote", "noVisa", "federal", "who", "gpa", "closes", "skills", "listed", "logo"].map((key) => [key, job[key]]));
   store.set("saved", saved);
   tally();
 }
 
 function tally() {
   const total = Object.keys(saved).length;
-  mine.textContent = total ? `My jobs (${total})` : "My jobs";
+  mine.textContent = total ? `Saved (${total})` : "Saved";
 }
 
 function actions(job) {
@@ -116,22 +111,35 @@ function actions(job) {
   return box;
 }
 
+function badge(job) {
+  if (job.logo) return el("img", "", { className: "logo", src: `logos/${job.logo}.webp`, width: 44, height: 44, alt: "", loading: "lazy" });
+  const letter = el("span", job.company.match(/[\p{L}\p{N}]/u)?.[0].toUpperCase() || "?", { className: "logo" });
+  letter.setAttribute("aria-hidden", "true");
+  return letter;
+}
+
+// Fr So Jr Sr Gr: the years an ad takes are filled in, the others struck out.
+function pips(who, year) {
+  const box = el("span", "", { className: "pips" });
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", `Open to: ${classYears(who)}`);
+  box.append(...YEARS.map(([bit, , tag]) => el("i", tag, { className: who & bit ? (bit === +year ? "in me" : "in") : "" })));
+  return box;
+}
+
 function row([job, ...also]) {
   const item = el("li"), main = el("div", "", { className: "job" });
-  const title = link(job, job.title), company = el("p", job.company);
+  const title = link(job, job.title), company = el("p", job.company), spot = place(job);
   title.className = "t";
-  if (since && job.posted > since) main.append(el("mark", "New"));
-  const spot = place(job);
-  if (spot) company.append(" · ", el("span", spot, { className: "dim" }));
-  main.append(title, company);
-  const offer = el("p", "", { className: "facts" }), rules = el("p", "", { className: "facts" });
-  if (job.pay) offer.append(el("b", job.pay));
-  if (job.closes) offer.append(el("span", `Closes ${day(job.closes)}`));
-  offer.append(el("time", day(job.posted), { dateTime: job.posted, title: `Posted ${job.posted}` }));
+  if (since && job.posted > since) company.append(" ", el("mark", "New"));
+  main.append(company, title, el("p", spot, { className: "dim" }));
+  const rules = el("p", "", { className: "facts" });
   const year = location.hash === "#mine" ? "" : form.elements.year.value;
-  if (job.who) rules.append(el("span", classYears(job.who), { className: job.who & year ? "yours" : "" }));
-  else if (year) rules.append(el("span", "Year not stated", { className: "dim" }));
-  for (const tag of [job.gpa && `${job.gpa} GPA`, job.remote && !/remote/i.test(spot) && "Remote", job.noVisa && (job.federal ? "US citizens only" : "No visa sponsorship"), job.listed && "Not read by us"]) {
+  if (job.who) rules.append(pips(job.who, year));
+  else if (year) rules.append(el("span", "No year listed", { className: "dim" }));
+  if (job.pay) rules.append(el("b", job.pay));
+  if (job.closes) rules.append(el("span", `Closes ${day(job.closes)}`));
+  for (const tag of [job.gpa && `${job.gpa} GPA`, job.remote && !/remote/i.test(spot) && "Remote", job.noVisa && (job.federal ? "US citizens only" : "No visa sponsorship"), job.listed && "From a student list"]) {
     if (tag) rules.append(el("span", tag));
   }
   const fits = job.skills && match(job);
@@ -142,7 +150,7 @@ function row([job, ...also]) {
     if (fits.missing.length) line.append(` Also asks for ${fits.missing.slice(0, 6).join(", ")}.`);
     main.append(line);
   }
-  item.append(main, offer, rules, actions(job));
+  item.append(badge(job), main, rules, el("time", day(job.posted), { dateTime: job.posted, title: `Posted ${job.posted}` }), actions(job));
   if (also.length) {
     const rest = el("details");
     rest.append(el("summary", `+${also.length} more ${also.length === 1 ? "posting" : "postings"}`), ...also.map((other) => link(other, place(other) || other.title)));
@@ -157,15 +165,17 @@ function show() {
   more.hidden = shown >= matches.length;
 }
 
-// Within each year section show one role per company before repeats.
-function spread(rows) {
-  const sections = [[], [], [], []], named = new Set(), unknown = new Set();
+// Household names, then other well-known companies, then everyone else. Inside each, one role per
+// company before repeats, and ads that name the picked year before ads that name none.
+function spread(rows, year) {
+  const sections = [], times = new Map();
   for (const group of rows) {
-    const { company, who } = group[0];
-    const seen = who ? named : unknown;
-    const start = who ? 0 : 2;
-    sections[start + Number(seen.has(company))].push(group);
-    seen.add(company);
+    const { company, logo, who, rank } = group[0];
+    const name = logo || company; // Sony Music and Sony Music Global share a logo
+    const nth = times.get(name) || 0;
+    times.set(name, nth + 1);
+    const at = (rank - 1) * 8 + Math.min(nth, 3) * 2 + Number(!!year && !who);
+    (sections[at] ||= []).push(group);
   }
   return sections.flat();
 }
@@ -201,35 +211,36 @@ function filter() {
   document.querySelector("#sure").hidden = !f.year;
   const applied = [f.gpa, f.year && f.sure, f.summer, f.pay, f.visa].filter(Boolean).length;
   active.textContent = applied ? ` (${applied})` : "";
-  const totals = new Map(yearCounts.map(([bit]) => [bit, 0]));
+  let hidden = 0, confirmed = 0;
   matches = [];
   for (const group of groups) {
     // One role can have different requirements in different cities. Count each year once.
-    let mask = 0, eligible = false;
+    let eligible = false;
     const places = [];
     for (const job of group) {
       if (!fits(job) || (f.sort === "closes" && !job.closes)) continue;
       if (f.gpa && job.gpa && +job.gpa > +f.gpa) continue;
       eligible = true;
-      mask |= job.who;
       if (f.year && (job.who || f.sure) && !(job.who & f.year)) continue;
       places.push(job);
     }
     if (!eligible) continue;
-    for (const [bit, total] of totals) if (!bit || mask & bit) totals.set(bit, total + 1);
-    if (!places.length) continue;
+    if (!places.length) {
+      hidden++;
+      continue;
+    }
+    if (places.some((job) => job.who & f.year)) confirmed++;
     if (places.length > 1) {
       if (!f.sort) places.sort(byYear);
       if (f.sort === "closes") places.sort(byDeadline);
     }
     matches.push(places);
   }
-  for (const [bit, label] of yearCounts) label.textContent = totals.get(bit).toLocaleString();
   matches.sort((a, b) => b[0].posted.localeCompare(a[0].posted));
   const fresh = since ? matches.filter(([job]) => job.posted > since).length : 0;
   if (f.sort === "match") matches = matches.map((group) => [match(group[0])?.score ?? -1, group]).sort((a, b) => b[0] - a[0]).map(([, group]) => group);
   else if (f.sort === "closes") matches.sort((a, b) => byDeadline(a[0], b[0]));
-  else if (!f.sort) matches = words.length ? matches.sort((a, b) => byYear(a[0], b[0])) : spread(matches);
+  else if (!f.sort) matches = spread(matches, f.year);
   list.replaceChildren();
   shown = 0;
   show();
@@ -239,10 +250,8 @@ function filter() {
   const info = [];
   if (!matches.length) info.push("Try a broader search or reset the filters.");
   else if (me) {
-    const confirmed = totals.get(+f.year);
-    if (!f.sort && confirmed) count.textContent = `${confirmed.toLocaleString()} for ${me}`;
-    else info.push(`Ads naming ${me}: ${confirmed.toLocaleString()}.`);
-    if (matches.length > confirmed) info.push(`${(matches.length - confirmed).toLocaleString()} without a listed year.`);
+    info.push(confirmed ? `${confirmed.toLocaleString()} say they take ${me}${matches.length > confirmed ? ", the rest list no year" : ""}.` : "None of these ads list a year.");
+    if (hidden) info.push(`${hidden.toLocaleString()} for other years ${hidden === 1 ? "is" : "are"} hidden.`);
   }
   if (fresh) info.push(`${fresh.toLocaleString()} new since your last visit.`);
   note.textContent = info.join(" ");
@@ -268,6 +277,8 @@ for (const [key, value] of new URLSearchParams(location.search || store.get("fil
   else if (input) input.value = value;
   if (input?.selectedIndex === -1) input.selectedIndex = 0;
 }
+const tabs = document.querySelector(".fields"), tab = tabs.querySelector(":checked").parentNode;
+if (tab.offsetLeft + tab.offsetWidth > tabs.clientWidth) tabs.scrollLeft = tab.offsetLeft - 60; // on a phone the picked field can sit off screen
 const learn = document.querySelector("#learn"), chips = document.querySelector("#chips"), said = document.querySelector("#cvsaid");
 const cv = document.querySelector("#cvtext"), adder = document.querySelector("#addskill");
 document.querySelector("#skillnames").append(...SKILLS.map(([name]) => el("option", "", { value: name })));
@@ -411,9 +422,9 @@ if (location.search) count.textContent = "Loading the full list…";
 fetch("search.json")
   .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
   .then((rows) => {
-    groups = rows.map(([title, company, field, kind, places]) =>
+    groups = rows.map(([title, company, field, kind, places, logo = "", rank = 3]) =>
       places.filter((spot) => !spot[7] || spot[7] >= today).map(([posted, url, where, pay, flags, who, gpa, closes, skills]) => ({
-        who, gpa, closes, skills: skills.map((i) => SKILLS[i][0]), listed: flags & 16, title, company, field, kind, posted, url, where, pay, near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
+        who, gpa, closes, logo, rank, skills: skills.map((i) => SKILLS[i][0]), listed: flags & 16, title, company, field, kind, posted, url, where, pay, near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
         name: plain(title),
         text: plain(`${title} ${company} ${where} ${states(where)}${flags & 2 ? " remote" : ""}`),
       })),

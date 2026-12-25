@@ -1,6 +1,6 @@
 // The marked-up ad: on the page, in the extension, and as a picture to share.
 globalThis.Sheet = (() => {
-  const FLAT = { no: "#ff6546", yes: "#3cc46d", maybe: "#dfa62c" };
+  const FLAT = { no: "#f2555a", yes: "#3cc46d", maybe: "#dfa62c" };
   const NAME = "entry-level-check.png";
 
   function el(tag, className, ...inside) {

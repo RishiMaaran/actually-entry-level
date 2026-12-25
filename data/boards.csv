@@ -14283,7 +14283,20 @@ lever,zoox,Zoox,0,286
 lever,zopa,Zopa,0,32
 lever,zoyi,Channel Corp.,0,73
 lever,zurichinstruments,Zurich Instruments,0,13
-usajobs,all,USAJOBS,0,13326
+oracle,ebwh.fa.us2:CX_1001,Macy's,0,0
+oracle,edbz.fa.us2:CX,Texas Instruments,0,0
+oracle,eeho.fa.us2:CX_45001,Oracle,0,0
+oracle,efds.fa.em5:CX_1,Ford,0,0
+oracle,efet.fa.us2:CX_1009,Hilton,0,0
+oracle,egup.fa.us2:CX,Vertiv,0,0
+oracle,ejwl.fa.us2:CX,Marriott,0,0
+oracle,eluq.fa.us2:CX_2001,Kroger,0,0
+oracle,fa-espx-saasfaprod1.fa.ocs:CX_1,Cummins,0,0
+oracle,fa-evmr-saasfaprod1.fa.ocs:CX_1,Nokia,0,0
+oracle,hdpc.fa.us2:CX_3001,Goldman Sachs,0,0
+oracle,ibqbjb.fa.ocs:CX_1,Honeywell,0,0
+oracle,icfcjb.fa.ocs:CX_1,Honeywell Aerospace,0,0
+usajobs,all,USAJOBS,0,13283
 workable,0x,0x,0,0
 workable,1-hr-home-offer,1 HR Home Offer,0,0
 workable,1-resource-group,1 Resource Group,0,0

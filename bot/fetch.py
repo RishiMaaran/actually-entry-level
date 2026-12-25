@@ -1,5 +1,6 @@
-"""Clients for public job APIs that need no key: Greenhouse, Lever, Ashby, Workable and USAJOBS.
+"""Clients for public job APIs that need no key: Greenhouse, Lever, Ashby, Workable, Oracle Recruiting and USAJOBS.
 
+Oracle documents its career site endpoints in "REST API for Oracle Fusion Cloud HCM" (Recruiting CE Job Requisitions).
 Workable lists its endpoint at help.workable.com ("Troubleshooting API issues"). USAJOBS publishes
 its announcements for reuse: developer.usajobs.gov/guides/terms-of-service. The company lists and
 the shape of the Workable answer come from github.com/kalil0321/ats-scrapers (MIT, see NOTICE).
@@ -28,12 +29,13 @@ from .classify import claim
 from .render import REPO, season
 
 AGENT = f"actually-entry-level-bot (+https://github.com/{REPO})"
-WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "community": 1}
+WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "oracle": 2, "community": 1}
 # Seconds between requests. api.lever.co/robots.txt asks for one per second;
 # Greenhouse answers 429 to short bursts above roughly ten per second;
 # Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second
 # and about 500 at one per three seconds. Workday refuses one request in five at 1.5 seconds and half at one.
-MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "community": 1.0}
+# Oracle publishes no limit and its career hosts have no robots.txt, so one request a second across all employers.
+MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "oracle": 1.0, "community": 1.0}
 # Read each board once in this many days: about 285 Workable boards and 67 Workday employers a day.
 DAYS_PER_ROUND = {"workable": 21, "workday": 7}
 FIRST_PAUSE = 10  # seconds to hold after a 429, doubled each time
@@ -312,6 +314,68 @@ def usajobs(slug: str, known: dict):
     return len(items), jobs
 
 
+ORACLE_PAGE = 200  # the most one request returns
+_INTERNAL_ONLY = re.compile(r"\binternal (?:use|applicants|candidates|associates)\b|\binternal only\b", re.I)
+_TAG = re.compile(r"<[^>]*>|&nbsp;|\s")
+
+
+def _oracle_ad(text: dict) -> str:
+    """Some employers leave the job's own fields blank, such as "<br>", and write the ad in the two "about" fields."""
+    for parts in (
+        (("About the role", "ExternalDescriptionStr"), ("Responsibilities", "ExternalResponsibilitiesStr"), ("Qualifications", "ExternalQualificationsStr")),
+        (("About the program", "CorporateDescriptionStr"), ("About the team", "OrganizationDescriptionStr")),
+    ):
+        found = [f"<h3>{heading}</h3>{text[part]}" for heading, part in parts if _TAG.sub("", text.get(part) or "")]
+        if found:
+            return "\n".join(found)
+    return ""
+
+
+def oracle(slug: str, known: dict):
+    """One career site of one employer on Oracle Recruiting Cloud. The slug is "host:site", as in "hdpc.fa.us2:CX_3001"."""
+    host, _, site = urllib.parse.unquote(slug).partition(":")
+    base = f"https://{host}.oraclecloud.com"
+    api = f"{base}/hcmRestApi/resources/latest/recruitingCE"
+    # An unknown site is not an error: Oracle answers with another site's jobs, whose links would not open.
+    sites = get(f"{api}Sites?onlyData=true&limit=200", "oracle")["items"]
+    if site.lower() not in (str(s["SiteNumber"]).lower() for s in sites):
+        raise Gone(slug)
+    items, offset, total = {}, 0, 1
+    while offset < total:
+        finder = f"findReqs;siteNumber={site},limit={ORACLE_PAGE},offset={offset},sortBy=POSTING_DATES_DESC"
+        answer = get(f"{api}JobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations&finder={finder}", "oracle")["items"][0]
+        total, rows = answer["TotalJobsCount"], answer["requisitionList"]
+        if not rows:
+            break
+        items.update((row["Id"], row) for row in rows)  # a new posting shifts the pages, so one can come twice
+        offset += len(rows)
+    jobs = []
+    for number, item in items.items():
+        title = html.unescape(item["Title"])
+        if not claim(title) or _INTERNAL_ONLY.search(title):
+            continue
+        more = item.get("secondaryLocations") or []
+        countries = [item.get("PrimaryLocationCountry") or "", *(p.get("CountryCode") or "" for p in more)]
+        job = {
+            "id": f"or-{host.split('.')[0]}-{number}", "title": title, "url": f"{base}/hcmUI/CandidateExperience/en/sites/{site}/job/{number}",
+            "where": " · ".join(dict.fromkeys(filter(None, [item.get("PrimaryLocation"), *(p.get("Name") for p in more)]))),
+            "country": "United States" if "US" in countries else countries[0], "company": "",
+            "posted": _day(item.get("PostedDate")), "rev": item.get("PostedDate") or "",
+        }
+        old = known.get(job["id"])
+        if not old or old["rev"] != job["rev"]:
+            key = urllib.parse.quote(f'"{number}"')
+            detail = _reread(job, old, f"{api}JobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id={key},siteNumber={site}", "oracle")
+            text = next(iter(detail["items"]), None) if detail else None
+            if text is None:
+                if old and old["rev"] == job["rev"]:
+                    jobs.append(job)
+                continue
+            job["description"] = _oracle_ad(text)
+        jobs.append(job)
+    return len(items), jobs
+
+
 _POSTING = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S)
 _STUDENT_SITE = re.compile(r"intern(?!al|ation)|student|campus|universit|early.?car|graduate|college|futureforce", re.I)
 _CLOSED_SITE = re.compile(r"internal|employee|referral|alumni|contingent|private|confidential|sandbox|preview|test\b", re.I)
@@ -439,7 +503,7 @@ def community(slug: str, known: dict):
     return len(items), jobs
 
 
-CLIENTS = {"workday": workday, "community": community, "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "usajobs": usajobs}
+CLIENTS = {"workday": workday, "community": community, "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "oracle": oracle, "usajobs": usajobs}
 
 # Control characters and half emoji, which neither XML nor UTF-8 can hold.
 _UNPRINTABLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")

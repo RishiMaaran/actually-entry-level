@@ -199,6 +199,53 @@ class WorkdayTest(unittest.TestCase):
         self.assertEqual(sorted(self.asked), sorted(self.links))
 
 
+# Trimmed from hdpc.fa.us2.oraclecloud.com, site CX_3001, on 2026-12-25.
+ORACLE_SITES = {"items": [{"SiteNumber": "CX_3001", "SiteName": "Candidate Experience Site - Campus"}]}
+ORACLE_ROWS = [
+    {"Id": "155539", "Title": "2027 | Americas | New York City Area | FICC and Equities, Sales and Trading | Summer Analyst", "PostedDate": "2026-12-08",
+     "PrimaryLocation": "New York, NY, United States", "PrimaryLocationCountry": "US", "secondaryLocations": []},
+    {"Id": "151929", "Title": "Internal Audit, Financial Crime Compliance, Vice President, Salt Lake City", "PostedDate": "2026-12-24",
+     "PrimaryLocation": "Salt Lake City, UT, United States", "PrimaryLocationCountry": "US", "secondaryLocations": []},
+    {"Id": "168264", "Title": "2027 | APEJ | Singapore | Operations | Summer Analyst", "PostedDate": "2026-12-02",
+     "PrimaryLocation": "Singapore", "PrimaryLocationCountry": "SG", "secondaryLocations": [{"Name": "Dallas, TX, United States", "CountryCode": "US"}]},
+]
+ORACLE_AD = {"items": [{"ExternalDescriptionStr": "<br>", "ExternalResponsibilitiesStr": "", "CorporateDescriptionStr": "<p>A nine to ten week summer internship.</p>"}]}
+
+
+class OracleTest(unittest.TestCase):
+    def setUp(self):
+        self.asked, self.rows = [], ORACLE_ROWS
+        self.enterContext(mock.patch.object(fetch, "get", self.get))
+
+    def get(self, url, ats="", tries=3, parse=json.loads):
+        if "CESites?" in url:
+            return ORACLE_SITES
+        if "RequisitionDetails?" in url:
+            self.asked.append(url.split("Id=%22")[1].split("%22")[0])
+            return ORACLE_AD
+        offset = int(url.split("offset=")[1].split(",")[0])
+        return {"items": [{"TotalJobsCount": len(self.rows), "requisitionList": self.rows[offset:offset + 2]}]}
+
+    def test_starter_jobs_from_every_page_with_their_ads(self):
+        total, jobs = fetch.oracle("hdpc.fa.us2%3ACX_3001", {})
+        self.assertEqual((total, self.asked), (3, ["155539", "168264"]))
+        first, second = jobs
+        self.assertEqual(first["url"], "https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001/job/155539")
+        self.assertEqual((first["where"], first["country"], first["posted"]), ("New York, NY, United States", "United States", "2026-12-08"))
+        self.assertIn("nine to ten week", first["description"])
+        self.assertEqual((second["where"], second["country"]), ("Singapore · Dallas, TX, United States", "United States"))
+
+    def test_an_unchanged_ad_is_not_read_again(self):
+        _, jobs = fetch.oracle("hdpc.fa.us2:CX_3001", {"or-hdpc-155539": {"rev": "2026-12-08"}, "or-hdpc-168264": {"rev": "2026-11-01"}})
+        self.assertEqual((self.asked, ["description" in job for job in jobs]), (["168264"], [False, True]))
+
+    def test_a_renamed_site_is_gone_and_an_empty_one_is_not(self):
+        with self.assertRaises(fetch.Gone):
+            fetch.oracle("hdpc.fa.us2:CampusHiring", {})
+        self.rows = []
+        self.assertEqual(fetch.oracle("hdpc.fa.us2:CX_3001", {}), (0, []))
+
+
 class CommunityTest(unittest.TestCase):
     def read(self, today, years, posted=None):
         """The list as read on this day, when only the repos of these years exist."""

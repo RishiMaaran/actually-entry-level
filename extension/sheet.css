@@ -1,6 +1,6 @@
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
 /* The marked-up ad. Always black on white, like the picture of it. The flat inks are the ones the years use. */
-.sheet{--say:#ff6546;container-type:inline-size;background:#fff;color:#000;border:4px solid #000;font:400 16px/24px Archivo,Arial,sans-serif}
+.sheet{--say:#f2555a;container-type:inline-size;background:#fff;color:#000;border:4px solid #000;font:400 16px/24px Archivo,Arial,sans-serif}
 .sheet.yes{--say:#3cc46d}.sheet.maybe{--say:#dfa62c}
 .sheet p{margin:0}.sheet a{color:inherit;text-underline-offset:3px}
 .sheet h2{font:700 24px/28px Archivo,Arial,sans-serif;letter-spacing:-.01em;margin:0;padding:16px 16px 0;overflow-wrap:anywhere}
