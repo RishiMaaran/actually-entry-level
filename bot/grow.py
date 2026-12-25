@@ -62,7 +62,7 @@ def upstream(known):
     yield "usajobs", "all", "USAJOBS"  # one board: the whole federal government
     for ats in CLIENTS:
         # Workday, Oracle and employers' own sites cost too many requests for a full list: data/boards.csv has the chosen ones.
-        if ats in ("usajobs", "workday", "oracle", "community", "sitemap"):
+        if ats in ("usajobs", "workday", "oracle", "community", "sitemap", "oleeo"):
             continue
         try:
             request = urllib.request.Request(UPSTREAM.format(ats), headers={"User-Agent": AGENT})

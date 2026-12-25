@@ -335,6 +335,62 @@ class SitemapTest(unittest.TestCase):
         with self.assertRaises(fetch.Gone):
             self.read()
 
+    def test_an_address_list_an_empty_block_and_a_jobs_path_are_read(self):
+        ad = json.loads(posting("2028 Summer Financial Analyst", "NEW YORK", "New York", "United States of America").split('json">')[2].removesuffix("</script>"))
+        ad["jobLocation"][0]["address"] = [ad["jobLocation"][0]["address"]]
+        self.pages["sitemap-en.xml"] = f"<loc>{self.BASE}en/jobs/r-588577/2028-summer-financial-analyst/</loc>"
+        self.pages["en/jobs/r-588577/2028-summer-financial-analyst/"] = f'<script type="application/ld+json"></script><script type="application/ld+json">{json.dumps(ad)}</script>'
+        job = next(j for j in self.read()[1] if j["id"].endswith("r-588577"))
+        self.assertEqual((job["where"], job["kind"]), ("NEW YORK, New York", "intern"))
+
+
+class OleeoTest(unittest.TestCase):
+    BASE = "https://acme.tal.net/"
+    AD = BASE + "vx/candidate/so/pm/1/pl/2/opp/7-2028-Summer-Analyst-Program-Austin-TX/en-GB"
+
+    def setUp(self):
+        self.pages = {
+            self.BASE + "robots.txt": "User-agent: *\nDisallow: /*/ats/\nCrawl-delay: 10",
+            self.BASE + "candidate/jobboard/vacancy/2/adv/": f'''<a href="{self.BASE}vx/candidate/jobboard/vacancy/2/feed"><a href="{self.AD}">
+                <a href="{self.BASE}vx/candidate/so/pm/1/pl/2/opp/8-Vice-President/en-GB">''',
+            self.BASE + "vx/candidate/jobboard/vacancy/2/feed": f"<entry><id>{self.AD}</id><published>2026-12-01T05:00:00Z</published></entry>",
+            self.AD: """<h1>Work here</h1><h1 class="section"> 2028 Summer Analyst Program &amp; More (Austin, TX)</h1>
+                <span class="hform_lbl_text" >Location</span> <div role="definition" data-x="1" > Austin </div>    </div>
+                <span class="hform_lbl_text" >Job description</span> <div role="definition"><p>Graduating in May 2029.</p></div></div>""",
+        }
+        self.enterContext(mock.patch.object(fetch, "get", self.get))
+
+    def get(self, url, ats="", tries=3, parse=json.loads):
+        if url not in self.pages:
+            raise fetch.Gone(url)
+        return parse(self.pages[url].encode())
+
+    def test_reads_the_starter_ads_with_place_and_date(self):
+        total, [job] = fetch.oleeo("acme%3A2", {})
+        self.assertEqual((total, job["id"], job["title"], job["where"], job["country"], job["posted"], job["kind"]),
+                         (2, "ol-acme-7", "2028 Summer Analyst Program & More (Austin, TX)", "Austin", "United States", "2026-12-01", "intern"))
+        self.assertIn("Graduating in May 2029.", job["description"])
+
+    def test_a_closed_ad_goes_and_a_maintenance_page_is_not_an_empty_board(self):
+        old = {"ol-acme-7": {"id": "ol-acme-7", "board": "oleeo/acme:2", "rev": "old rules", "title": "2028 Summer Analyst", "where": "Austin", "us": True, "posted": "2026-11-01", "remote": False, "kind": "intern"}}
+        self.assertEqual([j["posted"] for j in fetch.oleeo("acme:2", old)[1]], ["2026-11-01"])
+        self.pages[self.AD] = "<h1>This opportunity is closed</h1>"
+        self.assertEqual(fetch.oleeo("acme:2", old)[1], [])
+        self.pages[self.BASE + "candidate/jobboard/vacancy/2/adv/"] = "Back soon"
+        with self.assertRaises(ValueError):
+            fetch.oleeo("acme:2", old)
+
+
+class SummerAnalystTest(unittest.TestCase):
+    def test_the_ways_banks_write_it(self):
+        for title in ("Campus Recruiting – 2028 Investment Banking Summer Analyst – Chicago, IL", "2028 Summer Financial Analyst", "Technology Summer 2027 Analyst"):
+            self.assertEqual(fetch._kind(title), "intern", title)
+        self.assertIsNone(fetch._kind("2028 Investment Banking Summer Associate"))
+
+    def test_banks_are_read_every_day(self):
+        for day in range(1, 8):
+            self.assertTrue(fetch.its_day({"ats": "workday", "slug": "pjtpartners.wd1"}, date(2026, 12, day)))
+
 
 class WorkdayPlaceTest(unittest.TestCase):
     def test_a_place_escaped_twice_reads_as_text(self):
