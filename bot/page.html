@@ -11,15 +11,24 @@
 <meta property="og:url" content="{{URL}}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{{SITE}}/og.png">
-<meta property="og:image:alt" content="A junior job ad with 8+ years circled in red pen and stamped not entry-level">
+<meta property="og:image:alt" content="Internships you can actually apply for, with Sophomore selected in the year picker">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ROOT}}icon.svg">
 <link rel="alternate" type="application/atom+xml" title="New real entry-level jobs" href="{{ROOT}}feed.xml">
-<link rel="stylesheet" href="{{ROOT}}style.css">
+<link rel="preload" href="{{ROOT}}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ROOT}}style.css?v=poster">
 </head>
-<body>
-<header><a class="logo" href="{{ROOT}}">Actually Entry-Level</a><a href="{{ROOT}}#mine" id="mine">My jobs</a><a href="{{ROOT}}alerts/">Email alerts</a><a href="{{ROOT}}check/">Check an ad</a><a href="https://github.com/{{REPO}}">Star on GitHub</a></header>
+<body class="{{KIND}}">
+<header class="poster">
+<div class="bar"><a class="name" href="{{ROOT}}">Actually Entry-Level</a><button type="button" class="menu" popovertarget="nav">Menu</button></div>
+{{POSTER}}
+</header>
+<div class="board">
+<nav id="nav" aria-label="Site" popover>
+<a id="mine" href="{{ROOT}}#mine">My jobs</a><a href="{{ROOT}}alerts/">Email alerts</a><a href="{{ROOT}}check/">Check an ad</a><a href="https://github.com/{{REPO}}">Star on GitHub</a>
+</nav>
 <main>{{BODY}}</main>
 <footer><nav aria-label="Fields">{{NAV}}</nav><p>Read from public Greenhouse, Lever, Ashby, Workable and Workday career pages, and USAJOBS for federal jobs. Ads marked “Not read by us” come from <a href="https://github.com/vanshb03/Summer2027-Internships">Vansh’s student list</a>. Workday pages are read every few days, Workable pages about every three weeks, the rest every day. Not run or endorsed by the US government. Free, no accounts, no tracking. <a href="{{ROOT}}wall/">The wall</a> · <a href="{{ROOT}}extension/">Chrome extension</a> · <a href="{{ROOT}}api/jobs.json">Open data</a> · <a href="https://github.com/{{REPO}}">Code on GitHub</a> · <a href="https://github.com/{{REPO}}/issues/new?template=add-company.yml">Add a company</a> · <a href="https://github.com/{{REPO}}/issues/new?template=wrong-verdict.yml">Report a mistake</a></p></footer>
+</div>
 </body>
 </html>

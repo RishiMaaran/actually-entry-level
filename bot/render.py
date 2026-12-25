@@ -239,12 +239,26 @@ def feed(title, url, jobs):
 
 
 def _row_html(job):
-    tags = "".join(f"<i>{t}</i>" for t in [job["pay"] and escape(job["pay"]), job["remote"] and "Remote", job["no_visa"] and ("US citizens only" if federal(job) else "No visa sponsorship"), job["board"].startswith("community/") and "Not read by us"] if t)
-    more = "".join(f"<a href=\"{escape(j['url'])}\" rel=\"nofollow noopener\">{escape(_where(j, 70) or j['title'])}</a>" for j in job["also"])
+    """The first paint and field pages share the layout of row() in docs/app.js."""
+    spot = _where(job, 70)
+    offer = [
+        job["pay"] and f"<b>{escape(job['pay'])}</b>",
+        job.get("closes") and f"Closes {_day(job['closes'])}",
+        f'<time datetime="{job["posted"]}">{_day(job["posted"])}</time>',
+    ]
+    rules = [
+        escape(fit({"who": job.get("who")})) if job.get("who") else "",
+        job.get("gpa") and f"{escape(str(job['gpa']))} GPA",
+        job["remote"] and "remote" not in spot.lower() and "Remote",
+        job["no_visa"] and ("US citizens only" if federal(job) else "No visa sponsorship"),
+        job["board"].startswith("community/") and "Not read by us",
+    ]
+    facts = "".join(f'<p class="facts">{"".join(f"<span>{t}</span>" for t in column if t)}</p>' for column in (offer, rules))
+    more = "".join(f'<a href="{escape(j["url"])}" rel="nofollow noopener">{escape(_where(j, 70) or j["title"])}</a>' for j in job["also"])
     return (
-        f"<li><a href=\"{escape(job['url'])}\" rel=\"nofollow noopener\"><b>{escape(job['title'])}</b><span>{escape(' · '.join(filter(None, [job['company'], _where(job, 70)])))}</span>{f'<small>{escape(fit(job))}</small>' if fit(job) else ''}</a>"
-        f"<p>{tags}<time datetime=\"{job['posted']}\">{_day(job['posted'])}</time></p>"
-        f"{f'<details><summary>+{len(job["also"])} more posting{"s" * (len(job["also"]) > 1)}</summary>{more}</details>' if more else ''}</li>"
+        f'<li><div class="job"><a class="t" href="{escape(job["url"])}" rel="nofollow noopener">{escape(job["title"])}</a>'
+        f'<p>{escape(job["company"])}{f""" · <span class="dim">{escape(spot)}</span>""" if spot else ""}</p></div>{facts}'
+        f"{f'<details><summary>{len(job["also"])} more posting{"s" * (len(job["also"]) > 1)}</summary>{more}</details>' if more else ''}</li>"
     )
 
 
@@ -262,11 +276,56 @@ def _sheet(name, job, hidden):
     )
 
 
-def _page(template, depth, title, description, path, body):
+def _page(template, depth, title, description, path, body, poster=""):
     root = "../" * depth
     nav = "".join(f'<a href="{root}{slug}/">{escape(name)}</a>' for slug, name in FIELD_NAMES.items())
     values = {"TITLE": escape(title), "DESCRIPTION": escape(description), "URL": f"{SITE}/{path}", "ROOT": root, "NAV": nav, "BODY": body, "SITE": SITE, "REPO": REPO}
+    values.update(KIND="split" if poster else "plain", POSTER=poster)
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
+
+
+def _home(first, year, updated):
+    def radio(name, value, text, checked=False):
+        return f'<label><input form="filters" type="radio" name="{name}" value="{value}"{" checked" if checked else ""}><span class="word">{escape(text)}</span></label>'
+
+    years = ((1, "Freshman"), (2, "Sophomore"), (4, "Junior"), (8, "Senior"), (16, "Grad student"))
+    options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in FIELD_NAMES.items())
+    poster = f"""<div class="pick-year">
+<h1>Internships you can actually apply for</h1>
+<p class="guide">Pick your year <span>Ads that name it</span></p>
+<div class="years" role="radiogroup" aria-label="Your class year">
+{''.join(radio("year", bit, name) for bit, name in years)}{radio("year", "", "Show all", True)}
+</div>
+<button class="under" id="openme" type="button" aria-expanded="false" aria-controls="me"><span><span class="full">Match my </span>résumé</span></button>
+</div>
+<div class="own-tools"><h1>My jobs</h1><p>Saved on this browser</p><a class="under" href="#">Back to search</a></div>"""
+    ranked = spread([j for j in first if j.get("who")], 60, each=1)
+    if len(ranked) < 60:
+        ranked += spread([j for j in first if not j.get("who")], 60 - len(ranked), each=1)
+    body = f"""<section id="me" class="panel" aria-label="Your résumé" hidden>
+<div><p>Your résumé stays in this browser.</p><div class="acts"><label class="button" for="cv">Choose a PDF</label><input type="file" id="cv" accept=".pdf,.txt,application/pdf,text/plain"></div>
+<textarea id="cvtext" aria-label="Résumé text" placeholder="Or paste your résumé or skills here"></textarea>
+<div class="acts"><button type="button" class="go" id="readcv">Find my skills</button><span id="cvsaid" role="status"></span></div></div>
+<div><h2>Your skills</h2><div id="chips"></div><div class="acts"><input id="addskill" list="skillnames" placeholder="Add a skill" aria-label="Add a skill"><button type="button" id="clearme" hidden>Clear all</button></div><datalist id="skillnames"></datalist></div></section>
+<form id="filters" role="search">
+<div class="find"><input type="search" name="q" placeholder="Job, company or city" aria-label="Search jobs, companies or cities" autocomplete="off">
+<div class="pick kind" role="radiogroup" aria-label="Job type">{radio("kind", "intern", "Internships", True)}{radio("kind", "entry", "First jobs")}{radio("kind", "", "Both")}</div></div>
+<div class="controls"><select name="field" aria-label="Field"><option value="">All fields</option>{options}</select>
+<select name="place" aria-label="Location"><option value="us">US + remote</option><option value="remote">Remote only</option><option value="">Anywhere</option></select>
+<details class="only"><summary>Filters<span id="on"></span></summary><div>
+<label id="sure" hidden><input type="checkbox" name="sure" value="1">Only ads that name my year</label>
+<label><input type="checkbox" name="summer" value="{year}">Summer {year} only</label>
+<label><input type="checkbox" name="pay" value="1">Shows pay</label>
+<label><input type="checkbox" name="visa" value="1">Hide jobs that rule out sponsorship</label>
+<label>My GPA <input type="number" name="gpa" min="0" max="4" step="0.01" placeholder="3.2" inputmode="decimal"></label>
+</div></details><button type="reset" hidden>Reset</button></div></form>
+<section id="results"><noscript><style>.pick-year>:not(h1),#filters,.sort{{display:none}}</style>Search needs JavaScript. Browse by field at the bottom of this page.</noscript>
+<div class="head"><div><h2 id="count" aria-live="polite">{len(first):,} internships</h2><span class="updated">Updated {_day(updated)}</span><p id="note" class="note" hidden></p></div>
+<select class="sort" name="sort" form="filters" aria-label="Order"><option value="">Year listed first</option><option value="newest">Newest</option><option value="closes">Closing soon</option><option value="match" hidden disabled>Best match</option></select></div>
+<p id="learn" class="note" hidden></p>
+<ol id="jobs" class="jobs">{"".join(map(_row_html, ranked))}</ol>
+<button id="more" type="button" hidden>Show more</button></section>"""
+    return poster, body
 
 
 def site(docs: Path, template: str, jobs, stats, table):
@@ -274,7 +333,6 @@ def site(docs: Path, template: str, jobs, stats, table):
     here = unique(listed(jobs))
     year = season(date.fromisoformat(stats["date"]))
     open_here = [j for j in here if near(j)]
-    fields = "".join(f'<label><input type="radio" name="field" value="{slug}"><span>{escape(name)}</span></label>' for slug, name in FIELD_NAMES.items())
     # The wildest ones first.
     ads = sorted(wall(table), key=lambda r: (-r[1]["worst"]["years"], r[0]))[:12]
     examples = "".join(_sheet(name, row["worst"], i > 0) for i, (name, row) in enumerate(ads))
@@ -312,28 +370,18 @@ def site(docs: Path, template: str, jobs, stats, table):
 <script>for(const b of document.querySelectorAll(".copy"))b.onclick=()=>navigator.clipboard.writeText(b.dataset.link).then(()=>{{b.textContent="Copied"}},()=>{{document.querySelector("#copied").textContent=b.dataset.link}})</script>""",
     )
     first = [j for j in open_here if j["kind"] == "intern"]
+    poster, body = _home(first, year, stats["date"])
     pages[""] = (
         f"Summer {year} internships you can actually apply for",
-        f"Pick your year and hide the internships that don’t take it: {len(first):,} in the US or remote, every major, with GPA rules and deadlines read from each ad. Updated daily, no account.",
-        f"""<h1>Internships you can actually apply for.</h1>
-<p class="lead">Pick your year and the ones that don’t take it disappear. Add your résumé and the best matches come first. We read company career pages for every major and pull out the year, GPA, deadline and skills.</p>
-<form id="filters" role="search"><fieldset class="year"><legend>What year are you?</legend><div class="pick"><label><input type="radio" name="year" value="1"><span>Freshman</span></label><label><input type="radio" name="year" value="2"><span>Sophomore</span></label><label><input type="radio" name="year" value="4"><span>Junior</span></label><label><input type="radio" name="year" value="8"><span>Senior</span></label><label><input type="radio" name="year" value="16"><span>Grad student</span></label><label><input type="radio" name="year" value="" checked><span>Show all</span></label></div></fieldset><details class="me"><summary>Add your résumé, see how well you match</summary><div class="fill"><div><label class="button" for="cv">Choose a PDF</label><input type="file" id="cv" accept=".pdf,.txt,application/pdf,text/plain"> <span class="small">or paste it below. It never leaves your browser.</span>
-<textarea id="cvtext" aria-label="Résumé text" placeholder="Paste your résumé, or just type your skills: Python, Excel, SolidWorks"></textarea><div class="acts"><button type="button" class="go" id="readcv">Find my skills</button><span id="cvsaid" class="small" role="status"></span></div></div>
-<div><b id="skillhead">Your skills</b><div id="chips"></div><p class="acts"><input id="addskill" list="skillnames" placeholder="Add a skill" aria-label="Add a skill"><button type="button" id="clearme" hidden>Clear all</button></p><datalist id="skillnames"></datalist></div></div></details>
-<div class="top"><input type="search" name="q" placeholder="Try “Texas”, “SpaceX” or “marketing”" aria-label="Search by title, company or place">
-<div class="pick" role="radiogroup" aria-label="Type"><label><input type="radio" name="kind" value="intern" checked><span>Internships</span></label><label><input type="radio" name="kind" value="entry"><span>First jobs</span></label><label><input type="radio" name="kind" value=""><span>Both</span></label></div></div>
-<div class="side"><div class="pick fields" role="radiogroup" aria-label="Field"><label><input type="radio" name="field" value="" checked><span>Every field</span></label>{fields}</div>
-<details class="only" open><summary>More filters</summary><label class="gpa">My GPA <input type="number" name="gpa" min="0" max="4" step="0.01" placeholder="3.2" inputmode="decimal"></label><label id="sure" hidden><input type="checkbox" name="sure" value="1"> Only ads that name my year</label><label><input type="checkbox" name="summer" value="{year}"> Summer {year} only</label><label><input type="checkbox" name="pay" value="1"> Shows the pay</label><label><input type="checkbox" name="visa" value="1"> Hide “no visa”</label>
-<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select></details></div></form>
-<section id="results"><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
-<div class="bar"><p id="count" aria-live="polite">New ones first</p><select name="sort" form="filters" aria-label="Order"><option value="">Newest</option><option value="closes">Closing soon</option><option value="match" hidden disabled>Best match</option></select></div><p id="learn" class="small" hidden></p><ol id="jobs">{''.join(map(_row_html, spread(first, 60)))}</ol><button id="more" hidden>Show more</button></section>{scripts("skills", "app")}""",
+        f"Browse {len(first):,} US and remote internships. Pick your class year to see ads that name it first, with pay, GPA requirements and deadlines where listed.",
+        body + scripts("skills") + '<script src="app.js?v=poster" defer></script>',
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
         pages[f"{slug}/"] = (
             f"{name}: real entry-level jobs",
             f"{len(rows):,} entry-level {name.lower()} jobs and internships from company career pages. The bot leaves out the ones that ask for 2+ years of experience. Updated {stats['date']}.",
-            f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}&amp;kind=">Search and filter</a><a href="feed.xml">RSS</a></p><ol id="jobs">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
+            f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}&amp;kind=">Search and filter</a><a href="feed.xml">RSS</a></p><ol class="jobs read">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
             + (f'<p>These are the first {FIELD_ROWS}. <a href="../?field={slug}&amp;kind=&amp;place=">See all {len(rows):,}</a></p>' if len(rows) > FIELD_ROWS else ""),
         )
     offenders = "".join(
@@ -349,7 +397,7 @@ def site(docs: Path, template: str, jobs, stats, table):
     for path, (title, description, body) in pages.items():
         folder = docs / path
         folder.mkdir(exist_ok=True)
-        (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body))
+        (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body, "" if path else poster))
         if path not in ("wall/", "extension/", "check/", "alerts/"):
             rows = [j for j in here if j["kind"] == "intern" and near(j) and (not path or j["field"] == path[:-1])]
             rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)

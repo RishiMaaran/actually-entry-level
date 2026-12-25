@@ -11,14 +11,22 @@
 <meta property="og:url" content="https://rishimaaran.github.io/actually-entry-level/alerts/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://rishimaaran.github.io/actually-entry-level/og.png">
-<meta property="og:image:alt" content="A junior job ad with 8+ years circled in red pen and stamped not entry-level">
+<meta property="og:image:alt" content="Internships you can actually apply for, with Sophomore selected in the year picker">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg">
 <link rel="alternate" type="application/atom+xml" title="New real entry-level jobs" href="../feed.xml">
-<link rel="stylesheet" href="../style.css">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=poster">
 </head>
-<body>
-<header><a class="logo" href="../">Actually Entry-Level</a><a href="../#mine" id="mine">My jobs</a><a href="../alerts/">Email alerts</a><a href="../check/">Check an ad</a><a href="https://github.com/RishiMaaran/actually-entry-level">Star on GitHub</a></header>
+<body class="plain">
+<header class="poster">
+<div class="bar"><a class="name" href="../">Actually Entry-Level</a><button type="button" class="menu" popovertarget="nav">Menu</button></div>
+
+</header>
+<div class="board">
+<nav id="nav" aria-label="Site" popover>
+<a id="mine" href="../#mine">My jobs</a><a href="../alerts/">Email alerts</a><a href="../check/">Check an ad</a><a href="https://github.com/RishiMaaran/actually-entry-level">Star on GitHub</a>
+</nav>
 <main><h1>Get new internships by email.</h1><p class="lead">One email a day, only on days with something new in your field.</p>
 <ol class="lead"><li>Press <b>Email me</b> next to your field. It opens a page on GitHub.</li><li>Press <b>Subscribe</b> there, on the right side (at the bottom on a phone).</li></ol>
 <p class="lead">GitHub sends the emails, so you need a free GitHub account and we never see your address. To stop, press Unsubscribe in any email.</p>
@@ -26,5 +34,6 @@
 <h2>No GitHub account?</h2><p class="lead">Press <b>Copy feed link</b>, then paste it at <a href="https://blogtrottr.com" rel="noopener">blogtrottr.com</a> with your email. It’s a separate free service that turns feeds into emails.</p>
 <script>for(const b of document.querySelectorAll(".copy"))b.onclick=()=>navigator.clipboard.writeText(b.dataset.link).then(()=>{b.textContent="Copied"},()=>{document.querySelector("#copied").textContent=b.dataset.link})</script></main>
 <footer><nav aria-label="Fields"><a href="../software/">Software</a><a href="../data-ai/">Data &amp; AI</a><a href="../design/">Design &amp; Creative</a><a href="../finance/">Finance &amp; Legal</a><a href="../marketing/">Marketing &amp; Media</a><a href="../sales/">Sales &amp; Support</a><a href="../engineering/">Hardware &amp; Engineering</a><a href="../health-science/">Health &amp; Science</a><a href="../business/">Business &amp; Operations</a></nav><p>Read from public Greenhouse, Lever, Ashby, Workable and Workday career pages, and USAJOBS for federal jobs. Ads marked “Not read by us” come from <a href="https://github.com/vanshb03/Summer2027-Internships">Vansh’s student list</a>. Workday pages are read every few days, Workable pages about every three weeks, the rest every day. Not run or endorsed by the US government. Free, no accounts, no tracking. <a href="../wall/">The wall</a> · <a href="../extension/">Chrome extension</a> · <a href="../api/jobs.json">Open data</a> · <a href="https://github.com/RishiMaaran/actually-entry-level">Code on GitHub</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=add-company.yml">Add a company</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=wrong-verdict.yml">Report a mistake</a></p></footer>
+</div>
 </body>
 </html>
