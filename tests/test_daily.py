@@ -99,6 +99,15 @@ class WeeklyTest(unittest.TestCase):
         self.assertIn("workable", bot.PROBLEM.read_text())
 
 
+class PlaceTest(unittest.TestCase):
+    def test_which_places_are_in_the_us(self):
+        for where, expected in {
+            "Austin, TX": True, "Flexible - Any SpaceX Site": True, "New York, NY · Berlin, DE": True, "Miami": True,
+            "Paris Office": False, "Munich HQ": False, "Berlin, DE": False, "Lagos": False, "": False,
+        }.items():
+            self.assertEqual(bot.is_us({"where": where}), expected, where)
+
+
 class FederalTest(unittest.TestCase):
     def record(self, ats, description):
         job = {"id": "x", "title": "Office Clerk", "url": "https://e.com", "where": "", "company": "", "posted": "2026-01-05", "rev": "", "kind": "entry"}
