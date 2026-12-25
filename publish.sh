@@ -32,6 +32,9 @@ if [ "$(date -d "$today" +%u)" = 1 ] && ! gh release view "$today" >/dev/null 2>
   gh release create "$today" --title "Real entry-level jobs, week of $today" --notes-file report.md
 fi
 
+# After the site is online, so the links in the mail work. A failed mail must not fail the day.
+if [ -e alerts.json ]; then python3 -m bot.alerts alerts.json || echo "Alerts failed."; fi
+
 key=$(basename docs/indexnow-*.txt .txt)
 grep -o '<loc>[^<]*' docs/sitemap.xml | sed 's/<loc>//' |
   jq -Rn --arg host "${site#https://}" --arg key "$key" --arg at "$site/$key.txt" \

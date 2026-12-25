@@ -45,6 +45,7 @@ class Same(unittest.TestCase):
 
     def test_copies_are_current(self):
         self.assertEqual((js.DOCS / "rules.js").read_text(), js.rules(), "run python3 -m bot.js")
+        self.assertEqual((js.DOCS / "skills.js").read_text(), js.skill_rules(), "run python3 -m bot.js")
         with zipfile.ZipFile(js.ZIP) as pack:
             for name in js.SHARED:
                 self.assertEqual((js.DOCS / name).read_bytes(), (js.EXTENSION / name).read_bytes(), "run python3 -m bot.js")

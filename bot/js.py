@@ -9,7 +9,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from . import classify
+from . import classify, skills
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS, EXTENSION = ROOT / "docs", ROOT / "extension"
@@ -37,7 +37,12 @@ def rules() -> str:
     return f"// Made from bot/classify.py by `python3 -m bot.js`. Do not edit.\nglobalThis.RULES = {body};\n"
 
 
+def skill_rules() -> str:
+    return "// Made from bot/skills.py by `python3 -m bot.js`. Do not edit.\nglobalThis.SKILLS = " + json.dumps(list(zip(skills.NAMES, skills.SOURCES)), ensure_ascii=False, indent=0) + ";\n"
+
+
 def main():
+    (DOCS / "skills.js").write_text(skill_rules())
     (DOCS / "rules.js").write_text(rules())
     (EXTENSION / "fonts").mkdir(exist_ok=True)
     for name in SHARED:

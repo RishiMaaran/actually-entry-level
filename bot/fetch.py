@@ -3,9 +3,14 @@
 Workable lists its endpoint at help.workable.com ("Troubleshooting API issues"). USAJOBS publishes
 its announcements for reuse: developer.usajobs.gov/guides/terms-of-service. The company lists and
 the shape of the Workable answer come from github.com/kalil0321/ats-scrapers (MIT, see NOTICE).
+
+Workday has no public API. The bot reads what each employer's robots.txt offers to every crawler: the
+sitemap, and the JobPosting data on the job page. Employers that forbid robots, such as Amazon, come
+from the student list at github.com/vanshb03/Summer2027-Internships (MIT, see NOTICE), without the ad's text.
 """
 
 import gzip
+import html
 import http.client
 import json
 import re
@@ -14,6 +19,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
@@ -22,13 +28,14 @@ from .classify import claim
 from .render import REPO
 
 AGENT = f"actually-entry-level-bot (+https://github.com/{REPO})"
-WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1}
+WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "community": 1}
 # Seconds between requests. api.lever.co/robots.txt asks for one per second;
 # Greenhouse answers 429 to short bursts above roughly ten per second;
 # Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second
-# and about 500 at one per three seconds.
-MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0}
-DAYS_PER_ROUND = {"workable": 21}  # read each board once in this many days: about 285 a day, well under the block
+# and about 500 at one per three seconds. Workday refuses one request in five at 1.5 seconds and half at one.
+MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "community": 1.0}
+# Read each board once in this many days: about 285 Workable boards and 64 Workday employers a day.
+DAYS_PER_ROUND = {"workable": 21, "workday": 4}
 FIRST_PAUSE = 10  # seconds to hold after a 429, doubled each time
 ANSWER_LIMIT = 120  # seconds one answer may take in total, however slowly it drips in
 SILENCE_LIMIT = 15 * 60  # an API that gave no usable answer for this long is down for today
@@ -80,7 +87,7 @@ def _read(response) -> bytes:
     return b"".join(parts)
 
 
-def get(url: str, ats: str = "", tries: int = 3):
+def get(url: str, ats: str = "", tries: int = 3, parse=json.loads):
     limited = 0
     attempt = 0
     while True:
@@ -92,7 +99,7 @@ def get(url: str, ats: str = "", tries: int = 3):
                 body = _read(response)
                 if response.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
-            answer = json.loads(body)
+            answer = parse(body)
             _answered(ats)
             return answer
         except urllib.error.HTTPError as error:
@@ -305,7 +312,101 @@ def usajobs(slug: str, known: dict):
     return len(items), jobs
 
 
-CLIENTS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "usajobs": usajobs}
+_POSTING = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S)
+_STUDENT_SITE = re.compile(r"intern(?!al|ation)|student|campus|universit|early.?car|graduate|college|futureforce", re.I)
+_CLOSED_SITE = re.compile(r"internal|employee|referral|alumni|contingent|private|confidential|sandbox|preview|test\b", re.I)
+SITES_PER_EMPLOYER = 6
+NEW_PER_EMPLOYER = 60  # pages one employer may cost per day; the rest wait until tomorrow
+SITEMAP_FULL = 100  # Workday cuts most sitemaps here, so a posting that is not in it can still be open
+
+
+def _workday_place(text: str) -> str:
+    """'US, CA, Santa Clara' and 'USA - MA - Lexington' become 'Santa Clara, CA'."""
+    m = re.match(r"(?:US|USA|United States(?: of America)?)\s*[-,–|]\s*([A-Z]{2})\s*[-,–|]\s*([^|]+)$", text.strip())
+    return f"{m[2].strip()}, {m[1]}" if m else text.strip()
+
+
+def _workday_page(url: str) -> dict | None:
+    """The JobPosting data employers publish for search engines, or None when the ad is closed."""
+    page = get(url, "workday", parse=lambda body: body.decode("utf-8", "replace"))
+    m = _POSTING.search(page)
+    if not m:
+        return None
+    data = json.loads(m[1], strict=False)
+    places = [(p.get("address") or {}) for p in (data["jobLocation"] if isinstance(data.get("jobLocation"), list) else [data.get("jobLocation") or {}])]
+    where = " · ".join(dict.fromkeys(filter(None, (_workday_place(p.get("addressLocality") or "") for p in places))))
+    return {
+        "title": html.unescape(data["title"]), "where": where, "country": next((p["addressCountry"] for p in places if p.get("addressCountry")), ""),
+        "posted": _day(data.get("datePosted")), "remote": data.get("jobLocationType") == "TELECOMMUTE", "description": html.unescape(data.get("description") or ""),
+    }
+
+
+def workday(slug: str, known: dict):
+    tenant = urllib.parse.unquote(slug)  # "nvidia.wd5"
+    base = f"https://{tenant}.myworkdayjobs.com/"
+    rules = urllib.robotparser.RobotFileParser()
+    text = get(base + "robots.txt", "workday", parse=lambda body: body.decode("utf-8", "replace"))
+    rules.parse(text.splitlines())
+    maps = [m for m in re.findall(r"(?im)^sitemap:\s*(\S+)", text) if m.startswith(base) and rules.can_fetch(AGENT, m) and not _CLOSED_SITE.search(m[len(base):])]
+    maps.sort(key=lambda m: not _STUDENT_SITE.search(m[len(base):]))
+    links, full = {}, False
+    for sitemap in maps[:SITES_PER_EMPLOYER]:
+        found = re.findall(r"<loc>([^<]+)", get(sitemap, "workday", parse=lambda body: body.decode("utf-8", "replace")))
+        full = full or len(found) >= SITEMAP_FULL
+        for link in map(html.unescape, found):
+            number = link.rsplit("_", 1)[-1]
+            if link.startswith(base) and "/job/" in link and rules.can_fetch(AGENT, link):
+                links.setdefault(f"wd-{tenant.split('.')[0]}-{number}", link)
+    old = {i: j for i, j in known.items() if j["board"] == f"workday/{tenant}"}
+    week = date.today().toordinal() % 7
+    jobs, fresh = [], 0
+    for key in {**links, **(old if full else {})}:
+        before = old.get(key)
+        url = links.get(key) or before["url"]
+        if not before:
+            # The address holds the title, so only starter jobs cost a page.
+            name = urllib.parse.unquote(url.rsplit("/", 1)[-1].rsplit("_", 1)[0]).replace("-", " ")
+            if not claim(name) or fresh >= NEW_PER_EMPLOYER:
+                continue
+            fresh += 1
+        job = {"id": key, "url": url, "company": "", "rev": "read"}
+        if before and before["rev"] == "read" and (zlib.crc32(key.encode()) % 7 != week):
+            jobs.append(job | {"title": before["title"], "where": before["where"], "country": "United States" if before["us"] else "Abroad", "posted": before["posted"], "remote": before["remote"]})
+            continue
+        try:
+            page = _workday_page(url)
+        except Gone:
+            continue
+        except SourceDown:
+            raise
+        except Exception as error:  # one broken page must not lose the employer
+            print(f"skip posting {key}: {type(error).__name__}: {error}")
+            continue
+        if page and claim(page["title"]):
+            jobs.append(job | page)
+    return len(links), jobs
+
+
+COMMUNITY = "https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/HEAD/.github/scripts/listings.json"
+COMMUNITY_YEAR = 2027
+
+
+def community(slug: str, known: dict):
+    items = [i for i in get(COMMUNITY, "community") if i.get("active") and i.get("is_visible", True)]
+    jobs = []
+    for item in items:
+        title = item["title"].strip()
+        if item.get("season") == "Summer" and not re.search(r"20\d\d", title):
+            title += f" (Summer {COMMUNITY_YEAR})"
+        jobs.append({
+            "id": f"cm-{item['id']}", "title": title, "url": item["url"], "where": " · ".join(item.get("locations") or []), "company": item["company_name"], "kind": "intern",
+            "posted": _day(item["date_posted"] * 1000), "rev": str(item.get("date_updated") or ""), "description": "",
+            "no_visa": item.get("sponsorship") in ("Does Not Offer Sponsorship", "U.S. Citizenship is Required"),
+        })
+    return len(items), jobs
+
+
+CLIENTS = {"workday": workday, "community": community, "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "usajobs": usajobs}
 
 # Control characters and half emoji, which neither XML nor UTF-8 can hold.
 _UNPRINTABLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")

@@ -61,7 +61,7 @@ def label(ats: str, slug: str) -> str:
 def upstream(known):
     yield "usajobs", "all", "USAJOBS"  # one board: the whole federal government
     for ats in CLIENTS:
-        if ats == "usajobs":
+        if ats in ("usajobs", "workday", "community"):  # Workday is too slow for the full list: data/boards.csv has the chosen employers
             continue
         try:
             request = urllib.request.Request(UPSTREAM.format(ats), headers={"User-Agent": AGENT})

@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import classify, render, who
+from . import alerts, classify, render, skills, who
 from .fetch import DAYS_PER_ROUND, its_day, scan
 from .grow import discover
 
@@ -21,6 +21,7 @@ BLOCKED = ROOT / "data" / "blocked.csv"  # boards to leave out for good: compani
 HISTORY = ROOT / "data" / "history.csv"
 RULES = ROOT / "data" / "rules.sha256"
 PROBLEM = ROOT / "problem.txt"  # what publish.sh reports after the rest is online
+ALERTS = ROOT / "alerts.json"  # what bot/alerts.py mails out after the site is online
 STALE_DAYS = 90  # open longer than this: probably a ghost job
 DEAD_AFTER = 7  # days a board may be missing before it is only checked on Sundays
 
@@ -74,6 +75,29 @@ def _iso(text) -> str:
     return m[0] if m else ""
 
 
+_HOURLY = re.compile(r"\$\s?(\d{2,3}(?:\.\d+)?)(?:\s?USD)?(?:\s*(?:-|–|—|to|and)\s*\$?\s?(\d{2,3}(?:\.\d+)?))?(?:\s?USD)?\s*(?:per|an|/|a)\s?-?\s?(?:hour|hr)\b", re.I)
+
+
+def hourly(text) -> str:
+    """An hourly wage named in the ad itself, for the systems that have no pay field."""
+    found = [(float(m[1]), float(m[2] or m[1])) for m in _HOURLY.finditer(text)]
+    found = [f for f in found if 10 <= f[0] <= f[1] <= 200]
+    if not found:
+        return ""
+    low, high = round(min(f[0] for f in found)), round(max(f[1] for f in found))
+    return f"${low}/hr" if low == high else f"${low}–${high}/hr"
+
+
+def one_each(jobs: dict) -> dict:
+    """Without the student list's copies of ads the bot has read itself."""
+    def key(job):
+        company = re.sub(r"\b(?:inc|llc|ltd|corp|corporation|co|company|technologies|technology|group|usa|us)\b|[^a-z0-9]", "", job["company"].lower())
+        title = re.sub(r"\b(?:20\d\d|summer|intern(?:ship)?s?|co-?op)\b|[^a-z0-9]", "", job["title"].lower())
+        return company[:12], title
+    own = {key(j) for j in jobs.values() if not j["board"].startswith("community")}
+    return {i: j for i, j in jobs.items() if not j["board"].startswith("community") or key(j) not in own}
+
+
 def record(job, board, old, today) -> dict:
     """The published fields of one posting. Descriptions are read, judged and thrown away."""
     if "description" in job:
@@ -82,12 +106,12 @@ def record(job, board, old, today) -> dict:
             text = " ".join(classify.to_lines(job["description"]))
             no_visa = bool(_FEDERAL_CLOSED.search(text)) and not _FEDERAL_OPEN.search(text)
         else:
-            no_visa = classify.no_visa(job["description"])
-        pay = job.get("pay", "")
+            no_visa = job.get("no_visa") or classify.no_visa(job["description"])
+        pay = job.get("pay", "") or hourly(job["description"])
         unpaid = pay == "Unpaid" or classify.unpaid(job["description"])
-        judged = {"verdict": verdict, "years": years, "evidence": evidence, "no_visa": no_visa, "unpaid": unpaid, "pay": pay}
+        judged = {"verdict": verdict, "years": years, "evidence": evidence, "no_visa": no_visa, "unpaid": unpaid, "pay": pay, "skills": skills.read(job["description"])}
     else:
-        judged = {key: old[key] for key in ("verdict", "years", "evidence", "no_visa", "unpaid", "pay")}
+        judged = {key: old[key] for key in ("verdict", "years", "evidence", "no_visa", "unpaid", "pay", "skills")}
     title = " ".join(job["title"].split())
     claim = classify.claim(title)
     kind = claim or job.get("kind")
@@ -139,9 +163,10 @@ def main():
     boards = [b for b in boards if f"{b['ats']}/{b['slug']}".lower() not in blocked]
 
     before = {i: j for i, j in load().items() if j["board"].lower() not in blocked}
-    # New rules mean every posting has to be read again, so nothing counts as already known.
-    rules = hashlib.sha256(Path(classify.__file__).read_bytes() + Path(who.__file__).read_bytes()).hexdigest()
-    known = before if RULES.exists() and RULES.read_text().strip() == rules else {}
+    # New rules mean every posting has to be read again, so none counts as unchanged.
+    rules = hashlib.sha256(Path(classify.__file__).read_bytes() + Path(who.__file__).read_bytes() + Path(skills.__file__).read_bytes()).hexdigest()
+    same_rules = RULES.exists() and RULES.read_text().strip() == rules
+    known = before if same_rules else {i: {**j, "rev": "old rules"} for i, j in before.items()}
     # A dead board is only tried on Sundays, or on its own day if it is read less than daily anyway.
     due = [b for b in boards if page(b) not in waiting and (b["fails"] < DEAD_AFTER or today.weekday() == 6 or b["ats"] in DAYS_PER_ROUND)]
     random.shuffle(due)  # if the scan runs out of time, it is not the same boards that miss out every day
@@ -173,7 +198,7 @@ def main():
         broken = set()
     # A board that timed out or waits for its day keeps its postings too. If the rules changed, an
     # empty "rev" makes the bot read them again as soon as the board answers.
-    kept = {i: j if known else {**j, "rev": ""} for i, j in before.items() if j["board"] in unreadable | waiting or system(j) in broken}
+    kept = {i: j if same_rules else {**j, "rev": ""} for i, j in before.items() if j["board"] in unreadable | waiting or system(j) in broken}
     jobs = {**kept, **jobs}
     for board, total in read:
         board["fails"] = 0
@@ -195,7 +220,9 @@ def main():
         print(problem)
         PROBLEM.write_text(problem + "\n")
 
+    jobs = one_each(jobs)
     rows = list(jobs.values())
+    alerts.prepare([j for i, j in jobs.items() if i not in before], today, ALERTS)
     stats = {"date": today.isoformat(), "boards": hiring, "openings": opened, **render.summary(rows)}
     save(rows)
     RULES.write_text(rules + "\n")

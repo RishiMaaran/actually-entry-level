@@ -35,7 +35,7 @@ class WeeklyTest(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "data").mkdir()
         (root / "data" / "blocked.csv").write_text("ats,slug\n")
-        paths = {"API": "docs/api", "BOARDS": "data/boards.csv", "BLOCKED": "data/blocked.csv", "HISTORY": "data/history.csv", "RULES": "data/rules.sha256", "PROBLEM": "problem.txt"}
+        paths = {"API": "docs/api", "BOARDS": "data/boards.csv", "BLOCKED": "data/blocked.csv", "HISTORY": "data/history.csv", "RULES": "data/rules.sha256", "PROBLEM": "problem.txt", "ALERTS": "alerts.json"}
         for name, path in paths.items():
             self.enterContext(mock.patch.object(bot, name, root / path))
         self.enterContext(mock.patch.object(bot, "discover", lambda known: []))
