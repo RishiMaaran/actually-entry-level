@@ -25,7 +25,7 @@ EXTENSION_PAGE = """<h1>Check a job ad without leaving the page</h1>
 <li>Type <b>chrome://extensions</b> in the address bar and turn on <b>Developer mode</b>, top right.</li>
 <li>Click <b>Load unpacked</b> and pick the <b>actually-entry-level</b> folder.</li>
 </ol>
-<p class="lead">It runs in your browser and sends nothing anywhere. It does not update by itself, so download it again when you want a newer one.</p>
+<p class="lead">The extension runs in your browser and sends nothing anywhere. It does not update by itself, so download it again when you want a newer one.</p>
 <h2>Nothing to install</h2>
 <p class="lead"><a href="../check/">Paste the ad into the checker</a> and you get the same answer. This also works on a phone, and for LinkedIn, which does not let extensions read its pages.</p>"""
 

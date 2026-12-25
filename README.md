@@ -214,6 +214,8 @@ Graduating? [See full-time first jobs →](https://rishimaaran.github.io/actuall
 
 **Not read by the bot:** Amazon and many others come from [Vansh’s student list](https://github.com/vanshb03/Summer2027-Internships). For those, check the year and GPA in the ad yourself.
 
+**Visits to the website** are counted with [GoatCounter](https://www.goatcounter.com/help/privacy), by page, browser, system, language and country, without cookies and without identifying anyone.
+
 This project is not run or endorsed by the US government.
 
 ## “Entry-level” jobs that want 2+ years

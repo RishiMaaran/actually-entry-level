@@ -17,6 +17,24 @@
 <link rel="alternate" type="application/atom+xml" title="New real entry-level jobs" href="../feed.xml">
 <link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=poster">
+<script>
+// Count this visit with GoatCounter. Only the page path is sent: no search words, no year, no page before, no cookies.
+// Opening any page with #nocount once turns this off in that browser.
+(() => {
+  if (location.hostname !== "rishimaaran.github.io") return;
+  try {
+    if (location.hash === "#nocount") localStorage.setItem("nocount", "1");
+    if (localStorage.getItem("nocount")) return;
+  } catch { /* storage is blocked, so there is no switch to read */ }
+  const count = () => {
+    if (document.visibilityState !== "visible") return;
+    document.removeEventListener("visibilitychange", count);
+    fetch("https://actuallyentry.goatcounter.com/count?p=" + encodeURIComponent(location.pathname), { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true }).catch(() => {});
+  };
+  document.addEventListener("visibilitychange", count);
+  count();
+})();
+</script>
 </head>
 <body class="plain">
 <header class="poster">
@@ -34,10 +52,10 @@
 <li>Type <b>chrome://extensions</b> in the address bar and turn on <b>Developer mode</b>, top right.</li>
 <li>Click <b>Load unpacked</b> and pick the <b>actually-entry-level</b> folder.</li>
 </ol>
-<p class="lead">It runs in your browser and sends nothing anywhere. It does not update by itself, so download it again when you want a newer one.</p>
+<p class="lead">The extension runs in your browser and sends nothing anywhere. It does not update by itself, so download it again when you want a newer one.</p>
 <h2>Nothing to install</h2>
 <p class="lead"><a href="../check/">Paste the ad into the checker</a> and you get the same answer. This also works on a phone, and for LinkedIn, which does not let extensions read its pages.</p></main>
-<footer><nav aria-label="Fields"><a href="../software/">Software</a><a href="../data-ai/">Data &amp; AI</a><a href="../design/">Design &amp; Creative</a><a href="../finance/">Finance &amp; Legal</a><a href="../marketing/">Marketing &amp; Media</a><a href="../sales/">Sales &amp; Support</a><a href="../engineering/">Hardware &amp; Engineering</a><a href="../health-science/">Health &amp; Science</a><a href="../business/">Business &amp; Operations</a></nav><p>Read from public Greenhouse, Lever, Ashby, Workable and Workday career pages, and USAJOBS for federal jobs. Ads marked “Not read by us” come from <a href="https://github.com/vanshb03/Summer2027-Internships">Vansh’s student list</a>. Workday pages are read about once a week when Workday lets us, Workable pages about every three weeks, the rest every day. Not run or endorsed by the US government. Free, no accounts, no tracking. <a href="../wall/">The wall</a> · <a href="../extension/">Chrome extension</a> · <a href="../api/jobs.json">Open data</a> · <a href="https://github.com/RishiMaaran/actually-entry-level">Code on GitHub</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=add-company.yml">Add a company</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=wrong-verdict.yml">Report a mistake</a></p></footer>
+<footer><nav aria-label="Fields"><a href="../software/">Software</a><a href="../data-ai/">Data &amp; AI</a><a href="../design/">Design &amp; Creative</a><a href="../finance/">Finance &amp; Legal</a><a href="../marketing/">Marketing &amp; Media</a><a href="../sales/">Sales &amp; Support</a><a href="../engineering/">Hardware &amp; Engineering</a><a href="../health-science/">Health &amp; Science</a><a href="../business/">Business &amp; Operations</a></nav><p>Read from public Greenhouse, Lever, Ashby, Workable and Workday career pages, and USAJOBS for federal jobs. Ads marked “Not read by us” come from <a href="https://github.com/vanshb03/Summer2027-Internships">Vansh’s student list</a>. Workday pages are read about once a week when Workday lets us, Workable pages about every three weeks, the rest every day. Not run or endorsed by the US government. Free, no accounts. Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, by page, browser, system, language and country, without cookies and without identifying anyone. <a href="../wall/">The wall</a> · <a href="../extension/">Chrome extension</a> · <a href="../api/jobs.json">Open data</a> · <a href="https://github.com/RishiMaaran/actually-entry-level">Code on GitHub</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=add-company.yml">Add a company</a> · <a href="https://github.com/RishiMaaran/actually-entry-level/issues/new?template=wrong-verdict.yml">Report a mistake</a></p></footer>
 </div>
 </body>
 </html>
