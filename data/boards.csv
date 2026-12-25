@@ -14283,6 +14283,11 @@ lever,zoox,Zoox,0,286
 lever,zopa,Zopa,0,32
 lever,zoyi,Channel Corp.,0,73
 lever,zurichinstruments,Zurich Instruments,0,13
+oleeo,bankcampuscareers:1,Bank of America,0,0
+oleeo,evercore:2,Evercore,0,0
+oleeo,jefferies:2,Jefferies,0,0
+oleeo,morganstanley:1,Morgan Stanley,0,0
+oleeo,pwpcareers:2,Perella Weinberg,0,0
 oracle,ebwh.fa.us2:CX_1001,Macy's,0,2435
 oracle,edbz.fa.us2:CX,Texas Instruments,0,758
 oracle,eeho.fa.us2:CX_45001,Oracle,0,3305
@@ -14295,6 +14300,7 @@ oracle,fa-espx-saasfaprod1.fa.ocs:CX_1,Cummins,0,1044
 oracle,fa-evmr-saasfaprod1.fa.ocs:CX_1,Nokia,0,701
 oracle,hdpc.fa.us2:CX_3001,Goldman Sachs,0,143
 oracle,ibqbjb.fa.ocs:CX_1,Honeywell,0,1198
+oracle,icbpjb.fa.ocs:CX_2,Lazard,0,0
 oracle,icfcjb.fa.ocs:CX_1,Honeywell Aerospace,0,724
 sitemap,careers.nike.com/sitemap.xml,Nike,0,762
 sitemap,jobs.citi.com/sitemap.xml,Citi,0,2852
@@ -20321,7 +20327,6 @@ workday,badgermeter.wd5,Badger Meter,0,0
 workday,bah.wd1,Booz Allen Hamilton,0,0
 workday,baird.wd1,Baird,0,0
 workday,bakerhughes.wd5,Baker Hughes,0,0
-workday,barclays.wd3,Barclays,0,0
 workday,baxter.wd1,Baxter,0,0
 workday,bb.wd3,BlackBerry,0,0
 workday,bcbsks.wd1,Blue Cross and Blue Shield of Kansas,0,19
@@ -20332,7 +20337,6 @@ workday,blackstone.wd1,Blackstone,0,210
 workday,bloomberg.wd1,Bloomberg Industry Group,0,0
 workday,bloomenergy.wd1,Bloom Energy,0,0
 workday,blueorigin.wd5,Blue Origin,0,0
-workday,bmo.wd3,BMO,0,0
 workday,bnl.wd1,Brookhaven National Laboratory,0,0
 workday,boeing.wd1,Boeing,0,107
 workday,borgwarner.wd5,BorgWarner,0,0
@@ -20725,7 +20729,6 @@ workday,warnerbros.wd5,Warner Bros. Discovery,0,0
 workday,wattswater.wd5,Watts Water Technologies,0,0
 workday,weg.wd501,WEG,0,0
 workday,wellington.wd5,Wellington,0,0
-workday,wf.wd1,Wells Fargo,0,0
 workday,wgu.wd5,WGU,0,0
 workday,whitecap.wd1,White Cap,0,0
 workday,willamette.wd501,Willamette University,0,0
