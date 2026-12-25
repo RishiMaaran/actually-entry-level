@@ -10,7 +10,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import classify, render
+from . import classify, render, who
 from .fetch import DAYS_PER_ROUND, its_day, scan
 from .grow import discover
 
@@ -69,6 +69,11 @@ def is_stale(title, posted, today) -> bool:
     return (today - date.fromisoformat(posted)).days > STALE_DAYS
 
 
+def _iso(text) -> str:
+    m = re.match(r"\d{4}-\d\d-\d\d", text or "")
+    return m[0] if m else ""
+
+
 def record(job, board, old, today) -> dict:
     """The published fields of one posting. Descriptions are read, judged and thrown away."""
     if "description" in job:
@@ -85,6 +90,13 @@ def record(job, board, old, today) -> dict:
         judged = {key: old[key] for key in ("verdict", "years", "evidence", "no_visa", "unpaid", "pay")}
     title = " ".join(job["title"].split())
     claim = classify.claim(title)
+    kind = claim or job.get("kind")
+    if board["ats"] == "usajobs":
+        judged |= {"who": 0, "gpa": "", "closes": _iso(job["rev"])}  # the government lists its own closing dates
+    elif "description" in job:
+        judged |= who.read(title, job["description"], today) if kind == "intern" else who.NOTHING
+    else:
+        judged |= {key: old[key] for key in who.NOTHING}
     if judged["verdict"] == "fake" and (not claim or classify.wide(title)):
         # The title did not promise a starter job: a federal one is known by its pay grade, and "Junior/Mid"
         # covers experienced people too. So it cannot go on the wall.
@@ -93,7 +105,7 @@ def record(job, board, old, today) -> dict:
     return {
         "id": job["id"], "title": title, "company": " ".join((job["company"] or board["name"]).split()), "url": job["url"],
         "where": " ".join(job["where"].split()), "us": is_us(job), "remote": bool(job.get("remote") or re.search(r"\bremote\b", f"{job['where']} {title}", re.I)),
-        "field": classify.field(title), "kind": claim or job.get("kind"), **judged, "posted": posted,
+        "field": classify.field(title), "kind": kind, **judged, "posted": posted,
         # The government closes its own postings, so an old federal one is still open.
         "stale": board["ats"] != "usajobs" and is_stale(title, posted, today), "board": f"{board['ats']}/{board['slug']}", "rev": job["rev"],
     }
@@ -128,7 +140,7 @@ def main():
 
     before = {i: j for i, j in load().items() if j["board"].lower() not in blocked}
     # New rules mean every posting has to be read again, so nothing counts as already known.
-    rules = hashlib.sha256(Path(classify.__file__).read_bytes()).hexdigest()
+    rules = hashlib.sha256(Path(classify.__file__).read_bytes() + Path(who.__file__).read_bytes()).hexdigest()
     known = before if RULES.exists() and RULES.read_text().strip() == rules else {}
     # A dead board is only tried on Sundays, or on its own day if it is read less than daily anyway.
     due = [b for b in boards if page(b) not in waiting and (b["fails"] < DEAD_AFTER or today.weekday() == 6 or b["ats"] in DAYS_PER_ROUND)]

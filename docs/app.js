@@ -13,7 +13,7 @@ const saved = store.get("saved", {}), today = new Date().toLocaleDateString("en-
 const visits = store.get("visits", {});
 if (visits.now !== today) store.set("visits", { now: today, before: visits.now });
 const since = visits.now !== today ? visits.now : visits.before;
-const DEFAULTS = { q: "", field: "", kind: "intern", place: "us", summer: "", pay: "", visa: "" };
+const DEFAULTS = { q: "", field: "", kind: "intern", place: "us", summer: "", pay: "", visa: "", year: "", gpa: "", sure: "", sort: "" };
 // "Austin, TX" is found by "texas", and "Texas" by "tx".
 const STATES = "Alabama AL Alaska AK Arizona AZ Arkansas AR California CA Colorado CO Connecticut CT Delaware DE Florida FL Georgia GA Hawaii HI Idaho ID Illinois IL Indiana IN Iowa IA Kansas KS Kentucky KY Louisiana LA Maine ME Maryland MD Massachusetts MA Michigan MI Minnesota MN Mississippi MS Missouri MO Montana MT Nebraska NE Nevada NV New_Hampshire NH New_Jersey NJ New_Mexico NM New_York NY North_Carolina NC North_Dakota ND Ohio OH Oklahoma OK Oregon OR Pennsylvania PA Rhode_Island RI South_Carolina SC South_Dakota SD Tennessee TN Texas TX Utah UT Vermont VT Virginia VA Washington WA West_Virginia WV Wisconsin WI Wyoming WY"
   .split(" ").map((part) => part.replace("_", " ")).reduce((all, part, i, parts) => (i % 2 ? [...all, [parts[i - 1], part]] : all), []);
@@ -35,9 +35,21 @@ const place = (job) => job.where || (job.remote ? "Remote" : "");
 // "C++, Montréal" becomes " c++ montreal ", so a search word can match the start of any word.
 const plain = (text) => ` ${text.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}+#]+/gu, " ").trim()} `;
 
+const YEARS = [[1, "freshmen"], [2, "sophomores"], [4, "juniors"], [8, "seniors"], [16, "grad students"]];
+const day = (iso) => {
+  const [year, month, date] = iso.split("-");
+  return `${MONTHS[month - 1]} ${+date}${+year === new Date().getFullYear() ? "" : `, ${year}`}`;
+};
+// The same words as fit() in bot/render.py.
+function fit(job) {
+  const names = YEARS.filter(([bit]) => job.who & bit).map(([, name]) => name);
+  const people = names.length === 5 ? "Any year" : job.who === 16 ? "Grad students only" : names.join(", ").replace(/^./, (first) => first.toUpperCase());
+  return [people, job.gpa && `${job.gpa} GPA`, job.closes && `Closes ${day(job.closes)}`].filter(Boolean).join(" · ");
+}
+
 function keep(job) {
   if (saved[job.url]) delete saved[job.url];
-  else saved[job.url] = Object.fromEntries(["title", "company", "where", "pay", "posted", "url", "remote", "noVisa", "federal"].map((key) => [key, job[key]]));
+  else saved[job.url] = Object.fromEntries(["title", "company", "where", "pay", "posted", "url", "remote", "noVisa", "federal", "who", "gpa", "closes"].map((key) => [key, job[key]]));
   store.set("saved", saved);
   tally();
 }
@@ -84,10 +96,10 @@ function row([job, ...also]) {
   const item = el("li"), main = link(job), side = el("p");
   if (since && job.posted > since) main.append(el("mark", "New"));
   main.append(el("b", job.title), el("span", [job.company, place(job)].filter(Boolean).join(" · ")));
+  const rule = fit(job);
+  if (rule) main.append(el("small", rule, { className: job.who & form.elements.year.value ? "yours" : "" }));
   for (const tag of [job.pay, job.remote && "Remote", job.noVisa && (job.federal ? "US citizens only" : "No visa sponsorship")]) if (tag) side.append(el("i", tag));
-  const [year, month, day] = job.posted.split("-");
-  const suffix = +year === new Date().getFullYear() ? "" : `, ${year}`;
-  side.append(el("time", `${MONTHS[month - 1]} ${+day}${suffix}`, { dateTime: job.posted }));
+  side.append(el("time", day(job.posted), { dateTime: job.posted }));
   item.append(main, side, actions(job));
   if (also.length) {
     const rest = el("details");
@@ -134,16 +146,21 @@ function filter() {
     (!f.summer || (job.name.includes(" summer ") && job.name.includes(f.summer))) &&
     (!f.place || (f.place === "us" ? job.near : job.remote)) &&
     words.every((word) => job.text.includes(` ${word}`) || (SHORT[word] && job.text.includes(` ${SHORT[word]}`)));
-  matches = groups.map((group) => group.filter(fits)).filter((group) => group.length);
+  const open = (job) => !(f.year && job.who && !(job.who & f.year)) && !(f.gpa && job.gpa && +job.gpa > +f.gpa) && (!f.sure || !f.year || job.who & f.year);
+  document.querySelector("#sure").hidden = !f.year;
+  const wider = groups.map((group) => group.filter(fits)).filter((group) => group.length);
+  matches = wider.map((group) => group.filter(open)).filter((group) => group.length);
   matches.sort((a, b) => (a[0].posted < b[0].posted) - (a[0].posted > b[0].posted));
   const fresh = since ? matches.filter(([job]) => job.posted > since).length : 0;
-  if (!words.length) matches = spread(matches);
+  if (f.sort) matches = matches.filter(([job]) => job.closes).sort((a, b) => (a[0].closes > b[0].closes) - (a[0].closes < b[0].closes));
+  else if (!words.length) matches = spread(matches);
   list.replaceChildren();
   shown = 0;
   show();
   const noun = { intern: "internship", entry: "job", "": "opening" }[f.kind];
+  const me = YEARS.find(([bit]) => bit === +f.year)?.[1], hidden = f.sure || f.sort ? 0 : wider.length - matches.length;
   count.textContent = matches.length
-    ? `${matches.length.toLocaleString()} ${noun}${matches.length === 1 ? "" : "s"}, newest first${fresh ? `. ${fresh.toLocaleString()} new since your last visit` : ""}`
+    ? `${matches.length.toLocaleString()} ${noun}${matches.length === 1 ? "" : "s"}${f.sort ? " with a deadline" : ""}${hidden ? `. Hid ${hidden.toLocaleString()} that ${me && !f.gpa ? `don’t take ${me}` : "don’t fit you"}` : ""}${fresh && !f.sort ? `. ${fresh.toLocaleString()} new since your last visit` : ""}`
     : "Nothing matches. Try fewer words or untick a box.";
   const query = new URLSearchParams(Object.entries(f).filter(([key, value]) => value !== DEFAULTS[key]));
   history.replaceState(null, "", query.size ? `?${query}` : location.pathname);
@@ -163,6 +180,8 @@ const later = () => {
   timer = setTimeout(filter, 120);
 };
 form.addEventListener("input", later);
+form.elements.sort.addEventListener("input", later); // it sits next to the list, outside the form
+if (matchMedia("(max-width:760px)").matches) document.querySelector(".only").open = false;
 addEventListener("hashchange", filter);
 tally();
 if (location.hash === "#mine") filter();
@@ -180,12 +199,12 @@ fetch("search.json")
   .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
   .then((rows) => {
     groups = rows.map(([title, company, field, kind, places]) =>
-      places.map(([posted, url, where, pay, flags]) => ({
-        title, company, field, kind, posted, url, where, pay, near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
+      places.filter((spot) => !spot[7] || spot[7] >= today).map(([posted, url, where, pay, flags, who, gpa, closes]) => ({
+        who, gpa, closes, title, company, field, kind, posted, url, where, pay, near: flags & 1, remote: flags & 2, noVisa: flags & 4, federal: flags & 8,
         name: plain(title),
         text: plain(`${title} ${company} ${where} ${states(where)}${flags & 2 ? " remote" : ""}`),
       })),
-    );
+    ).filter((group) => group.length);
     filter();
   })
   .catch(() => {

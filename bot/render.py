@@ -3,7 +3,7 @@
 import json
 import re
 from collections import defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -127,7 +127,16 @@ def summary(jobs):
 
 
 def listed(jobs):
-    return [j for j in jobs if j["verdict"] == "real" and not j["stale"]]
+    # A day of slack: a deadline at midnight in California is the next day here.
+    open_until = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+    return [j for j in jobs if j["verdict"] == "real" and not j["stale"] and (j.get("closes") or "9") >= open_until]
+
+
+def fit(job):
+    """Who may apply, in words: "Sophomores, juniors · 3.0 GPA · Closes Jan 8"."""
+    names = [name for name, bit in (("freshmen", 1), ("sophomores", 2), ("juniors", 4), ("seniors", 8), ("grad students", 16)) if job.get("who", 0) & bit]
+    people = "Any year" if len(names) == 5 else "Grad students only" if names == ["grad students"] else ", ".join(names).capitalize()
+    return " · ".join(filter(None, [people, job.get("gpa") and f"{job['gpa']} GPA", job.get("closes") and f"Closes {_day(job['closes'])}"]))
 
 
 def _md(text):
@@ -156,12 +165,12 @@ def _tags(job):
 
 
 def _readme_table(jobs):
-    lines = ["| Company | Job | Where | Pay | Posted |", "|:--|:--|:--|:--|:--|"]
+    lines = ["| Company | Job | Where | Pay | Who can apply | Posted |", "|:--|:--|:--|:--|:--|:--|"]
     for job in jobs:
         title = _md(job["title"])
         lines.append(
             f"| {_md(job['company'])} | [{title}]({_href(job['url'])}) {_tags(job)} "
-            f"| {_md(_where(job))}{f" +{len(job['also'])} more" if job['also'] else ""} | {_md(job['pay'])} | {_day(job['posted'])} |"
+            f"| {_md(_where(job))}{f" +{len(job['also'])} more" if job['also'] else ""} | {_md(job['pay'])} | {_md(fit(job))} | {_day(job['posted'])} |"
         )
     return "\n".join(lines)
 
@@ -232,7 +241,7 @@ def _row_html(job):
     tags = "".join(f"<i>{t}</i>" for t in [job["pay"] and escape(job["pay"]), job["remote"] and "Remote", job["no_visa"] and ("US citizens only" if federal(job) else "No visa sponsorship")] if t)
     more = "".join(f"<a href=\"{escape(j['url'])}\" rel=\"nofollow noopener\">{escape(_where(j, 70) or j['title'])}</a>" for j in job["also"])
     return (
-        f"<li><a href=\"{escape(job['url'])}\" rel=\"nofollow noopener\"><b>{escape(job['title'])}</b><span>{escape(' · '.join(filter(None, [job['company'], _where(job, 70)])))}</span></a>"
+        f"<li><a href=\"{escape(job['url'])}\" rel=\"nofollow noopener\"><b>{escape(job['title'])}</b><span>{escape(' · '.join(filter(None, [job['company'], _where(job, 70)])))}</span>{f'<small>{escape(fit(job))}</small>' if fit(job) else ''}</a>"
         f"<p>{tags}<time datetime=\"{job['posted']}\">{_day(job['posted'])}</time></p>"
         f"{f'<details><summary>+{len(job["also"])} more posting{"s" * (len(job["also"]) > 1)}</summary>{more}</details>' if more else ''}</li>"
     )
@@ -288,17 +297,17 @@ def site(docs: Path, template: str, jobs, stats, table):
     )
     first = [j for j in open_here if j["kind"] == "intern"]
     pages[""] = (
-        f"Summer {year} internships and entry-level jobs, every major",
-        f"{len(open_here):,} internships and first jobs in the US or remote, straight from company career pages. No job here requires 2 or more years, as far as our bot can tell. Updated daily.",
-        f"""<h1>Internships and first jobs, for every major.</h1>
-<p class="lead">Straight from company career pages, updated daily. We throw out old ads and the ones asking for <s>2+ years of experience</s>.</p>
-<form id="filters" role="search"><div class="top"><input type="search" name="q" placeholder="Try “Texas”, “SpaceX” or “marketing”" aria-label="Search by title, company or place">
+        f"Summer {year} internships you can actually apply for",
+        f"Pick your year and hide the internships that don’t take it: {len(first):,} in the US or remote, every major, with GPA rules and deadlines read from each ad. Updated daily, no account.",
+        f"""<h1>Internships you can actually apply for.</h1>
+<p class="lead">Pick your year and the ones that don’t take it disappear. We read the whole ad on company career pages and pull out the year, GPA and deadline. Every major, updated daily.</p>
+<form id="filters" role="search"><fieldset class="year"><legend>What year are you?</legend><div class="pick"><label><input type="radio" name="year" value="1"><span>Freshman</span></label><label><input type="radio" name="year" value="2"><span>Sophomore</span></label><label><input type="radio" name="year" value="4"><span>Junior</span></label><label><input type="radio" name="year" value="8"><span>Senior</span></label><label><input type="radio" name="year" value="16"><span>Grad student</span></label><label><input type="radio" name="year" value="" checked><span>Show all</span></label></div></fieldset><div class="top"><input type="search" name="q" placeholder="Try “Texas”, “SpaceX” or “marketing”" aria-label="Search by title, company or place">
 <div class="pick" role="radiogroup" aria-label="Type"><label><input type="radio" name="kind" value="intern" checked><span>Internships</span></label><label><input type="radio" name="kind" value="entry"><span>First jobs</span></label><label><input type="radio" name="kind" value=""><span>Both</span></label></div></div>
 <div class="side"><div class="pick fields" role="radiogroup" aria-label="Field"><label><input type="radio" name="field" value="" checked><span>Every field</span></label>{fields}</div>
-<div class="only"><label><input type="checkbox" name="summer" value="{year}"> Summer {year} only</label><label><input type="checkbox" name="pay" value="1"> Shows the pay</label><label><input type="checkbox" name="visa" value="1"> Hide “no visa”</label>
-<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select></div></div></form>
+<details class="only" open><summary>More filters</summary><label class="gpa">My GPA <input type="number" name="gpa" min="0" max="4" step="0.01" placeholder="3.2" inputmode="decimal"></label><label id="sure" hidden><input type="checkbox" name="sure" value="1"> Only ads that name my year</label><label><input type="checkbox" name="summer" value="{year}"> Summer {year} only</label><label><input type="checkbox" name="pay" value="1"> Shows the pay</label><label><input type="checkbox" name="visa" value="1"> Hide “no visa”</label>
+<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select></details></div></form>
 <section id="results"><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
-<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(first, 60)))}</ol><button id="more" hidden>Show more</button></section>{scripts("app")}""",
+<div class="bar"><p id="count" aria-live="polite">New ones first</p><select name="sort" form="filters" aria-label="Order"><option value="">Newest</option><option value="closes">Closing soon</option></select></div><ol id="jobs">{''.join(map(_row_html, spread(first, 60)))}</ol><button id="more" hidden>Show more</button></section>{scripts("app")}""",
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
@@ -336,7 +345,7 @@ def site(docs: Path, template: str, jobs, stats, table):
 
 def _search(rows):
     """What the search box needs and nothing else: api/jobs.json is several times larger."""
-    place = lambda j: [j["posted"], j["url"], j["where"], j["pay"], near(j) | j["remote"] << 1 | j["no_visa"] << 2 | federal(j) << 3]
+    place = lambda j: [j["posted"], j["url"], j["where"], j["pay"], near(j) | j["remote"] << 1 | j["no_visa"] << 2 | federal(j) << 3, j.get("who", 0), j.get("gpa", ""), j.get("closes", "")]
     return "[\n" + ",\n".join(
         json.dumps([j["title"], j["company"], j["field"], j["kind"], [place(k) for k in (j, *j["also"])]], ensure_ascii=False, separators=(",", ":")) for j in rows
     ) + "\n]\n"
