@@ -284,7 +284,7 @@ def usajobs(slug: str, known: dict):
         unpaid = item["salaryType"] == "Without Compensation"
         job = {
             "id": f"us-{number}", "title": title, "url": f"https://www.usajobs.gov/job/{number}",
-            "kind": "intern" if paths <= _STUDENT_PATHS else "entry",
+            "kind": "intern" if claim(title) == "intern" or paths == {"Students"} else "entry",  # recent graduates get a real job
             "where": " · ".join(places[:3]) + (f" · {len(places) - 3} more" if len(places) > 3 else ""),
             "country": "United States" if any(p["positionLocationCountry"] == "United States" for p in item["positionlocations"] or []) else "Abroad",
             "company": item["hiringAgencyName"] or item["hiringDepartmentName"] or "", "posted": _day(item["positionOpenDate"]),

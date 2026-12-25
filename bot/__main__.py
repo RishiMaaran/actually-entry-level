@@ -27,7 +27,7 @@ DEAD_AFTER = 7  # days a board may be missing before it is only checked on Sunda
 _STATES = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
 _US = re.compile(
     rf"\bUnited States\b|\bU\.?S\.?A?\b|,\s*(?:{_STATES})\b|\b(?:New York|NYC|San Francisco|Bay Area|Los Angeles|Chicago|Boston|Seattle|Austin|Denver|Atlanta"
-    r"|Miami|Houston|Dallas|Philadelphia|San Diego|Palo Alto|Mountain View|California|Texas|Florida|Massachusetts|Illinois|Colorado|Washington|Virginia|Ohio|Michigan|Pennsylvania|North Carolina|Arizona|Minnesota|Utah|Tennessee|Maryland|New Jersey)\b"
+    r"\bany spacex site\b||Miami|Houston|Dallas|Philadelphia|San Diego|Palo Alto|Mountain View|California|Texas|Florida|Massachusetts|Illinois|Colorado|Washington|Virginia|Ohio|Michigan|Pennsylvania|North Carolina|Arizona|Minnesota|Utah|Tennessee|Maryland|New Jersey)\b"
 )
 # Countries, plus the big cities of those whose two-letter code is also a state ("Berlin, DE", "Bogota, CO").
 _NOT_US = re.compile(

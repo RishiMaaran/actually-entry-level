@@ -14,7 +14,7 @@ OWNER = "RishiMaaran"  # the only place to change it: the README links follow on
 REPO = f"{OWNER}/actually-entry-level"
 SITE = f"https://{OWNER.lower()}.github.io/actually-entry-level"
 FIELD_NAMES = {slug: name for slug, name, _ in FIELDS}
-README_ROWS = 12
+README_ROWS = 20
 FIELD_ROWS = 100
 OLD_DAYS = 90
 WALL_MINIMUM = 3  # postings a company needs before it can be ranked
@@ -41,6 +41,15 @@ def _clean(job):
 def near(job):
     """Open to someone in the US: a US location, or remote without naming another country."""
     return job["us"] or (job["remote"] and not _ANYWHERE.sub("", job["where"]))
+
+
+def season(today: date):
+    """The summer people are applying for: from August on, next year's."""
+    return today.year + (today.month >= 8)
+
+
+def for_summer(job, year):
+    return job["kind"] == "intern" and re.search(r"\bsummer\b", job["title"], re.I) and str(year) in job["title"]
 
 
 def federal(job):
@@ -166,16 +175,15 @@ def _wall_md(rows):
 
 
 def readme(path: Path, jobs, stats, table):
-    # Newest first, US and remote first: that is where most of the boards hire.
-    fresh = unique(j for j in listed(jobs) if near(j))
+    year = season(date.fromisoformat(stats["date"]))
+    summer = [j for j in unique(j for j in listed(jobs) if near(j)) if for_summer(j, year)]
     sections = []
-    for slug, name in FIELD_NAMES.items():
-        rows = [j for j in fresh if j["field"] == slug]
+    for slug, name in sorted(FIELD_NAMES.items(), key=lambda f: -sum(j["field"] == f[0] for j in summer)):
+        rows = [j for j in summer if j["field"] == slug]
         if rows:
-            sections.append(
-                f"<details{' open' if slug == 'software' else ''}>\n<summary><b>{name}</b> · {len(rows):,} open</summary>\n\n"
-                f"{_readme_table(spread(rows, README_ROWS, 2))}\n\n[All {len(rows):,} {name} jobs →]({SITE}/{slug}/)\n</details>"
-            )
+            sections.append(f"### {name}\n\n{_readme_table(spread(rows, README_ROWS, 2))}\n\n**[All {len(rows):,} {name} internships for summer {year} →]({SITE}/?field={slug}&summer={year})**")
+    jump = " · ".join(f"[{name}](#{re.sub(r'[^a-z -]', '', name.lower()).replace(' ', '-')})" for name in (part.split("\n")[0][4:] for part in sections))
+    sections.insert(0, f"## Summer {year} internships\n\n**{len(summer):,} open in the US or remote.** Jump to: {jump}")
     blocks = {
         "NUMBERS": f"**{stats['listed']:,} jobs today**, picked from {stats['openings']:,} openings on {stats['boards']:,} career pages. Updated {stats['date']}.",
         "AGE": f"**{stats['old_share']}%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer {date.fromisoformat(stats['date']).year + 1}”.",
@@ -254,7 +262,9 @@ def _page(template, depth, title, description, path, body):
 def site(docs: Path, template: str, jobs, stats, table):
     pages = {}
     here = unique(listed(jobs))
-    options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in FIELD_NAMES.items())
+    year = season(date.fromisoformat(stats["date"]))
+    open_here = [j for j in here if near(j)]
+    fields = "".join(f'<label><input type="radio" name="field" value="{slug}"><span>{escape(name)}</span></label>' for slug, name in FIELD_NAMES.items())
     # The wildest ones first.
     ads = sorted(wall(table), key=lambda r: (-r[1]["worst"]["years"], r[0]))[:12]
     examples = "".join(_sheet(name, row["worst"], i > 0) for i, (name, row) in enumerate(ads))
@@ -266,28 +276,37 @@ def site(docs: Path, template: str, jobs, stats, table):
 <p><a class="button" href="../extension.zip" download>Download the extension</a></p><h2>Install it</h2><ol class="lead"><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>, top right.</li><li>Click <b>Load unpacked</b> and pick the <b>actually-entry-level</b> folder.</li></ol>
 <p class="lead">It isn’t in the Chrome Web Store yet, so it won’t update by itself. It sends nothing anywhere: the rules run in your browser.</p>""",
     )
-    pages[""] = (
+    scripts = lambda *names: "".join(f'<script src="{name}.js" defer></script>' for name in names)
+    pages["check/"] = (
         "Is that entry-level job actually entry-level?",
-        f"Paste a job ad and see if it’s really entry-level. Plus {stats['listed']:,} junior, new-grad and intern jobs that passed, from {stats['boards']:,} career pages.",
-        f"""<div class="desk"><div><h1>Is that “entry-level” job actually entry-level?</h1>
-<p class="lead">Paste a job ad. You’ll get a stamp, and the line that gives it away. Nothing you paste leaves your browser.</p>
-<form id="tool" hidden><textarea id="ad" aria-label="Job ad" placeholder="Paste the whole ad here, title first"></textarea><div class="acts"><button class="go">Check it</button><a href="extension/">Get it as a Chrome extension</a></div></form><noscript><p>The checker needs JavaScript.</p></noscript></div>
+        "Paste a job ad and see the line that asks for years of experience. Free, and nothing leaves your browser.",
+        f"""<div class="desk"><div><h1>Paste a job ad. See if it’s really entry-level.</h1>
+<p class="lead">You get a stamp, and the line that gives it away. Nothing you paste leaves your browser.</p>
+<form id="tool" hidden><textarea id="ad" aria-label="Job ad" placeholder="Paste the whole ad here, title first"></textarea><div class="acts"><button class="go">Check it</button><a href="../extension/">Get it as a Chrome extension</a></div></form><noscript><p>The checker needs JavaScript.</p></noscript></div>
 <div><div id="paper" aria-live="polite">{examples}</div><div class="acts"><button id="share"{no_ads}>Share picture</button><button id="save"{no_ads}>Save picture</button><button id="next"{no_ads}>Another real one</button><span id="said" class="small" role="status"></span></div></div></div>
-<h2>{stats['listed']:,} jobs that passed</h2>
-<p class="lead">A bot reads {stats['boards']:,} career pages, most of them every day. It keeps junior, new-grad and intern jobs, and drops old ads and the ones asking for 2+ years. Links go to the company’s own ad.</p>
-<form id="filters" role="search"><input type="search" name="q" placeholder="Title, company or city" aria-label="Search jobs"><select name="field" aria-label="Field"><option value="">All fields</option>{options}</select>
-<select name="kind" aria-label="Type"><option value="">Any type</option><option value="entry">Jobs</option><option value="intern">Internships</option></select>
-<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select>
-<label><input type="checkbox" name="visa"> Hide “no visa”</label></form><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
-<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(here, 60)))}</ol><button id="more" hidden>Show more</button><script src="rules.js" defer></script><script src="check.js" defer></script><script src="sheet.js" defer></script><script src="tool.js" defer></script><script src="app.js" defer></script>""",
+<p><a href="../wall/">See every company on the wall</a></p>{scripts("../rules", "../check", "../sheet", "../tool")}""",
+    )
+    first = [j for j in open_here if j["kind"] == "intern"]
+    pages[""] = (
+        f"Summer {year} internships and entry-level jobs, every major",
+        f"{len(open_here):,} internships and first jobs in the US or remote, straight from company career pages. No job here requires 2 or more years, as far as our bot can tell. Updated daily.",
+        f"""<h1>Internships and first jobs, for every major.</h1>
+<p class="lead">Straight from company career pages, updated daily. We throw out old ads and the ones asking for <s>2+ years of experience</s>.</p>
+<form id="filters" role="search"><div class="top"><input type="search" name="q" placeholder="Try “Texas”, “SpaceX” or “marketing”" aria-label="Search by title, company or place">
+<div class="pick" role="radiogroup" aria-label="Type"><label><input type="radio" name="kind" value="intern" checked><span>Internships</span></label><label><input type="radio" name="kind" value="entry"><span>First jobs</span></label><label><input type="radio" name="kind" value=""><span>Both</span></label></div></div>
+<div class="side"><div class="pick fields" role="radiogroup" aria-label="Field"><label><input type="radio" name="field" value="" checked><span>Every field</span></label>{fields}</div>
+<div class="only"><label><input type="checkbox" name="summer" value="{year}"> Summer {year} only</label><label><input type="checkbox" name="pay" value="1"> Shows the pay</label><label><input type="checkbox" name="visa" value="1"> Hide “no visa”</label>
+<select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select></div></div></form>
+<section id="results"><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
+<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(first, 60)))}</ol><button id="more" hidden>Show more</button></section>{scripts("app")}""",
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
         pages[f"{slug}/"] = (
             f"{name}: real entry-level jobs",
             f"{len(rows):,} entry-level {name.lower()} jobs and internships from company career pages. The bot leaves out the ones that ask for 2+ years of experience. Updated {stats['date']}.",
-            f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}">Search and filter</a><a href="feed.xml">RSS</a></p><ol id="jobs">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
-            + (f'<p>These are the first {FIELD_ROWS}. <a href="../?field={slug}&amp;place=">See all {len(rows):,}</a></p>' if len(rows) > FIELD_ROWS else ""),
+            f"""<h1>{escape(name)}</h1><p class="lead">{len(rows):,} entry-level jobs and internships. The bot left out the ones that ask for 2+ years. US and remote first. Updated {_day(stats['date'])}.</p><p class="links"><a href="../?field={slug}&amp;kind=">Search and filter</a><a href="feed.xml">RSS</a></p><ol id="jobs">{''.join(map(_row_html, spread(rows, FIELD_ROWS)))}</ol>"""
+            + (f'<p>These are the first {FIELD_ROWS}. <a href="../?field={slug}&amp;kind=&amp;place=">See all {len(rows):,}</a></p>' if len(rows) > FIELD_ROWS else ""),
         )
     offenders = "".join(
         f"<tr><th scope=\"row\">{escape(name)}</th><td>{row['fake']} of {row['fake'] + row['real']}</td><td><a href=\"{escape(row['worst']['url'])}\" rel=\"nofollow noopener\">{escape(row['worst']['title'])}</a><q>{escape(row['worst']['evidence'])}</q></td></tr>"
@@ -303,7 +322,7 @@ def site(docs: Path, template: str, jobs, stats, table):
         folder = docs / path
         folder.mkdir(exist_ok=True)
         (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body))
-        if path not in ("wall/", "extension/"):
+        if path not in ("wall/", "extension/", "check/"):
             rows = [j for j in here if not path or j["field"] == path[:-1]]
             rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)
             (folder / "feed.xml").write_text(feed(title, f"{SITE}/{path}", rows))
