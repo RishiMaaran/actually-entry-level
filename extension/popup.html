@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Actually Entry-Level</title>
+<link rel="stylesheet" href="sheet.css">
+<style>
+body{width:390px;margin:0;padding:14px;box-sizing:border-box;background:#fff;color:#111;font:14px/1.45 Arial,Helvetica,sans-serif}
+#paper .sheet{margin-bottom:12px}
+textarea{width:100%;height:130px;box-sizing:border-box;border:1px solid #111;padding:9px;font:13px/1.45 Courier,"Courier New",monospace;resize:vertical}
+button{font:700 14px/1 Arial,sans-serif;border:1px solid #111;background:#fff;color:#111;padding:11px 14px;cursor:pointer}
+button.go{background:#111;color:#fff}button:hover{background:#d3121b;color:#fff}
+p.how{margin:0 0 10px}.acts{display:flex;gap:8px;margin:8px 0 12px;align-items:center}
+a{color:#1b3fae}[hidden]{display:none!important}
+</style>
+<div id="paper"></div>
+<div class="acts" id="after" hidden><button id="save">Save picture</button></div>
+<form><p class="how" id="how">Paste a job ad.</p><textarea aria-label="Job ad"></textarea><div class="acts"><button class="go">Check it</button><a href="https://rishimaaran.github.io/actually-entry-level/" target="_blank">Jobs that passed</a></div></form>
+<script src="rules.js"></script><script src="check.js"></script><script src="sheet.js"></script><script src="popup.js"></script>
+</html>

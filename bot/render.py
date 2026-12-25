@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
-from .classify import FIELDS, claim
+from .classify import _YEARS, _num, FIELDS, claim
 
 OWNER = "RishiMaaran"  # the only place to change it: the README links follow on the next run
 REPO = f"{OWNER}/actually-entry-level"
@@ -193,14 +193,14 @@ def readme(path: Path, jobs, stats, table):
 
 
 def bar(stats):
-    """How long starter jobs have been open, as an SVG. It paints its own background, because it follows the system theme and GitHub's can differ."""
+    """How long starter jobs have been open, as an SVG. It paints its own background, so it reads on GitHub's dark theme too."""
     split = 440 - 440 * stats["old"] / (stats["titles"] or 1)
     old = stats["old_share"]
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 148" width="480" role="img" aria-label="Of {stats['titles']:,} junior, new-grad and intern jobs on company pages, {old}% were posted more than 90 days ago">
-<style>text{{font:17px system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#1c1b18}}.b{{font-size:25px;font-weight:700}}.bg{{fill:#fbfaf6;stroke:#dedbd0}}@media(prefers-color-scheme:dark){{text{{fill:#f1eee5}}.bg{{fill:#171613;stroke:#36332b}}}}</style>
-<rect class="bg" x=".5" y=".5" width="479" height="147" rx="8"/>
+<style>text{{font:17px Arial,Helvetica,sans-serif;fill:#111}}.b{{font-size:25px;font-weight:700}}.bg{{fill:#fff;stroke:#111}}</style>
+<rect class="bg" x=".5" y=".5" width="479" height="147"/>
 <text x="20" y="32">{stats['titles']:,} junior, new-grad and intern jobs</text>
-<rect x="20" y="48" width="{max(split - 2, 0):.1f}" height="34" rx="4" fill="#1a7f4b"/><rect x="{split + 22:.1f}" y="48" width="{max(438 - split, 0):.1f}" height="34" rx="4" fill="#d1483a"/>
+<rect x="20" y="48" width="{max(split - 2, 0):.1f}" height="34" fill="#1a7f4b"/><rect x="{split + 22:.1f}" y="48" width="{max(438 - split, 0):.1f}" height="34" fill="#d1483a"/>
 <text class="b" x="20" y="112">{100 - old}%</text><text class="b" x="460" y="112" text-anchor="end">{old}%</text>
 <text x="20" y="134">posted in the last 90 days</text><text x="460" y="134" text-anchor="end">older than 90 days</text>
 </svg>
@@ -230,6 +230,20 @@ def _row_html(job):
     )
 
 
+def _sheet(name, job, hidden):
+    """One marked-up ad from the wall. docs/sheet.js draws the same thing for an ad somebody pastes."""
+    line = job["evidence"]
+    m = next((m for m in _YEARS.finditer(line) if _num(m[1]) == job["years"]), None)
+    quoted = f"{escape(line[:m.start()])}<mark>{escape(m[0].rstrip())}</mark>{escape(line[m.start() + len(m[0].rstrip()):])}" if m else escape(line)
+    says = f"The title says starter job. The ad wants {job['years']} years."
+    data = {"title": job["title"], "company": name, "line": line, "years": job["years"], "stamp": "Not entry-level", "tone": "no", "say": says}
+    return (
+        f'<article class="sheet"{" hidden" if hidden else ""} data-ad="{escape(json.dumps(data, ensure_ascii=False))}"><h2>{escape(job["title"])}</h2>'
+        f'<p class="who">{escape(name)} · <a href="{escape(job["url"])}" rel="nofollow noopener">the ad</a></p>'
+        f'<p class="line">“{quoted}”</p><p class="stamp no">Not entry-level</p><p class="pen">{says}</p></article>'
+    )
+
+
 def _page(template, depth, title, description, path, body):
     root = "../" * depth
     nav = "".join(f'<a href="{root}{slug}/">{escape(name)}</a>' for slug, name in FIELD_NAMES.items())
@@ -241,16 +255,31 @@ def site(docs: Path, template: str, jobs, stats, table):
     pages = {}
     here = unique(listed(jobs))
     options = "".join(f'<option value="{slug}">{escape(name)}</option>' for slug, name in FIELD_NAMES.items())
+    # The wildest ones first.
+    ads = sorted(wall(table), key=lambda r: (-r[1]["worst"]["years"], r[0]))[:12]
+    examples = "".join(_sheet(name, row["worst"], i > 0) for i, (name, row) in enumerate(ads))
+    no_ads = "" if ads else " hidden"
+    pages["extension/"] = (
+        "The Chrome extension: check a job ad in one click",
+        "Stamps entry-level job ads that ask for 2+ years of experience. Free, open source, and nothing leaves your browser.",
+        """<h1>The Chrome extension</h1><p class="lead">On job pages hosted by Greenhouse, Lever, Ashby and Workable, the stamp shows up in the corner by itself. On other sites, click the icon and it reads the page you’re on. On LinkedIn, copy the ad and paste it in, because LinkedIn doesn’t allow extensions to touch its pages.</p>
+<p><a class="button" href="../extension.zip" download>Download the extension</a></p><h2>Install it</h2><ol class="lead"><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>, top right.</li><li>Click <b>Load unpacked</b> and pick the <b>actually-entry-level</b> folder.</li></ol>
+<p class="lead">It isn’t in the Chrome Web Store yet, so it won’t update by itself. It sends nothing anywhere: the rules run in your browser.</p>""",
+    )
     pages[""] = (
-        "Entry-level jobs that are actually entry-level",
-        f"{stats['listed']:,} junior, new-grad and intern jobs from {stats['boards']:,} company career pages, most of them read every day. The bot leaves out old ads and the ones that ask for 2+ years of experience.",
-        f"""<h1>Entry-level jobs that are <em>actually</em> entry-level.</h1>
-<p class="lead">A bot reads {stats['boards']:,} career pages, most of them every day. It keeps the junior, new-grad and intern jobs, and leaves out old ads and the ones that want 2+ years of experience. {stats['listed']:,} are left. Links go to the original posting.</p>
+        "Is that entry-level job actually entry-level?",
+        f"Paste a job ad and see if it’s really entry-level. Plus {stats['listed']:,} junior, new-grad and intern jobs that passed, from {stats['boards']:,} career pages.",
+        f"""<div class="desk"><div><h1>Is that “entry-level” job actually entry-level?</h1>
+<p class="lead">Paste a job ad. You’ll get a stamp, and the line that gives it away. Nothing you paste leaves your browser.</p>
+<form id="tool" hidden><textarea id="ad" aria-label="Job ad" placeholder="Paste the whole ad here, title first"></textarea><div class="acts"><button class="go">Check it</button><a href="extension/">Get it as a Chrome extension</a></div></form><noscript><p>The checker needs JavaScript.</p></noscript></div>
+<div><div id="paper" aria-live="polite">{examples}</div><div class="acts"><button id="share"{no_ads}>Share picture</button><button id="save"{no_ads}>Save picture</button><button id="next"{no_ads}>Another real one</button><span id="said" class="small" role="status"></span></div></div></div>
+<h2>{stats['listed']:,} jobs that passed</h2>
+<p class="lead">A bot reads {stats['boards']:,} career pages, most of them every day. It keeps junior, new-grad and intern jobs, and drops old ads and the ones asking for 2+ years. Links go to the company’s own ad.</p>
 <form id="filters" role="search"><input type="search" name="q" placeholder="Title, company or city" aria-label="Search jobs"><select name="field" aria-label="Field"><option value="">All fields</option>{options}</select>
 <select name="kind" aria-label="Type"><option value="">Any type</option><option value="entry">Jobs</option><option value="intern">Internships</option></select>
 <select name="place" aria-label="Place"><option value="us">US and remote</option><option value="remote">Remote, any country</option><option value="">Anywhere</option></select>
 <label><input type="checkbox" name="visa"> Hide “no visa”</label></form><noscript><style>#filters{{display:none}}</style><p>Search needs JavaScript. The fields are linked at the bottom of the page.</p></noscript>
-<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(here, 60)))}</ol><button id="more" hidden>Show more</button><script src="app.js" defer></script>""",
+<p id="count" aria-live="polite">New ones first</p><ol id="jobs">{''.join(map(_row_html, spread(here, 60)))}</ol><button id="more" hidden>Show more</button><script src="rules.js" defer></script><script src="check.js" defer></script><script src="sheet.js" defer></script><script src="tool.js" defer></script><script src="app.js" defer></script>""",
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
@@ -274,7 +303,7 @@ def site(docs: Path, template: str, jobs, stats, table):
         folder = docs / path
         folder.mkdir(exist_ok=True)
         (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body))
-        if path != "wall/":
+        if path not in ("wall/", "extension/"):
             rows = [j for j in here if not path or j["field"] == path[:-1]]
             rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)
             (folder / "feed.xml").write_text(feed(title, f"{SITE}/{path}", rows))

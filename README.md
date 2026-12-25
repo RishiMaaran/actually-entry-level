@@ -1,12 +1,22 @@
 # Actually Entry-Level
 
-**Open entry-level jobs and internships in every field, straight from company career pages.** Every day a bot reads thousands of those pages, checks each junior, new-grad and intern posting, and leaves out old ads and the ones that ask for 2 or more years of experience.
+**Paste a job ad and find out if it's really entry-level.** You get a stamp and the line that gives it away.
+
+[<img src="docs/og.png" alt="A junior developer ad with 8+ years circled in red and stamped not entry-level" width="600">](https://rishimaaran.github.io/actually-entry-level/)
+
+### [Check a job ad →](https://rishimaaran.github.io/actually-entry-level/)
+
+There is also a [Chrome extension](https://rishimaaran.github.io/actually-entry-level/extension/) that stamps job pages on Greenhouse, Lever, Ashby and Workable. Both run in your browser and send nothing anywhere.
+
+## The jobs that passed
+
+A bot reads thousands of company career pages, checks each junior, new-grad and intern posting, and leaves out old ads and the ones that ask for 2 or more years of experience.
 
 <!-- NUMBERS -->
 **5,806 jobs today**, picked from 356,638 openings on 12,574 career pages. Updated 2026-12-24.
 <!-- /NUMBERS -->
 
-### [Search all of them →](https://rishimaaran.github.io/actually-entry-level/)
+### [Search them →](https://rishimaaran.github.io/actually-entry-level/)
 
 Free, no account. Links go straight to the original posting. Star the repo to find it again, or watch releases for a Monday summary.
 

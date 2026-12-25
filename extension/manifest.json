@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Actually Entry-Level",
+  "version": "1.0.0",
+  "description": "Checks if an entry-level job ad really is one, and shows the line that asks for years of experience.",
+  "homepage_url": "https://rishimaaran.github.io/actually-entry-level/",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_popup": "popup.html" },
+  "permissions": ["activeTab", "scripting"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://boards.greenhouse.io/*", "https://job-boards.greenhouse.io/*", "https://job-boards.eu.greenhouse.io/*",
+        "https://jobs.lever.co/*", "https://jobs.eu.lever.co/*", "https://jobs.ashbyhq.com/*", "https://apply.workable.com/*"
+      ],
+      "js": ["rules.js", "check.js", "page.js", "stamp.js"]
+    }
+  ]
+}
