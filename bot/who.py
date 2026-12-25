@@ -90,6 +90,8 @@ _CLASS_OF = re.compile(
 )
 # "A degree in Engineering, Business, or an MBA program" takes any degree.
 _EITHER = re.compile(r"\b(?:pursuing|enrolled in|working towards?) (?:an? )?degree\b[^.;]*\bor (?:an? )?(?:MBA|master)", re.I)
+# Settles it, even when another line says "your penultimate year of university".
+_ONLY_OVER = re.compile(r"\bmust (?:be )?(?:currently |actively )?(?:pursuing|pursue|enrolled in|working towards?) (?:an? )?(?:full[- ]time )?(?:MBA|master['’]?s|ph\.?\s?d|doctora\w+)\b(?!.*\bor (?:an? )?(?:related |equivalent |similar )?degree)", re.I)
 # A requirement that is only the degree: "Master’s in Industrial Engineering or Supply Chain Management".
 _BARE_DEGREE = re.compile(r"^(?:an? )?(?:master['’]?s|m\.?sc?\.?|ph\.?\s?d\.?|doctorate)(?: degree)?(?: candidates?)? (?:in|or)\b", re.I)
 # Programs whose own official page says which years they take: company, title, classes. Nothing from guides or memory.
@@ -102,7 +104,9 @@ PROGRAMS = (
 _MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())} | {"winter": 12, "spring": 5, "summer": 7, "fall": 12, "autumn": 12}
 _MONTH = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
 _WHEN = re.compile(rf"(?:\b(?:{_MONTH}|(winter|spring|summer|fall|autumn))(?: of)?,?\s+(?:\d{{1,2}},?\s+)?)?\b(20[23]\d)\b", re.I)
-_GRADUATES = re.compile(r"\bclass of (?=20[23]\d)|\bgrad (?:year|date)\b|(?<!recent )(?<!fresh )(?<!new )(?<!rising )(?<!full-time )\bgraduat(?:e(?!\s*[,;)/])|es|ing|ion)\b(?! (?:degree|program|student|school|level|stud|intern|engineer))", re.I)
+_GRADUATES = re.compile(r"\bclass of (?=20[23]\d)|\bgrad (?:year|date)\b|(?<!recent )(?<!fresh )(?<!new )(?<!rising )(?<!full-time )\bgraduat(?:e(?!\s*[,;)/])|es|ing|ion)\b(?! (?:degree|program|student|school|level|stud|intern|engineer))"
+    # "Bachelor's degree in December 2028", but not "a degree in Finance. Starts June 2027".
+    rf"|\bdegree,? (?:in|by|between|expected(?: in| by| between)?|to be completed (?:in|by|between)) (?=(?:early |late )?(?:{_MONTH}|winter|spring|summer|fall|autumn)(?: of)?,? 20[23]\d)", re.I)
 _CLASS_YEAR = re.compile(r"\bclass of\W*$", re.I)
 # "First-year students cannot apply" shuts the classes it names out.
 _SHUT = re.compile(r"\b(?:unable to (?:accept|consider)|(?:cannot|not|can['’]t|won['’]t) (?:be )?(?:accept|consider|eligible|open to)\w*|ineligible)\b", re.I)
@@ -281,6 +285,8 @@ def who(title: str, lines: list[str], today: date, company: str = "") -> int:
     if named:
         return named
     lines = _lines(lines)[1]
+    if not titled & UNDERGRAD and any(_ONLY_OVER.search(line) and not _UNDER.search(line) for line in lines):
+        return GRAD
     level, masks, shut = titled or _level(title, lines), [], 0
     if level == GRAD:
         return GRAD

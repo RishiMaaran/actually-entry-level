@@ -54,6 +54,22 @@ class WhoTest(unittest.TestCase):
         }.items():
             self.title(title, expected)
 
+    def test_an_mba_program_is_only_for_graduate_students(self):
+        summer = "Join us during the summer of your penultimate year of university to build skills."
+        must = "To be considered for this program, you must be pursuing an MBA degree, graduating between December 2027- June 2028."
+        self.assertEqual(who("Banking Associate Summer Internship Program 2027", [summer, must], date(2026, 12, 25)), 16)
+        self.assertTrue(who("Finance Intern", ["You must be pursuing a master's or bachelor's degree, graduating in May 2028."], date(2026, 12, 25)) & 4)
+
+    def test_a_degree_with_a_date_is_a_graduation(self):
+        for line, expected in (
+            ("Bachelors, Masters or equivalent degree in December 2028 or Spring 2029", 2),
+            ("Completing an undergraduate degree between December 2028 - June 2029", 2),
+            ("Pursuing a bachelor's degree in Finance. The internship starts in June 2027", 0),
+            ("You hold a bachelor's degree in Spring Boot development since 2021", 0),
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(who("Summer Analyst", [line], date(2026, 12, 25)) & 15, expected & 15 or 0)
+
     def test_titles_that_only_look_like_a_degree(self):
         for title in (
             "Growth & Marketing Intern / New Graduate", "MS Office Support Intern", "Marketing Intern - Jackson, MS", "Intern, Microsoft Teams", "Summer College Interns (Student Non-Law Volunteer)", "Non-Law Student Volunteer", "Pre Grad Intern - Sam's",
