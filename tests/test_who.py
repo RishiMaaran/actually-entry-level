@@ -60,6 +60,15 @@ class WhoTest(unittest.TestCase):
         self.assertEqual(who("Banking Associate Summer Internship Program 2027", [summer, must], date(2026, 12, 25)), 16)
         self.assertTrue(who("Finance Intern", ["You must be pursuing a master's or bachelor's degree, graduating in May 2028."], date(2026, 12, 25)) & 4)
 
+    def test_a_preferred_gpa_leaves_the_graduation_date_firm(self):
+        for line, expected in (
+            ("You are graduating between December 2028 and June 2029 and have a preferred GPA of 3.5 or above.", 2),
+            ("Graduating between December 2028 and June 2029, with a minimum GPA of 3.2 preferred", 2),
+            ("Graduating between December 2028 and June 2029 preferred", 0),
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(who("Summer Analyst", [line], date(2026, 12, 25)) & 15, expected)
+
     def test_a_degree_with_a_date_is_a_graduation(self):
         for line, expected in (
             ("Bachelors, Masters or equivalent degree in December 2028 or Spring 2029", 2),

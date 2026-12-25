@@ -90,6 +90,8 @@ _CLASS_OF = re.compile(
 )
 # "A degree in Engineering, Business, or an MBA program" takes any degree.
 _EITHER = re.compile(r"\b(?:pursuing|enrolled in|working towards?) (?:an? )?degree\b[^.;]*\bor (?:an? )?(?:MBA|master)", re.I)
+# Only the GPA is a wish in "You are graduating between December 2028 and June 2029 and have a preferred GPA of 3.5".
+_WISHED_GPA = re.compile(r"(?:,|\band\b|\bwith\b)\s+(?:(?:and|have|has|with|an?|minimum|cumulative)\s+)*(?:(?:preferred|desired)\s+(?:minimum\s+|cumulative\s+)*GPA\b(?:[^.;,]|\.\d)*|GPA\b(?:[^.;,]|\.\d){0,30}\bpreferred\b)", re.I)
 # Settles it, even when another line says "your penultimate year of university".
 _ONLY_OVER = re.compile(r"\bmust (?:be )?(?:currently |actively )?(?:pursuing|pursue|enrolled in|working towards?) (?:an? )?(?:full[- ]time )?(?:MBA|master['’]?s|ph\.?\s?d|doctora\w+)\b(?!.*\bor (?:an? )?(?:related |equivalent |similar )?degree)", re.I)
 # A requirement that is only the degree: "Master’s in Industrial Engineering or Supply Chain Management".
@@ -284,7 +286,7 @@ def who(title: str, lines: list[str], today: date, company: str = "") -> int:
     named, titled = _from_title(title, today, company)
     if named:
         return named
-    lines = _lines(lines)[1]
+    lines = _lines([_WISHED_GPA.sub("", line) for line in lines])[1]
     if not titled & UNDERGRAD and any(_ONLY_OVER.search(line) and not _UNDER.search(line) for line in lines):
         return GRAD
     level, masks, shut = titled or _level(title, lines), [], 0
