@@ -165,7 +165,7 @@ class WorkdayTest(unittest.TestCase):
         if path == "Jobs/siteMap.xml":
             return "".join(f"<loc>{BASE}Jobs/job/{link}</loc>" for link in self.links)
         self.asked.append(path.removeprefix("Jobs/job/"))
-        data = {"title": self.asked[-1].rsplit("/", 1)[-1].rsplit("_", 1)[0].replace("-", " "), "description": "Know Python.", "datePosted": "2026-12-20"}
+        data = {"@type": "JobPosting", "title": self.asked[-1].rsplit("/", 1)[-1].rsplit("_", 1)[0].replace("-", " "), "description": "Know Python.", "datePosted": "2026-12-20"}
         return f'<script type="application/ld+json">{json.dumps(data)}</script>'
 
     def on(self, today):
@@ -280,6 +280,67 @@ class CommunityTest(unittest.TestCase):
         today = date(2026, 12, 24)
         self.assertEqual(len(self.read(today, {2027}, date(2026, 2, 27))), 1)
         self.assertEqual(self.read(today, {2027}, date(2026, 2, 26)), [])
+
+
+def posting(title, locality, region, country):
+    data = {"@type": "JobPosting", "title": title, "datePosted": "2026-12-25", "description": "&lt;p&gt;Draw things.&lt;/p&gt;",
+            "jobLocation": [{"address": {"addressLocality": locality, "addressRegion": region, "addressCountry": country}}]}
+    return f'<script type="application/ld+json">{{"@type": "Organization"}}</script><script type="application/ld+json">{json.dumps(data)}</script>'
+
+
+class SitemapTest(unittest.TestCase):
+    BASE = "https://careers.acme.com/"
+
+    def setUp(self):
+        job = self.BASE + "job/R-97433"
+        self.pages = {
+            "robots.txt": "User-agent: *\nDisallow: /private/",
+            "sitemap.xml": f"<loc>{self.BASE}sitemap-de.xml</loc><loc>{self.BASE}sitemap-en.xml</loc><loc>{self.BASE}sitemap-gone.xml</loc>",
+            "sitemap-de.xml": f"<loc>{self.BASE}de/design-intern/job/R-97433</loc>",
+            "sitemap-en.xml": f"<loc>{self.BASE}design-intern/job/R-97433</loc><loc>{self.BASE}caf\u00e9-manager/job/R-2</loc>"
+                              f"<loc>{self.BASE}private/data-intern/job/R-3</loc><loc>https://elsewhere.com/data-intern/job/R-4</loc>",
+            "design-intern/job/R-97433": posting("Design Intern", "Beaverton", "Oregon", "United States of America"),
+        }
+        self.asked, self.url = [], job
+        self.enterContext(mock.patch.object(fetch, "get", self.get))
+
+    def get(self, url, ats="", tries=3, parse=json.loads):
+        self.asked.append(url.removeprefix(self.BASE))
+        if self.asked[-1] not in self.pages:
+            raise fetch.Gone(url)
+        return parse(self.pages[self.asked[-1]].encode())
+
+    def read(self, known={}):
+        return fetch.sitemap("careers.acme.com%2Fsitemap.xml", known)
+
+    def test_reads_each_starter_job_once_at_its_shortest_allowed_address(self):
+        total, jobs = self.read()
+        self.assertEqual((total, [(j["id"], j["url"], j["title"], j["where"], j["country"]) for j in jobs]), (2, [(
+            "sm-careers.acme.com-R-97433", self.BASE + "design-intern/job/R-97433", "Design Intern", "Beaverton, Oregon", "United States of America",
+        )]))
+        self.assertEqual(jobs[0]["description"], "<p>Draw things.</p>")
+        self.assertEqual([page for page in self.asked if "/job/" in page], ["design-intern/job/R-97433"])
+
+    def test_a_known_ad_keeps_its_date_and_goes_when_closed_or_unlisted(self):
+        key = "sm-careers.acme.com-R-97433"
+        old = {key: {"id": key, "board": "sitemap/careers.acme.com/sitemap.xml", "rev": "old rules", "title": "Design Intern", "where": "Beaverton", "us": True, "posted": "2026-12-01", "remote": False}}
+        self.assertEqual([j["posted"] for j in self.read(old)[1]], ["2026-12-01"])
+        self.pages["design-intern/job/R-97433"] = "<p>This job is closed.</p>"
+        self.assertEqual(self.read(old)[1], [])
+        del self.pages["sitemap-de.xml"], self.pages["sitemap-en.xml"]
+        self.assertEqual(self.read(old), (0, []))
+
+    def test_a_site_that_is_gone_is_gone(self):
+        del self.pages["sitemap.xml"]
+        with self.assertRaises(fetch.Gone):
+            self.read()
+
+
+class WorkdayPlaceTest(unittest.TestCase):
+    def test_a_place_escaped_twice_reads_as_text(self):
+        ad = posting("Data Intern", "CAMBRIDGE-BBN05 ~ 10 &amp;amp; 50 Moulton St", "", "United States of America")
+        with mock.patch.object(fetch, "get", lambda url, ats="", tries=3, parse=json.loads: parse(ad.encode())):
+            self.assertEqual(fetch._workday_page("https://rtx.wd5.myworkdayjobs.com/x")["where"], "CAMBRIDGE-BBN05 ~ 10 & 50 Moulton St")
 
 
 class GrowTest(unittest.TestCase):

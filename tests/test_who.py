@@ -56,7 +56,7 @@ class WhoTest(unittest.TestCase):
 
     def test_titles_that_only_look_like_a_degree(self):
         for title in (
-            "Growth & Marketing Intern / New Graduate", "MS Office Support Intern", "Marketing Intern - Jackson, MS", "Intern, Microsoft Teams", "Summer College Interns (Student Non-Law Volunteer)",
+            "Growth & Marketing Intern / New Graduate", "MS Office Support Intern", "Marketing Intern - Jackson, MS", "Intern, Microsoft Teams", "Summer College Interns (Student Non-Law Volunteer)", "Non-Law Student Volunteer", "Pre Grad Intern - Sam's",
             "Legal and HR Operations Co-Op (High School Summer Opportunity)", "Law Enforcement Intern", "Flight Control Law Intern", "Master Data Management & Governance Intern", "Scrum Master Intern",
             "Legal Intern", "Junior Software Developer Co-op", "Customer Care Internship - 2nd Shift", "Graduate Internship",
         ):
@@ -99,6 +99,33 @@ class WhoTest(unittest.TestCase):
             self.check(f"Currently pursuing or {completed} a Bachelor’s or Master’s degree in Computer Science", 0)
         # "be" is not a B.E. degree.
         self.check("You will be a student who is pursuing a PhD in Physics", G)
+
+    def test_lines_seen_in_the_sample(self):
+        self.check("Junior, senior, or graduate standing in a Mechanical Engineering, Civil Engineering, Aerospace Engineering, or Engineering Mechanics program", SO | J | SR | G)
+        self.check("Pursuing a degree in Engineering, Business, Product Management, or an MBA program.", 0)
+        self.check("Master’s in Industrial Engineering or Supply Chain Management", G)
+        self.check("Education Level: Undergraduate (Junior–Senior)", SO | J | SR)
+        self.check("Rising seniors pursuing a degree in economics, real estate, finance, or a related quantitative field", J)
+        self.check("Be actively enrolled in a US school of pharmacy", G)
+        ad = [
+            "Must be a current student in a Masters-level program in library science, records management/administration, museum studies, or related program.",
+            "If you are currently enrolled in a master's or PhD program, please provide the transcript for your current program, not your undergraduate transcript",
+        ]
+        self.assertEqual(who("Archives Intern", ad, TODAY), G)
+
+    def test_lines_seen_in_the_second_sample(self):
+        self.check("Currently an undergraduate in the accounting program at an accredited university with an expected graduation date of December 2027 or June 2028", J)
+        ad = ["Knowledge, Skills & Abilities Preferred", "Junior or Senior pursuing bachelor’s degree in a computer science related field"]
+        self.assertEqual(who("Intern - Test Automation", ad, TODAY), 0)
+        self.assertEqual(gpa(["Highly preferred candidates also have:", "GPA of 3.0 or higher"]), "3.0")
+        self.assertEqual(read("Intern", "<p>Highly preferred candidates also have:</p><li>GPA of 3.0 or higher</li>", TODAY)["gpa"], "")
+        self.assertEqual(gpa(["Successful applicants typically have a GPA of 3.7 or higher (based on a 4.0 scale)."]), "")
+
+    def test_pharmacy_interns(self):
+        for title in ("PHARMACY INTERN Toledo, OH", "PHARMACY/PHARMCST-INTERN", "Pharmacist Intern", "Pharmacy Student Intern - Nashville Division", "Pharmacy/Pharmacist Student/Intern", "GRADUATE INTERN PHARMACIST"):
+            self.title(title, G)
+        for title in ("Pharmacy Services Data Analytics Intern (Summer 2027)", "Pharmacy Consultant Internship", "Pharmacy Technician Intern"):
+            self.title(title, 0)
 
     def test_several_lines(self):
         for lines, expected in (

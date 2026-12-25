@@ -151,7 +151,7 @@ function row([job, ...also]) {
   if (job.who) rules.append(pips(job.who, year));
   else if (year) rules.append(el("span", "No year listed", { className: "dim" }));
   if (job.pay) rules.append(el("b", job.pay));
-  if (job.closes) rules.append(el("span", `Closes ${day(job.closes)}`));
+  if (job.closes) rules.append(el("span", `${job.closes < today ? "Closed" : "Closes"} ${day(job.closes)}`)); // a saved job stays after its deadline
   for (const tag of [job.gpa && `${job.gpa} GPA`, job.remote && !/remote/i.test(spot) && "Remote", job.noVisa && (job.federal ? "US citizens only" : "No visa sponsorship"), job.listed && "From a student list"]) {
     if (tag) rules.append(el("span", tag));
   }
@@ -217,6 +217,7 @@ function worth(job, goal, year) {
   points += [0, 12, 9, 0][job.rank];
   if (fit) points += Math.min(1, fit.score) * 30;
   if (CAMPUS.test(job.title)) points -= 45;
+  if (job.listed) points -= 15; // about one in eight of these has closed, and nobody marks which
   if (job.pay === "Unpaid") points -= 15;
   else if (job.pay) points += 3;
   return points;
@@ -238,7 +239,7 @@ function reasons(job, year) {
   if (fit?.have.length) why.push(`You have ${fit.have.slice(0, 4).join(", ")}`);
   const ask = fit ? fit.missing : job.skills;
   if (ask.length) why.push(`${fit ? "You’re missing" : "Asks for"} ${ask.slice(0, 4).join(", ")}`);
-  if (job.listed) why.push("From a student list, not read by our bot");
+  if (job.listed) why.push("From a student list, so it may have closed");
   return why;
 }
 
@@ -250,6 +251,7 @@ function claude(job, me) {
 
 // What someone did with each ad, so it does not come back tomorrow.
 const handled = store.get("handled", {});
+let undo; // takes back the last "I applied" or "Not for me"
 let extra = store.get("extra", {});
 function drawTen(goal, f) {
   const year = +f.year, on = !!(year && f.field && f.kind !== "entry");
@@ -273,6 +275,7 @@ function drawTen(goal, f) {
     applied && `${applied} applied today.`,
     picks.length ? `The best of ${open.length.toLocaleString()} open for ${what}. New ads come in every day.` : open.length ? `${open.length.toLocaleString()} more are waiting. Come back tomorrow, or keep going.` : `We have no more for ${what} that take your year. Try a wider field.`,
   ].filter(Boolean).join(" ");
+  if (undo) document.querySelector("#tensaid").append(" ", el("button", "Undo", { type: "button", className: "undo", onclick: undo }));
   document.querySelector("#tenmore").hidden = !(room <= 0 && open.length);
   ten.querySelector("ol").replaceChildren(...picks.map(({ job }) => {
     const item = el("li"), main = el("div", "", { className: "job" }), acts = el("div", "", { className: "acts" });
@@ -283,6 +286,16 @@ function drawTen(goal, f) {
     why.append(el("li", first, { className: job.who ? "sure" : "" }), ...rest.map((text) => el("li", text)));
     main.append(el("p", `${label(key, [[job]])}${place(job) ? `, ${place(job).split(/ · |; /)[0]}` : ""}`), title, why);
     const did = (what) => () => {
+      const kept = saved[job.url] && { ...saved[job.url] };
+      undo = () => {
+        delete handled[job.url];
+        store.set("handled", handled);
+        if (kept) saved[job.url] = kept;
+        else delete saved[job.url];
+        store.set("saved", saved);
+        tally();
+        filter();
+      };
       handled[job.url] = { did: what, day: today };
       store.set("handled", handled);
       if (what === "applied") {
@@ -313,7 +326,11 @@ const SAYS = {
 };
 
 const label = (key, roles) => BRANDS[key]?.[0] || roles[0][0].company;
-const light = (color) => 0.3 * parseInt(color.slice(1, 3), 16) + 0.59 * parseInt(color.slice(3, 5), 16) + 0.11 * parseInt(color.slice(5, 7), 16) > 140;
+// White text would be hard to read on it. _light() in bot/render.py is the same sum.
+const light = (color) => {
+  const [red, green, blue] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.29;
+};
 const numbers = new Map(); // a steady name per company, so the browser can slide its tile to the new spot
 
 // _tile_html() in bot/render.py draws the same thing for the first paint.
@@ -415,34 +432,36 @@ function filter() {
   document.querySelector("#sure").hidden = !f.year;
   const applied = [f.gpa, f.year && f.sure, f.summer, f.pay, f.visa].filter(Boolean).length;
   active.textContent = applied ? ` (${applied})` : "";
-  let hidden = 0, confirmed = 0;
+  const needs = { closes: "closes", pay: "rate" }[f.sort];
+  let hidden = 0;
   matches = [];
   for (const group of groups) {
     // One role can have different requirements in different cities. Count each year once.
-    let eligible = false;
+    let eligible = false, shows = false; // shows: this order has something to say about it
     const places = [];
     for (const job of group) {
       if (!fits(job)) continue;
       if (f.gpa && job.gpa && +job.gpa > +f.gpa) continue;
       eligible = true;
+      shows ||= !needs || !!job[needs];
       if (f.year && (job.who || f.sure) && !(job.who & f.year)) continue;
       places.push(job);
     }
     if (!eligible) continue;
     if (!places.length) {
-      hidden++;
+      hidden += Number(shows);
       continue;
     }
-    if (places.some((job) => job.who & f.year)) confirmed++;
     if (places.length > 1) {
       if (!f.sort) places.sort(byYear);
       if (f.sort === "closes") places.sort(byDeadline);
     }
     matches.push(places);
   }
+  undo = null;
   drawTen(goal, f);
-  const needs = { closes: "closes", pay: "rate" }[f.sort];
   if (needs) matches = matches.map((group) => group.filter((job) => job[needs])).filter((group) => group.length);
+  const confirmed = matches.filter((group) => group.some((job) => job.who & f.year)).length;
   matches.sort((a, b) => b[0].posted.localeCompare(a[0].posted));
   const fresh = since ? matches.filter(([job]) => job.posted > since).length : 0;
   if (f.sort === "match") matches = matches.map((group) => [match(group[0])?.score ?? -1, group]).sort((a, b) => b[0] - a[0]).map(([, group]) => group);
@@ -644,7 +663,7 @@ more.addEventListener("click", () => {
   (listed ? list : board).children[next].querySelector("a").focus({ preventScroll: true });
 });
 if (location.search) count.textContent = "Loading the full list…";
-fetch("search.json")
+fetch(`search.json${new URL(document.querySelector("script[src*='app.js']").src).search}`)
   .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
   .then((rows) => {
     groups = rows.map(([title, company, field, kind, places, logo = "", rank = 3]) =>

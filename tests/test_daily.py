@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
-from bot import __main__ as bot
+from bot import __main__ as bot, render
 from bot.__main__ import is_stale, record
 
 
@@ -17,7 +17,8 @@ class StaleTest(unittest.TestCase):
             ("Summer 2027 Intern", "2026-05-01", december, False),
             ("New Grad 2026/2027", "2026-05-01", december, False),
             ("Summer 2026 Intern", "2026-05-01", december, True),
-            ("Summer 2026 Intern", "2026-12-20", december, False),
+            ("Summer 2026 Intern", "2026-12-20", december, True),  # posted this week, but that summer is over
+            ("Winter 2026-2027 Intern", "2026-12-07", december, False),
             ("Summer 2026 Intern", "2026-01-05", june, False),
             ("Summer 2025 Intern", "2026-12-20", december, True),
             ("Junior Developer", "2026-05-01", december, True),
@@ -112,6 +113,19 @@ class WeeklyTest(unittest.TestCase):
 
 
 class PlaceTest(unittest.TestCase):
+    def test_a_street_address_shows_as_its_city(self):
+        for where, city in (
+            ("201 Spear Street, San Francisco, CA, USA", "San Francisco, CA, USA"),
+            ("1111 Metropolitan Avenue, Suite 250, \u200bCharlotte, North Carolina 28204", "Charlotte, North Carolina"),
+            ("TUCSON-M02 ~ 1151 E Hermans Rd ~ BLDG M02, AZ", "Tucson, AZ"),
+            ("US-MA-CAMBRIDGE-BBN05 ~ 10 & 50 Moulton St ~ MOULTON B5, MA", "Cambridge, MA"),
+            ("49 Forest Road Monroe, NY, 10950", "49 Forest Road Monroe, NY, 10950"),
+            ("MY-10-SUBANG-001 ~ Mukim Damansara ~ JALAN LAPANGAN", "MY-10-SUBANG-001 ~ Mukim Damansara ~ JALAN LAPANGAN"),
+            ("New York, NY · Berlin, DE", "New York, NY · Berlin, DE"),
+        ):
+            with self.subTest(where=where):
+                self.assertEqual(" · ".join(map(render._city, where.replace("\u200b", "").split(" · "))), city)
+
     def test_which_places_are_in_the_us(self):
         for where, expected in {
             "Austin, TX": True, "Flexible - Any SpaceX Site": True, "New York, NY · Berlin, DE": True, "Miami": True,

@@ -1,6 +1,7 @@
 """Turn the job records into the README, the site, the feeds and the weekly report."""
 
 import csv
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -47,12 +48,26 @@ def _clip(text, size):
     return text if len(text) <= size else text[: size - 1].rstrip(" ·,;") + "…"
 
 
+_STREET = re.compile(r"^\s*\d+[\w-]* .*?,\s*(?:(?:suite|ste|floor|unit|bldg|building)\b[^,]*,\s*)*(?=[^\s,\d][^,\d]{2,},)", re.I)
+
+
+def _city(place):
+    """The city of a full address: "201 Spear Street, San Francisco, CA" and "TUCSON-M02 ~ 1151 E Hermans Rd ~ BLDG M02, AZ"."""
+    site = re.match(r"\s*(?:[A-Z]{2}-[A-Z]{2}-)?([A-Z][A-Z .]{3,}?)-[^~]*~.*?(, [A-Z]{2})?\s*$", place)
+    if site:
+        return site[1].title() + (site[2] or "")
+    return re.sub(r"(?<=[A-Za-z]) \d{5}(?:-\d{4})?\s*$", "", _STREET.sub("", place)).strip()
+
+
 def _clean(job):
     """Postings are written by strangers: every page, feed and table gets its text through here."""
     text = {key: _UNSAFE.sub("", job[key]) for key in ("title", "company", "where", "pay", "evidence", "url")}
     if job.get("unpaid"):
         text["pay"] = "Unpaid"
     text["where"] = re.sub(r"\s*\|\s*-?\d+\.\d+", "", text["where"])  # map coordinates after a city
+    text["where"] = " · ".join(map(_city, text["where"].replace("\u200b", "").split(" · ")))
+    if text["title"].isupper():
+        text["title"] = re.sub(r"[A-Z]{5,}", lambda m: m[0].capitalize(), text["title"])
     return {**job, **text, "title": _clip(text["title"], 120), "company": _clip(text["company"], 60)}
 
 
@@ -195,9 +210,9 @@ def _tags(job):
 
 
 def _readme_table(jobs):
-    """Ads that name a class year first, then the newest."""
+    """Ads that take undergraduates first, then other ads that name a year, then the newest."""
     lines = ["| Company | Job | Where | Pay | Who can apply | Posted |", "|:--|:--|:--|:--|:--|:--|"]
-    for job in sorted(jobs, key=lambda j: (bool(j.get("who")), j["posted"]), reverse=True):
+    for job in sorted(jobs, key=lambda j: (j.get("who", 0) & 15 > 0, bool(j.get("who")), j["posted"]), reverse=True):
         title = _md(job["title"])
         lines.append(
             f"| {_md(job['company'])} | [{title}]({_href(job['url'])}) {_tags(job)} "
@@ -293,10 +308,9 @@ def _row_html(job, root=""):
     )
 
 
-def _page(template, depth, title, description, path, body):
-    root = "../" * depth
+def _page(template, root, version, title, description, path, body):
     nav = "".join(f'<a href="{root}{slug}/">{escape(name)}</a>' for slug, name in FIELD_NAMES.items())
-    values = {"TITLE": escape(title), "DESCRIPTION": escape(description), "URL": f"{SITE}/{path}", "ROOT": root, "NAV": nav, "BODY": body, "SITE": SITE, "REPO": REPO}
+    values = {"TITLE": escape(title), "DESCRIPTION": escape(description), "URL": f"{SITE}/{path}", "ROOT": root, "NAV": nav, "BODY": body, "SITE": SITE, "REPO": REPO, "VERSION": version}
     values["KIND"] = "plain" if path else "home"
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m[1]], template)
 
@@ -312,8 +326,10 @@ def _tile_html(roles):
 
 
 def _light(color):
-    red, green, blue = (int(color[i : i + 2], 16) for i in (1, 3, 5))
-    return 0.3 * red + 0.59 * green + 0.11 * blue > 140
+    """White text would be hard to read on it. light() in docs/app.js is the same sum."""
+    parts = (int(color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.29
 
 
 def _home(first, year, updated):
@@ -362,6 +378,11 @@ def site(docs: Path, template: str, jobs, stats, table):
 
     pages = {}
     here = unique(listed(jobs))
+    (docs / "search.json").write_text(_search(here))
+    (docs / "brands.js").write_text("// Made from data/known.csv by bot/render.py. Do not edit.\nglobalThis.BRANDS = " + json.dumps(BRANDS, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    # In every address below, so a browser never mixes today's page with yesterday's script or jobs.
+    parts = sorted(path for path in docs.iterdir() if path.suffix in (".js", ".css") or path.name == "search.json")
+    version = hashlib.sha256(b"".join(path.read_bytes() for path in parts)).hexdigest()[:8]
     year = season(date.fromisoformat(stats["date"]))
     open_here = [j for j in here if near(j)]
     # The wildest ones first.
@@ -373,7 +394,7 @@ def site(docs: Path, template: str, jobs, stats, table):
         "Stamps entry-level job ads that ask for 2+ years of experience. Free, open source, and nothing leaves your browser.",
         marked.EXTENSION_PAGE,
     )
-    scripts = lambda *names: "".join(f'<script src="{name}.js" defer></script>' for name in names)
+    scripts = lambda *names: "".join(f'<script src="{name}.js?v={version}" defer></script>' for name in names)
     pages["check/"] = (
         "Is that entry-level job actually entry-level?",
         "Paste a job ad and see the line that asks for years of experience. Free, and nothing leaves your browser.",
@@ -392,7 +413,7 @@ def site(docs: Path, template: str, jobs, stats, table):
     pages[""] = (
         f"Who has Summer {year} internships for your year",
         f"Browse {len(first):,} US and remote internships. Pick your class year and the ads that want a different one disappear. Pay, GPA requirements and deadlines where listed.",
-        _home(first, year, stats["date"]) + scripts("brands", "goals", "skills") + '<script src="app.js?v=ten" defer></script>',
+        _home(first, year, stats["date"]) + scripts("brands", "goals", "skills", "app"),
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
@@ -410,11 +431,14 @@ def site(docs: Path, template: str, jobs, stats, table):
     for path, (title, description, body) in pages.items():
         folder = docs / path
         folder.mkdir(exist_ok=True)
-        (folder / "index.html").write_text(_page(template, path.count("/"), title, description, path, body))
+        (folder / "index.html").write_text(_page(template, "../" * path.count("/"), version, title, description, path, body))
         if path not in ("wall/", "extension/", "check/", "alerts/"):
             rows = [j for j in here if j["kind"] == "intern" and near(j) and (not path or j["field"] == path[:-1])]
             rows = spread(sorted(rows[:400], key=lambda j: j["posted"], reverse=True), 60)
             (folder / "feed.xml").write_text(feed(title, f"{SITE}/{path}", rows))
+    # GitHub shows this for any address that does not exist, however deep, so its links start at the top.
+    lost = '<h1>This page doesn’t exist</h1><p class="lead">The job or page may have moved. <a href="{0}/">See who has internships for your year</a></p>'.format(SITE)
+    (docs / "404.html").write_text(_page(template, f"{SITE}/", version, "Page not found", "This page does not exist.", "404.html", lost))
     for bit, _, many in YEARS:
         path = f"year/{YEAR_FEEDS[bit]}/"
         (docs / path).mkdir(parents=True, exist_ok=True)
@@ -422,8 +446,6 @@ def site(docs: Path, template: str, jobs, stats, table):
         (docs / path / "feed.xml").write_text(feed(f"Internships that name {many}", f"{SITE}/{path}", rows, f"{SITE}/?year={bit}"))
     urls = "".join(f"<url><loc>{SITE}/{path}</loc><lastmod>{stats['date']}</lastmod></url>" for path in pages)
     (docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    (docs / "search.json").write_text(_search(here))
-    (docs / "brands.js").write_text("// Made from data/known.csv by bot/render.py. Do not edit.\nglobalThis.BRANDS = " + json.dumps(BRANDS, ensure_ascii=False, separators=(",", ":")) + ";\n")
     (docs / "api" / "companies.json").write_text(_lines({n: {k: r[k] for k in ("real", "fake", "score")} for n, r in sorted(table.items())}))
     (docs / "api" / "stats.json").write_text(json.dumps(stats, indent=1) + "\n")
 

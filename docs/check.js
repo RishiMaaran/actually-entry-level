@@ -7,6 +7,7 @@ globalThis.Check = (() => {
 
   function claim(title) {
     title = title.slice(0, 300).replace(R.HARMLESS, " ");
+    if (has(R.PUPILS, title) && !has(R.COLLEGE, title)) return null;
     if (has(R.NOT_ENTRY, title) || (has(R.HIRING, title) && !has(R.HIRED, title))) return null;
     if (has(R.INTERN, title)) return "intern";
     return has(R.ENTRY, title) ? "entry" : null;
@@ -47,8 +48,9 @@ globalThis.Check = (() => {
       return start && firm && has(R.BARE, after) && !has(R.NOT_WORK, near.slice(0, 60)) ? "unclear" : "";
     }
     if (has(R.NOT_WORK, experience ? near.slice(0, experience.index) : near.slice(0, 30))) return "unclear";
-    if (!(start || has(R.DEMAND, before) || /\b(?:required|minimum|is a must)\b/i.test(near))) return "unclear";
-    if (has(R.SOFT, line) || has(R.NEGATED, line) || has(R.OR_BEFORE, before) || has(start ? R.BRAG_START : R.BRAG, line)) return "unclear";
+    const asks = has(R.WE_ASK, before);
+    if (!(start || asks || has(R.DEMAND, before) || /\b(?:required|minimum|is a must)\b/i.test(near))) return "unclear";
+    if (has(R.SOFT, line) || has(R.NEGATED, line) || has(R.OR_BEFORE, before) || has(start ? R.BRAG_START : R.BRAG, asks ? after : line)) return "unclear";
     return "demand";
   }
 

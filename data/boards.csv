@@ -14296,6 +14296,9 @@ oracle,fa-evmr-saasfaprod1.fa.ocs:CX_1,Nokia,0,701
 oracle,hdpc.fa.us2:CX_3001,Goldman Sachs,0,143
 oracle,ibqbjb.fa.ocs:CX_1,Honeywell,0,1199
 oracle,icfcjb.fa.ocs:CX_1,Honeywell Aerospace,0,724
+sitemap,careers.nike.com/sitemap.xml,Nike,0,0
+sitemap,jobs.citi.com/sitemap.xml,Citi,0,0
+sitemap,join.disneycareers.com/global/en/sitemap_index.xml,Disney,0,0
 usajobs,all,USAJOBS,0,13326
 workable,0x,0x,0,0
 workable,1-hr-home-offer,1 HR Home Offer,0,0
@@ -20372,7 +20375,6 @@ workday,cigna.wd5,Cigna,0,100
 workday,cir.wd108,Cambridge Investment Research,0,0
 workday,cisco.wd5,Cisco,0,0
 workday,cisive.wd108,Cisive,0,0
-workday,citi.wd5,Citi,0,0
 workday,clarioclinical.wd1,Clario,0,0
 workday,clarios.wd5,Clarios,0,100
 workday,clorox.wd1,Clorox,0,0
@@ -20560,7 +20562,6 @@ workday,neogen.wd5,Neogen,0,0
 workday,neurocrine.wd5,Neurocrine Biosciences,0,0
 workday,newrez.wd1,Newrez,0,0
 workday,ngc.wd1,Northrop Grumman,0,0
-workday,nike.wd1,Nike,0,0
 workday,njm.wd1,NJM Insurance Group,0,0
 workday,nordstrom.wd501,Nordstrom,0,0
 workday,northwesternmutual.wd5,Northwestern Mutual,0,0

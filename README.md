@@ -5,11 +5,11 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
 <!-- YEARS -->
-[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (264) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (544) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (837) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (373) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (887)
+[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (264) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (544) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (837) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (373) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (909)
 <!-- /YEARS -->
 
 <!-- NUMBERS -->
-**9,374 jobs today**, picked from 413,630 openings on 12,807 career pages. Updated 2026-12-25.
+**9,353 jobs today**, picked from 413,630 openings on 12,807 career pages. Updated 2026-12-25.
 <!-- /NUMBERS -->
 
 [Match them to your résumé](https://rishimaaran.github.io/actually-entry-level/) (it stays in your browser) or [get new ones by email](https://rishimaaran.github.io/actually-entry-level/alerts/). Star this page to find it again.
@@ -19,13 +19,13 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <!-- JOBS -->
 ## Summer 2027 internships
 
-**3,279 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
+**3,278 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
 
 ### Software
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| Samsung Research America Internship | [2027 Summer Intern, Security Research Engineer (KNOX)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8993554002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
+| Samsung Research America Internship | [2027 Summer Intern, Security Research Engineer (KNOX)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8993554002)  | Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
 | Lockheed Martin | [Cyber Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/28v) 🚫 | Herndon, VA |  |  | Dec 22 |
 | T-Mobile | [CyberSecurity Engineer Intern (Summer 2027)](https://go.vansh.nyc/27G)  | Atlanta, GA |  |  | Dec 22 |
 | Amazon | [Junior Software Development Engineer Intern (Summer 2027)](https://go.vansh.nyc/25C)  | Tempe, AZ +2 more |  |  | Dec 18 |
@@ -38,15 +38,15 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | NVIDIA | [Developer Relations Intern, Physical AI (Summer 2027)](https://go.vansh.nyc/23v)  | Santa Clara, CA |  |  | Dec 15 |
 | Intel | [Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/211)  | Hillsboro, OR |  |  | Dec 14 |
 
-**[All 1,297 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
+**[All 1,296 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
 
 ### Data & AI
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| Samsung Research America Internship | [2027 Summer Intern, Agentic Browser Research Engineer](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8994178002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
+| Samsung Research America Internship | [2027 Summer Intern, Agentic Browser Research Engineer](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8994178002)  | Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
 | Waymo | [2027 Summer Intern, MS/PhD, Machine Learning Intern](https://careers.withwaymo.com/jobs?gh_jid=8508232)  | Mountain View, California | $70/hr | Grad students only | Dec 22 |
-| Samsung Research America Internship | [2027 Summer Intern, Speech Research (ASR Interpretability)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8983802002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 16 |
+| Samsung Research America Internship | [2027 Summer Intern, Speech Research (ASR Interpretability)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8983802002)  | Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 16 |
 | NVIDIA | [Technical Marketing Engineer Intern, Physical AI - Summer 2027](https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Technical-Marketing-Engineer-Intern--Physical-AI---Summer-2027_JR2031675)  | Santa Clara, CA |  |  | Dec 22 |
 | NVIDIA | [Construction Project Management Intern, Data Center – Summer 2027](https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Construction-Project-Management-Intern--Data-Center---Summer-2027_JR2031509)  | Santa Clara, CA |  |  | Dec 22 |
 | Lockheed Martin | [AI Factory Apps Intern (Summer 2027)](https://go.vansh.nyc/27C) 🌍 | Remote · United States |  |  | Dec 21 |
@@ -63,8 +63,8 @@ Say what you want to do and what year you are, and get the 10 internships to app
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| Samsung Research America Internship | [2027 Summer Intern, SoC Modeling](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8989888002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 22 |
-| Samsung Research America Internship | [2027 Summer Intern, Tech Incubation &amp; Acceleration](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981580002)  | 665 Clyde Avenue, Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 16 |
+| Samsung Research America Internship | [2027 Summer Intern, SoC Modeling](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8989888002)  | Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 22 |
+| Samsung Research America Internship | [2027 Summer Intern, Tech Incubation &amp; Acceleration](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981580002)  | Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 16 |
 | Waymo | [2027 Summer Intern, MS/PhD, Vehicle Dynamics Modeling and Simulation](https://careers.withwaymo.com/jobs?gh_jid=8471060)  | Mountain View, CA, USA | $70/hr | Grad students only | Dec 10 |
 | T-Mobile | [CSOC Intern (Summer 2027)](https://go.vansh.nyc/27m)  | Bellevue, WA · Overland Park, KS · Frisco… |  |  | Dec 19 |
 | Lockheed Martin | [College Student Technical Intern (Summer 2027)](https://go.vansh.nyc/26C) 🚫 | Manassas, VA |  |  | Dec 17 |
@@ -123,10 +123,10 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Riot Games | [Illustration Art Intern, Teamfight Tactics - Summer 2027](https://www.riotgames.com/en/work-with-us/job/8356873?gh_jid=8356873)  | Los Angeles, USA | $40.34/hr | Juniors, grad students · Closes Jan 4, 2027 | Dec 9 |
 | Sony Music Entertainment Internship Program (US) | [Summer 2027 Design and Production Internship, Los Angeles - Onsite](https://job-boards.greenhouse.io/sonymusicinternshipsus/jobs/8966991002)  | United States, California, Los Angeles +1 more | $17.2/hr | Any year · Closes Jan 15, 2027 | Dec 1 |
 | Sony Music Entertainment Internship Program (US) | [Summer 2027 Design and Production Internship, New York - Onsite](https://job-boards.greenhouse.io/sonymusicinternshipsus/jobs/8966979002)  | United States, New York, New York +1 more | $17/hr | Any year · Closes Jan 15, 2027 | Dec 1 |
-| Riot Games | [Game Producer Intern, Teamfight Tactics (Masters/PhD) - Summer 2027](https://www.riotgames.com/en/work-with-us/job/8356876?gh_jid=8356876) 🚫 | Los Angeles, USA | $54.62/hr | Grad students only · Closes Jan 4, 2027 | Nov 11 |
 | DoorDash USA | [Product Design, Intern (Summer 2027)](https://job-boards.greenhouse.io/doordashusa/jobs/8176863)  | New York City, NY; San Francisco, CA | $105k–$155k | Juniors, grad students | Sep 3 |
-| Samsung Research America Internship | [2027 Summer Intern, Computational Designer](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8975329002)  | 201 Spear Street, San Francisco, CA, USA | $36–$63/hr |  | Dec 8 |
-| Samsung Research America Internship | [2027 Summer Intern, Computational Designer, 3D Specialist](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8963051002)  | 201 Spear Street, San Francisco, CA, USA | $36–$63/hr |  | Dec 8 |
+| Riot Games | [Game Producer Intern, Teamfight Tactics (Masters/PhD) - Summer 2027](https://www.riotgames.com/en/work-with-us/job/8356876?gh_jid=8356876) 🚫 | Los Angeles, USA | $54.62/hr | Grad students only · Closes Jan 4, 2027 | Nov 11 |
+| Samsung Research America Internship | [2027 Summer Intern, Computational Designer](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8975329002)  | San Francisco, CA, USA | $36–$63/hr |  | Dec 8 |
+| Samsung Research America Internship | [2027 Summer Intern, Computational Designer, 3D Specialist](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8963051002)  | San Francisco, CA, USA | $36–$63/hr |  | Dec 8 |
 | Rivian | [FPGA Design Intern (Summer 2027)](https://go.vansh.nyc/1OF)  | Champaign, IL |  |  | Dec 2 |
 | Microsoft | [UX Engineer Intern (Summer 2027)](https://go.vansh.nyc/1Nr)  | Redmond, WA |  |  | Dec 1 |
 | HP IQ | [Experience Design Intern (Summer 2027)](https://job-boards.greenhouse.io/hpiq/jobs/6230959004)  | San Francisco, CA | $40–$50/hr |  | Nov 11 |
@@ -162,12 +162,12 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Attain Sports | [Summer 2027 Sales and Hospitality Intern - Frederick Keys](https://job-boards.greenhouse.io/attainsports/jobs/5519782008)  | Frederick, MD | Unpaid | Any year | Dec 23 |
 | Divergent | [Summer 2027 Business Development (Aerospace &amp; Defense) Intern](https://job-boards.greenhouse.io/divergent/jobs/5510181008)  | Washington, District of Columbia, United… | $37–$40/hr | Juniors | Dec 21 |
 | Honeywell | [Sales- Summer 2027 Intern](https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/164238) 🚫 | United States | $20–$41.5/hr | Freshmen, sophomores, juniors, grad students · 3.0 GPA | Dec 16 |
-| Samsung Research America Internship | [2027 Summer Intern, Open Innovation, Visual Display Partnerships](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981435002)  | 665 Clyde Avenue, Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 15 |
 | Macy's | [Macy's 2027 Summer Internship – Customer: Customer Relationship Management (CRM)](https://ebwh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/93434)  | New York, NY, United States |  | Sophomores, juniors, seniors | Oct 6 |
 | Macy's | [Macy's 2027 Summer Internship – Customer: Loyalty](https://ebwh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/93390)  | New York, NY, United States |  | Sophomores, juniors, seniors | Oct 6 |
-| Waymo | [2027 Summer Intern, MBA, Salesforce Product Owner](https://careers.withwaymo.com/jobs?gh_jid=8198582)  | Los Angeles, California, United States | $50/hr | Grad students only | Sep 15 |
 | Robinhood | [Crypto Partnership Intern (Summer 2027)](https://boards.greenhouse.io/robinhood/jobs/8193710?t=gh_src=&gh_jid=8193710)  | New York, NY | $33/hr | Juniors, grad students | Sep 14 |
 | Honeywell Aerospace | [Program Management and Support Intern - Summer 2027](https://icfcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/119850) 🚫 | United States | $25–$44.85/hr | Freshmen, sophomores, juniors, grad students · 3.0 GPA | Aug 31 |
+| Samsung Research America Internship | [2027 Summer Intern, Open Innovation, Visual Display Partnerships](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981435002)  | Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 15 |
+| Waymo | [2027 Summer Intern, MBA, Salesforce Product Owner](https://careers.withwaymo.com/jobs?gh_jid=8198582)  | Los Angeles, California, United States | $50/hr | Grad students only | Sep 15 |
 | M Booth | [Summer 2027 Intern, Strategic Partnerships](https://job-boards.greenhouse.io/mbooth/jobs/8987775002)  | New York, NY | $20/hr |  | Dec 18 |
 | Snowflake | [Sales Development Representative Intern (Summer 2027, Atlanta)](https://jobs.ashbyhq.com/snowflake/5aabf6e6-22e2-43c3-89f7-b3202e2d655b)  | US-GA-Atlanta | $21–$23/hr |  | Nov 30 |
 
@@ -177,9 +177,9 @@ Say what you want to do and what year you are, and get the 10 internships to app
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
+| DeciBio Consulting | [Life Science Summer Analyst (2027)](https://www.decibio.com/careers/open-positions?gh_jid=8692893002) 🚫 | Los Angeles | $1,500/wk | Juniors, seniors, grad students | Aug 14 |
 | Lightmatter | [Optical Packaging Integration Internship – Summer 2027](https://boards.greenhouse.io/lightmatter/jobs/5478834008?gh_jid=5478834008)  | Mountain View, CA | $53–$57/hr | Grad students only | Nov 16 |
 | Formlabs | [PhD Intern - Materials Science (Summer 2027)](https://careers.formlabs.com/job/8212694/apply/?gh_jid=8212694)  | Somerville, MA | $1,500–$1,900/wk | Grad students only | Sep 17 |
-| DeciBio Consulting | [Life Science Summer Analyst (2027)](https://www.decibio.com/careers/open-positions?gh_jid=8692893002) 🚫 | Los Angeles | $1,500/wk | Juniors, seniors, grad students | Aug 14 |
 | Applied Research Associates | [Computational Science Intern (Summer 2027)](https://go.vansh.nyc/26F)  | Alexandria, VA |  |  | Dec 21 |
 | Vital Lyfe | [Membrane Science Internship - Summer 2027](https://jobs.ashbyhq.com/vital-lyfe/04fa8f15-e129-4cf0-8c2a-af9c773d51d2)  | Los Angeles - Greater Area | $30–$33/hr |  | Dec 11 |
 | Atwell Internships | [Health &amp; Safety Internship - Summer 2027](https://job-boards.greenhouse.io/atwellinternships/jobs/5319109007)  | Dallas, Texas, United States; San Antonio… |  |  | Dec 7 |

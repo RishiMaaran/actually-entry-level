@@ -1,5 +1,6 @@
 """Email alerts without a mail server: one GitHub issue per field. The bot comments with the day's new
-internships, and GitHub mails the comment to everyone who subscribed to that issue."""
+internships, and GitHub mails the comment to everyone who subscribed to that issue. The issues are closed,
+so they do not count as open problems. Subscribing and mailing work the same on a closed one."""
 
 import json
 import os
@@ -59,10 +60,10 @@ def page() -> str:
     """What goes inside <main> on alerts/."""
     threads = json.loads(THREADS.read_text())
     feed = lambda path, name: (
-        f'<td><button type="button" class="copy" data-link="{render.SITE}/{path}/feed.xml" aria-label="Copy the {escape(name)} feed link">Copy feed link</button></td>'
+        f'<td><button type="button" class="copy" data-link="{render.SITE}/{path}/feed.xml" aria-label="Copy feed link: {escape(name)}">Copy feed link</button></td>'
     )
     fields = "".join(
-        f'<tr><th scope="row">{escape(name)}</th><td><a class="button" href="https://github.com/{render.REPO}/issues/{threads[slug]}" aria-label="{escape(name)} on GitHub">Open on GitHub</a></td>{feed(slug, name)}</tr>'
+        f'<tr><th scope="row">{escape(name)}</th><td><a class="button" href="https://github.com/{render.REPO}/issues/{threads[slug]}" aria-label="Open on GitHub: {escape(name)}">Open on GitHub</a></td>{feed(slug, name)}</tr>'
         for slug, name in render.FIELD_NAMES.items() if slug in threads
     )
     label = lambda year: "Grad student" if year == "grad" else year.capitalize()

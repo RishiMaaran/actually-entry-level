@@ -25,7 +25,8 @@ _CLASS = re.compile(rf"\b{_PLACES}\b", re.I)
 _SCHOOL = re.compile(
     r"\b(?:rising|incoming|current(?:ly)?(?: an?)?|entering)\s+(?:college |undergraduate |university )?(?:freshm|sophomore|junior|senior)|\bfreshm[ae]n\b|\bsophomores?\b"
     r"|\b(?:juniors?|seniors?)(?:\s*(?:,|/|or|and|&)\s*)+(?:rising )?(?:juniors?|seniors?)\b(?! (?:engineer|leader|manage|staff|level|team|developer|analyst|associate|member|colleague|scientist|executive))"
-    r"|\b(?:junior|senior)s?(?:,| or| and|/)+ ?(?:a )?grad(?:uate)?[ -](?:level )?students?\b|\bentering\b[^.;]{0,60}\bas an? (?:junior|senior)\b|\b(?:junior|senior)[ -](?:year|standing|status|class|level student)\b", re.I
+    r"|\b(?:junior|senior)s?(?:,| or| and|/)+ ?(?:a )?grad(?:uate)?[ -](?:level )?students?\b|\bentering\b[^.;]{0,60}\bas an? (?:junior|senior)\b|\b(?:junior|senior)[ -](?:year|standing|status|class|level student)\b"
+    r"|\bundergrad\w*\W{1,3}(?:juniors?|seniors?)\b", re.I
 )
 _AT_WORK = re.compile(r"\b(?:senior|junior)[ -](?:level )?(?:leader\w*|manage\w*|engineer\w*|staff|executive\w*|team\w*|developer\w*|analyst\w*|associate\w*|member\w*|scientist\w*|living|director\w*|colleague\w*|stakeholder\w*|housing|citizen\w*|vice)\b", re.I)
 _RISING = re.compile(r"\b(?:rising|incoming|entering|will be)\b", re.I)
@@ -50,12 +51,14 @@ _DONE = re.compile(
 )
 _PAY = re.compile(r"[$€£]\s?\d|\bper hour\b|/\s?h(?:ou)?r\b", re.I)
 
-_STUDYING = re.compile(r"\b(?:enrolled|enrollment|pursuing|pursue|working toward?s?|students?|studying|candidates?|completing)\b", re.I)
+_STUDYING = re.compile(r"\b(?:enrolled|enrollment|pursuing|pursue|working toward?s?|students?|studying|candidates?|completing|(?:graduate|junior|senior) (?:standing|status)|currently an? under-?graduate)\b", re.I)
+# A field of its own settles it: "Education Level: Undergraduate (Junior–Senior)".
+_UNDERGRADS_ONLY = re.compile(r"^(?:education(?:al)? )?level ?: ?under-?grad\w*(?!.*(?<!under)(?<!under-)\bgrad)", re.I)
 _UNDER = re.compile(
     r"\bunder-?grad\w*|\bbachelor|\bassociate'?’?s?['’]? degree|(?-i:\bB\.?\s?(?:S|A|Eng|Sc|BA|FA|Arch|Tech)\b|\bB\.E\b|\bBE/|^S\.,)|\b(?:four|4|two|2)[- ]year (?:college|degree|university|program|or\b)|\bcollege student|\bin college\b|\bcollege or\b|\bfreshm|\bsophomore", re.I
 )
 _OVER = re.compile(
-    r"\bmaster(?:['’]?s)?\b(?! data| plan| schedul)|(?-i:\bM\.?\s?(?:S|A|Sc|BA)\b|\bM2\b|\bBac ?\+ ?5\b)|\bph\.?\s?d\b|\bdoctora\w+|(?<!recent )(?<!new )(?<!fresh )\bgraduate[- ](?:[\w-]+ ){0,2}(?:students?|degrees?|programs?|school)\b|\bgraduate[- ]level\b"
+    r"\bmaster(?:['’]?s)?\b(?! data| plan| schedul)|(?-i:\bM\.?\s?(?:S|A|Sc|BA)\b|\bM2\b|\bBac ?\+ ?5\b)|\bph\.?\s?d\b|\bdoctora\w+|(?<!recent )(?<!new )(?<!fresh )\bgraduate[- ](?:[\w-]+ ){0,2}(?:students?|degrees?|programs?|school)\b|\bgraduate[- ]level\b|(?<!under )(?<!under-)\bgraduate (?:standing|status)\b|\bschool of pharmacy\b|\bpharmacy (?:school|student)"
     r"|(?<!new )\bgrad students?\b|\bundergrad(?:uate)?s?(?: students?)?(?:,| or| and|/| &)+ ?graduates?\b|\badvanced degree|\bpost-?grad\w*|\blaw (?:student|school)|(?-i:\bJ\.?D\b|\b[123]Ls?\b)|\bveterinary (?:student|school)|\bDVM student", re.I
 )
 _ANY_DEGREE = re.compile(r"\bdegree\b|\bcollege\b|\buniversity\b", re.I)
@@ -63,7 +66,7 @@ _GRAD_TITLE = re.compile(r"(?<!new )\bgrad intern|\bph\.?d\b|\bmba\b|\bmaster['�
 
 # What the title says about degrees. Words that only look like one are taken out first.
 _FALSE_FRIENDS = re.compile(
-    r"\b(?:non|pre)[\s-]?law\b|\bcontrol laws?\b|\blaw enforcement\b|\b(?:scrum|web|station|harbou?r|brew|quiz|paint)[\s-]?masters?\b"
+    r"\b(?:non|pre)[\s-]?law\b|\bpre[\s-]?grad(?:uate)?s?\b|\bcontrol laws?\b|\blaw enforcement\b|\b(?:scrum|web|station|harbou?r|brew|quiz|paint)[\s-]?masters?\b"
     r"|\bmaster[\s-]?(?:data|plan\w*|schedul\w*|control|electric\w*|brand)\b|\bMS[\s-](?:office|excel|teams|word|access|project|dynamics|sql|azure|365)\b"
     r"|\bJD(?:\.com|\s+(?:power|sports|edwards))\b|\bnew[\s-]?grad(?:uate)?s?\b", re.I
 )
@@ -75,7 +78,9 @@ _OVER_TITLE = re.compile(
     r"|\bJ\.?D\b|\b[123]Ls?\b|\bLL\.M\b"
     r"|(?i:\bph\.?\s?d\b|\bdoctora(?:l|te)\b|\bmaster['’]?s\b|\bmaster (?:students?|thesis|degree|level|interns?)\b|[/(]\s*master\s*\)|\bm\.?sc\b|\bm\.?eng\b|\bmba\b|\bpost-?\s?doc\w*"
     r"|\blaw (?:students?|clerks?|interns?(?:hips?)?|externs?(?:hips?)?|school)\b|(?<!under)(?<!under-)\bgraduate[\s-](?:students?|level|degree)\b|\(graduate\)|\bundergrad(?:uate)?s?\s*(?:/|&|and|or)\s*grad(?:uate)?s?\b"
-    r"|\b(?:dvm|vmd|pharm\.?d)\b|\bveterinary students?\b|\bveterinarian (?:extern|intern))"
+    r"|\b(?:dvm|vmd|pharm\.?d)\b|\bveterinary students?\b|\bveterinarian (?:extern|intern)"
+    # A pharmacy intern is a pharmacy student. "Pharmacy Technician Intern" and "Pharmacy Data Intern" are not.
+    r"|\bpharm(?:acy|acist)(?:\s*/\s*pharm\w+)?(?:[\s,/-]+(?:student|grad(?:uate)?))*[\s,/-]+intern(?:ship)?s?\b|\bintern,? pharmacist\b|\bpharmacy student\b)"
 )
 _UNDER_TITLE = re.compile(
     rf"\bB\.?S\b|\bB\.?A\b(?={_WITH}{_DEGREE})|\b{_DEGREE}{_WITH}B\.?A\b|\(B\.?A\.?\)|(?i:\bunder-?\s?grad|\bbachelor|\bupperclass|\bunderclass|\bb\.?sc\b|\bb\.?tech\b|\bdegree\s*/\s*master)"
@@ -83,7 +88,10 @@ _UNDER_TITLE = re.compile(
 _CLASS_OF = re.compile(
     r"\bclass of 20[23]\d\b|\bgrad(?:uation)? (?:year|date)\b|\bgraduating\b|\b20[23]\d(?: [\w'’/]+)? graduates\b|\b20[23]\d graduate\s*(?:[)\],;]|$)", re.I
 )
-_HIGH_SCHOOL = re.compile(r"\bhigh[\s-]?school", re.I)
+# "A degree in Engineering, Business, or an MBA program" takes any degree.
+_EITHER = re.compile(r"\b(?:pursuing|enrolled in|working towards?) (?:an? )?degree\b[^.;]*\bor (?:an? )?(?:MBA|master)", re.I)
+# A requirement that is only the degree: "Master’s in Industrial Engineering or Supply Chain Management".
+_BARE_DEGREE = re.compile(r"^(?:an? )?(?:master['’]?s|m\.?sc?\.?|ph\.?\s?d\.?|doctorate)(?: degree)?(?: candidates?)? (?:in|or)\b", re.I)
 # Programs whose own official page says which years they take: company, title, classes. Nothing from guides or memory.
 PROGRAMS = (
     # "a 1st or 2nd year full time enrolled bachelor student (Freshmen/Sophomore) during the academic term immediately
@@ -111,7 +119,7 @@ _BREAK = re.compile(
 _GLUED = re.compile(r"(?<=;)\s+|(?<=[a-z0-9)]\.)(?=[A-Z][a-z])")
 _WISH_HEAD = re.compile(
     r"^\W*(?:(?:preferred|bonus|additional preferred)(?: (?:but not required|qualif\w+|skills?|experiences?|education|requirements?|credentials?|knowledge|points?|background|competenc\w+)\b.*|\W*)|nice[\s-]to[\s-]haves?\b.*|pluses\W*"
-    r"|(?:what|ways|how|things)\b.*\b(?:stand out|set you apart)\b.*)$", re.I
+    r"|(?:what|ways|how|things)\b.*\b(?:stand out|set you apart)\b.*|knowledge, skills (?:&|and) abilities preferred\W*|(?:highly |strongly )?preferred candidates\b.*:)$", re.I
 )
 _NEXT_HEAD = re.compile(r":$|\b(?:qualif|requir|responsib|about|benefit|compens|eligib|education|what|who|how|why|pay|salary|location|perks|details|logistics|duration)", re.I)
 
@@ -234,16 +242,22 @@ def _level(title: str, lines: list[str]) -> int:
     """Undergraduates, graduate students or both."""
     # "Enrolled in a graduate program and holds a bachelor's degree" is not open to undergraduates,
     # "pursuing or recently completed a bachelor's or master's degree" is.
-    lines = [re.sub(r"(?<!recently )(?<!already )(?<!\bor )\b(?:holds?|holding|completed) (?:an? )?bachelor['’]?s?\b", " ", line, flags=re.I) for line in lines]
+    # "Provide the transcript for your current program, not your undergraduate transcript" asks for no undergraduate.
+    lines = [re.sub(r"(?<!recently )(?<!already )(?<!\bor )\b(?:holds?|holding|completed) (?:an? )?bachelor['’]?s?\b|\bnot (?:your |the |an? )?under-?grad\w*", " ", line, flags=re.I) for line in lines]
     study = [line for line in lines if _STUDYING.search(line) and (_UNDER.search(line) or _OVER.search(line) or _ANY_DEGREE.search(line))]
+    study = study or [line for line in lines if _BARE_DEGREE.search(line)]
+    if any(_UNDERGRADS_ONLY.search(line) for line in lines):
+        return UNDERGRAD
     under = any(_UNDER.search(line) for line in study) or any(_named(_plain(line)) for line in lines if not _SOFT.search(line))
     over = any(_OVER.search(line) for line in study)
-    if any(_ANY_DEGREE.search(line) and not _UNDER.search(line) and not _OVER.search(line) for line in study):
+    # "Rising seniors pursuing a degree in economics" has said which degree.
+    plain = lambda line: _ANY_DEGREE.search(line) and not _UNDER.search(line) and not _OVER.search(line) and (not (named := _named(_plain(line))) or named & GRAD)
+    if any(plain(line) or _EITHER.search(line) for line in study):
         return ALL
     if over and not under:
         firm = [line for line in study if _OVER.search(line) and not _SOFT.search(line)]
         return GRAD if firm else ALL
-    if _GRAD_TITLE.search(title) and not under and not re.search(r"\bunder-?grad|\bbachelor|\bBS\b", title, re.I):
+    if _GRAD_TITLE.search(_FALSE_FRIENDS.sub(" ", title)) and not under and not re.search(r"\bunder-?grad|\bbachelor|\bBS\b", title, re.I):
         return GRAD
     return UNDERGRAD if under and not over else ALL
 
@@ -263,8 +277,6 @@ def _from_title(title: str, today: date, company: str) -> tuple[int, int]:
 
 def who(title: str, lines: list[str], today: date, company: str = "") -> int:
     """Bits of CLASSES that may apply; 0 when the ad does not say."""
-    if _HIGH_SCHOOL.search(title):
-        return 0  # pupils are none of the classes
     named, titled = _from_title(title, today, company)
     if named:
         return named
@@ -307,7 +319,8 @@ def gpa(lines: list[str]) -> str:
     """The lowest GPA the ad requires, or ''."""
     found = []
     for line in lines:
-        if not _GPA.search(line) or _SOFT.search(line) or len(line) > 300:
+        # "Successful applicants typically have a GPA of 3.7" describes who gets in, not who may apply.
+        if not _GPA.search(line) or _SOFT.search(line) or len(line) > 300 or re.search(r"\btypically\b", line, re.I):
             continue
         found += [float(m[1]) for m in _SCORE.finditer(_OUT_OF.sub(" ", line)) if abs(m.start() - _GPA.search(line).start()) < 60]
     return f"{min(found):.2f}".removesuffix("0") if found and min(found) < 4 else ""

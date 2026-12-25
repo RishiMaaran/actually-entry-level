@@ -1,7 +1,8 @@
 name: daily
 on:
-  schedule:
+  schedule: # GitHub sometimes skips a run or starts it hours late, so there is a second try
     - cron: "17 9 * * *"
+    - cron: "37 13 * * *"
   workflow_dispatch:
     inputs:
       accept:
@@ -21,11 +22,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # Today's jobs may already be online. Asked at GitHub, because this run may have waited for another one.
+      - id: online
+        if: github.event_name == 'schedule'
+        run: |
+          day=$(gh api "repos/$GH_REPO/contents/docs/api/stats.json" --jq .content | base64 -d | jq -r .date) || day=unknown
+          echo "The site shows $day."
+          [ "$day" != "$(date -u +%F)" ] || echo "done=yes" >>"$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
+        if: steps.online.outputs.done != 'yes'
+        with:
+          ref: ${{ github.ref_name }}
       - run: python3 -m unittest discover tests
+        if: steps.online.outputs.done != 'yes'
       - run: python3 -u -m bot ${{ inputs.accept && '--accept' || '' }}
+        if: steps.online.outputs.done != 'yes'
         timeout-minutes: 210 # a step that runs out of time counts as failed; a job would count as cancelled
       - run: ./publish.sh
+        if: steps.online.outputs.done != 'yes'
         timeout-minutes: 40
       # One open issue while the update is broken, closed by the first run that works.
       - if: failure()

@@ -25,7 +25,8 @@ PROBLEM = ROOT / "problem.txt"  # what publish.sh reports after the rest is onli
 ALERTS = ROOT / "alerts.json"  # what bot/alerts.py mails out after the site is online
 STALE_DAYS = 90  # open longer than this: probably a ghost job
 OLDEST = 300  # too old even for a title that names an upcoming year
-OFTEN_REFUSES = {"workday"}  # turns most of GitHub's computers away, so a day without it is normal and not a broken run
+# Workday turns most of GitHub's computers away, and "sitemap" is a handful of employers, where one bad day looks like a collapse.
+OFTEN_REFUSES = {"workday", "sitemap"}  # a day without these is normal and not a broken run
 DEAD_AFTER = 7  # days a board may be missing before it is only checked on Sundays
 
 _STATES = "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC"
@@ -66,7 +67,7 @@ def is_us(job) -> bool:
 def is_stale(title, posted, today) -> bool:
     """A year in the title says more than the posting date: "Summer 2027 Intern" opens a year ahead."""
     age = (today - date.fromisoformat(posted)).days
-    if age > OLDEST:
+    if age > OLDEST or classify.season_over(title, today):
         return True
     year = max(map(int, re.findall(r"(?<!\d)20\d\d(?!\d)", title)), default=None)
     if year and year >= (today + timedelta(days=120)).year:  # in December, this year's jobs are not upcoming
@@ -94,7 +95,7 @@ _NOT_PAY = re.compile(
     r"|referrals?|scholarships?|coverage|lifetime|fees?|costs?|sav(?:e|ings)|bill(?:ed|ing)|overtime|experienced|senior|per diem|meals?|vouchers?|OTE|up to|minimum wage|contribut\w*|match(?:ing)?|earning potential|incentives?|typically|clients?|customers?)\b", re.I
 )
 _AFTER_NOT_PAY = re.compile(r"^[\s(,-]{0,3}(?:[mb]n?\b|(?:SGD|AUD|NZD|HKD|MXN)\b|million|billion|trillion|%|(?!plus|and|with)(?:[\w-]+ ){0,2}(?:stipends?|bonus(?:es)?|allowances?|reimbursement|differentials?|funding|raised|OTE|commissions?|insurance)\b|(?:paid )?training|\(training|per (?:point|visit|day|semester|unit)|for (?:housing|rent|meals|relocation|travel))", re.I)
-_LIKELY = {"hour": (10, 200), "week": (200, 7000), "biweek": (500, 14000), "month": (500, 25000), "year": (18000, 500000)}  # outside of this it is something else
+_LIKELY = {"hour": (7.25, 200), "week": (200, 7000), "biweek": (500, 14000), "month": (500, 25000), "year": (18000, 500000)}  # outside of this it is something else
 
 
 def _period(text) -> str:
@@ -113,10 +114,10 @@ def pay_in(text) -> str:
                 before = f"{last} {before}"  # "Pay range:" on a line of its own
             cues = list(_PAY_CUE.finditer(before))
             period = _period(high_per or high_ly or per or per_ly)
-            about = before[cues[-1].start() :] if cues else before
-            if period == "hour":  # "a stipend of $24/hour" is a wage
-                about = about.replace("stipend", "")
-            if _NOT_PAY.search(about) or _AFTER_NOT_PAY.match(line[m.end() :]):
+            about, rest = before[cues[-1].start() :] if cues else before, line[m.end() :]
+            if period == "hour":  # "a stipend of $24/hour (stipends are taxed)" is a wage
+                about, rest = about.replace("stipend", ""), rest.replace("(stipends", "(")
+            if _NOT_PAY.search(about) or _AFTER_NOT_PAY.match(rest):
                 continue
             if not cues and period != "hour":
                 continue
@@ -126,7 +127,8 @@ def pay_in(text) -> str:
             low, high = low * (1000 if low_k else 1), high * (1000 if high_k or (low_k and not m[7]) else 1)
             if not period:
                 said = _PERIOD.findall(before)
-                period = _period(said[-1]) if said else "year" if low >= 20000 else ""
+                # "Compensation ranges from $34 to $48" can only be an hour.
+                period = _period(said[-1]) if said else "year" if low >= 20000 else "hour" if m[7] and 12 <= low < high <= 120 else ""
             if period and _LIKELY[period][0] <= low <= high <= min(_LIKELY[period][1], 5 * low):
                 sign = sign.upper()
                 after = re.match(r"[\s(]{1,2}(USD|CAD|EUR|GBP)\b", line[m.end() :])  # "$20 - $30/hr (CAD)"
@@ -281,7 +283,8 @@ def record(job, board, old, today) -> dict:
     claim = classify.claim(title)
     kind = claim or job.get("kind")
     if board["ats"] == "usajobs":
-        judged |= {"who": 0, "gpa": "", "closes": _iso(job["rev"])}  # the government lists its own closing dates
+        # The government lists its own closing dates. Of the years, only what the title says is sure: "Law Clerk (2L)".
+        judged |= {"who": who.who(title, [], today, company) if kind == "intern" else 0, "gpa": "", "closes": _iso(job["rev"])}
     elif "description" in job:
         judged |= who.read(title, job["description"], today, company=company) if kind == "intern" else who.NOTHING
     else:

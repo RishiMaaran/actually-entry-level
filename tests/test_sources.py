@@ -11,6 +11,7 @@ from unittest import mock
 
 from bot import alerts, fetch, js, skills
 from bot.__main__ import one_each, pay_in, unseen
+from bot.fetch import _pay_ranges
 
 BASE = "https://acme.wd5.myworkdayjobs.com/"
 
@@ -27,7 +28,7 @@ class Workday(unittest.TestCase):
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
 
     def ad(self, title):
-        data = {"title": title, "description": "Know Python.", "datePosted": "2026-12-20", "jobLocation": {"address": {"addressLocality": "US, TX, Austin", "addressCountry": "United States of America"}}}
+        data = {"@type": "JobPosting", "title": title, "description": "Know Python.", "datePosted": "2026-12-20", "jobLocation": {"address": {"addressLocality": "US, TX, Austin", "addressCountry": "United States of America"}}}
         return f'<script type="application/ld+json">{json.dumps(data)}</script>'
 
     def get(self, url, ats="", tries=3, parse=json.loads):
@@ -121,6 +122,12 @@ class Merge(unittest.TestCase):
         other = self.job("other", "Delta Dental", "Application Development Intern (Summer 2027)", "Boston, MA")
         self.assertEqual([j["id"] for j in unseen({"copy": copy, "other": other}, before)], ["other"])
 
+    def test_pay_ranges_of_several_cities(self):
+        span = lambda low, high, currency="USD": {"min_cents": low * 100, "max_cents": high * 100, "currency_type": currency, "title": "Hourly pay"}
+        self.assertEqual(_pay_ranges([span(70, 70), span(60, 85), span(20, 30, "CAD")]), "$60–$85/hr")
+        self.assertEqual(_pay_ranges([span(40, 50), span(90000, 120000)]), "$40–$50/hr")
+        self.assertEqual(_pay_ranges([]), "")
+
     def test_pay(self):
         for text, pay in {
             "The hourly rate is $20 - $71 per hour.": "$20–$71/hr", "Pay: $32.50/hour": "$32.5/hr", "$25.00 USD to $30.00 USD an hour": "$25–$30/hr", "$25-30/hr": "$25–$30/hr",
@@ -129,7 +136,8 @@ class Merge(unittest.TestCase):
             "Salary $80,000 per year": "$80k", "Base salary: $100K-$180K": "$100k–$180k", "<p>Pay range</p><p>$19—$28 USD per hour</p>": "$19–$28/hr", "Salary: $4,275 - $5,417 CAD/month": "CAD 4,275–CAD 5,417/mo",
             "Interns receive a stipend of $24/hour": "$24/hr", "Pay Rate: $55.00 per hour + relocation stipend": "$55/hr",
             "$20 - $30/hr (CAD)": "CAD 20–CAD 30/hr", "Add'l Incentive Compensation: Individuals can earn an annual incentive compensation range of $19,200 - $28,800": "",
-            "We raised $50 million": "", "We have raised $500,000 in funding": "", "$5 per hour": "", "Pay: $27-29": "", "Paid internship plus a housing stipend of $3,000 per month": "", "A relocation bonus of $20,000 is paid": "",
+            "We raised $50 million": "", "We have raised $500,000 in funding": "", "$5 per hour": "", "Pay: $27-29": "$27–$29/hr", "Pay: $27": "", "Compensation range: $7.25/hr–$19.00/hr": "$7.25–$19/hr",
+            "Interns receive a stipend amount of $24/hour (stipends are taxed)": "$24/hr", "Pay includes a $20/hour housing stipend": "", "Paid internship plus a housing stipend of $3,000 per month": "", "A relocation bonus of $20,000 is paid": "",
             "Tuition reimbursement of $25,000 per year": "", "Compensation includes a sign-on bonus of $30,000": "", "Annual revenue of $90,000,000 and 40,000 employees": "", "100% company-paid medical, plus $100k life insurance": "",
             "The company pays $1,500 a month rent stipend": "", "You will manage a $250,000 annual budget": "",
         }.items():

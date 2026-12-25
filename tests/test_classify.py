@@ -1,6 +1,8 @@
 import unittest
 
-from bot.classify import claim, field, judge, no_visa, unpaid, wide
+from datetime import date
+
+from bot.classify import claim, field, judge, no_visa, season_over, unpaid, wide
 from bot.grow import boards_in
 
 
@@ -18,6 +20,26 @@ class Claim(unittest.TestCase):
         }
         for title, expected in cases.items():
             self.assertEqual(claim(title), expected, title)
+
+    def test_programs_for_high_school_pupils_are_not_listed(self):
+        for title in (
+            "HolderRISE High School Internship - Georgia", "High School Internship, Software Engineering (Summer 2027)", "High School Intern (AZ) - Machinist (US Persons)",
+            "Summer High-school Intern Program (SHIP) - Boulder, CO", "Manufacturing Co-Op - High School Students - Spring 2027", "Legal and HR Operations Co-Op (High School Summer Opportunity)",
+            "Emerging Talent Program - High School Manufacturing Fabrication Intern", "Spring 2027 High School Internship: Leasing Consultant - Phoenix, Arizona",
+        ):
+            self.assertIsNone(claim(title), title)
+        for title in ("High School Outreach Intern", "High School Sports Marketing Intern", "Intern - High School or College Students"):
+            self.assertEqual(claim(title), "intern", title)
+
+    def test_seasons_that_are_over(self):
+        today = date(2026, 12, 25)
+        for title in ("Summer 2026 Intern – Pediatric Oncology Translational Research Lab", "Fall 2026 Marketing Intern", "2026 Summer Intern"):
+            self.assertTrue(season_over(title, today), title)
+        for title in (
+            "Winter 2026–2027 Campaign Finance and Operations Intern", "R&D Intern (Fall 2026/Spring-Summer 2027)", "Robotics Mechanical Engineering Intern (Fall/Winter 2026)",
+            "Product Intern (Fall 2026-27)", "Summer 2027 Intern (Class of 2026)", "Spring Boot Developer Intern 2026", "Software Intern",
+        ):
+            self.assertFalse(season_over(title, today), title)
 
     def test_titles_that_also_cover_experienced_people(self):
         for title in ("Corporate Development - Summer 2027 Graduate Student Associate", 
@@ -85,6 +107,10 @@ class Judge(unittest.TestCase):
             "<p>Professional Qualifications Registered Dietitian II:</p><li>Minimum of 3 years of experience practicing as a Registered Dietitian.</li>"
             "<p>Professional Qualifications Registered Dietitian III:</p><li>Minimum of 7 years of experience practicing as a Registered Dietitian.</li>",
         )
+        self.check("fake", "<p>We need 5+ years of professional experience with Java.</p>")
+        self.check("fake", "<p>We are looking for someone with at least 3 years of experience.</p>")
+        for boast in ("We need interns. We have 20 years of experience in sales.", "We need you! Our founders have 10+ years of experience.", "We need 5+ years of our combined experience."):
+            self.assertNotEqual(judge(f"<p>{boast}</p>")[0], "fake", boast)
         self.check("fake", "<li>Provide Tier III technical support, Level 2 and Level 3.</li><li>3+ years of experience supporting enterprise network and systems infrastructure.</li>")
 
     def test_school_and_internships_that_count_are_unclear(self):
@@ -158,6 +184,10 @@ class Rest(unittest.TestCase):
             "U.S. Citizenship is required due to the nature of our work.", "Applicant for this intern position must be a (i) U.S. citizen or national",
             "Visa sponsorship for this role is currently not available.", "Please note that immigration sponsorship is not offered for this specific opening.",
             "William Blair is not currently hiring individuals for this position who now or in the future require sponsorship for employment visa status.",
+            "Applicants must be permanently authorized to work in the US.",
+            "Visa Sponsorship Available: No",
+            "As such, US person status (including US citizens, U.S. permanent residents, individuals granted U.S. asylum status, or individuals admitted in U.S. refugee status) is a required qualification for this position.",
+            "Because our employees are provided access to export-controlled items, our policy is to only hire “U.S. persons” who are permitted to have access to our technology without an export license.",
         ):
             self.assertTrue(no_visa(line), line)
         for line in (

@@ -17,6 +17,16 @@ _ENTRY = re.compile(
     re.I,
 )
 _INTERN = re.compile(r"\b(?:intern|extern)(?:ship)?s?\b|\bco-?op\b|\bworking student\b|\bsummer analyst\b", re.I)
+# Programs for high school pupils are not internships a college student can get. "High School Outreach Intern" is one.
+_PUPILS = re.compile(
+    r"\bhigh[\s-]?school(?:ers?)?\b(?!\s*(?:/|&|\bor\b|\band\b))(?!\s+(?:sports?|athletics?|outreach|recruit\w*|admissions?|partnerships?|programs?|education|relations|coach\w*|teach\w*|grad\w*|diploma|equivalen\w*)\b)", re.I
+)
+_COLLEGE = re.compile(r"\bcollege\b|\buniversity\b|\bundergrad", re.I)
+# When a season is over, as (years after the one in the title, month). "Winter 2026" may run into spring 2027.
+_SEASON_END = {"spring": (0, 6), "summer": (0, 9), "fall": (0, 12), "autumn": (0, 12), "winter": (1, 4)}
+_SEASON = re.compile(r"\b(spring(?! ?boot)|summer|fall|autumn|winter)\b", re.I)
+_SEASON_YEAR = re.compile(r"(?<!\d)20(\d\d)(?:\s*[-–—/]\s*(\d\d))?(?!\d)")
+_GRADUATION_YEAR = re.compile(r"\bclass of 20\d\d\b|\b20\d\d (?:[\w'’/]+ )?grad\w*", re.I)
 _NOT_ENTRY = re.compile(
     r"\b(?:senior|sr|staff|principal|lead|director|head|vp|vice president|manager|mentor|coach|teacher|instructor|supervisor"
     r"|mid|mid[\s-]?level|expression of interest|talent (?:pool|community|network|pipeline)|general application|postdoc\w*"
@@ -121,14 +131,17 @@ _NO_SPONSOR = re.compile(
     r"\b(?:not|unable to|cannot|can['’]t|won['’]t|don['’]t|doesn['’]t)\b(?:(?!discriminat|\bonly\b|\bwait\b|\bhesitate|\blimit|\bobligated|\bbut\b|\band we\b)[^.\n]){0,70}\bsponsor(?!ed (?:by|event))\w*"
     r"|\bno (?:[\w-]+ ){0,3}sponsorship\b|\bwithout (?:(?:the )?need for )?[^.\n]{0,60}\bsponsorship\b(?! for an? export)"
     r"|\bnot (?:currently |presently |be |able to |going to )*(?:hir|consider|accept|interview|employ)\w*\b[^.\n]{0,120}\brequir\w* (?:[\w-]+ ){0,4}sponsorship\b"
-    r"|\bsponsorship\b(?! policy)[^.\n]{0,45}\b(?:not|un)\s?(?:be )?(?:currently )?(?:available|offered|provided|possible|supported)\b",
+    r"|\bsponsorship\b(?! policy)[^.\n]{0,45}\b(?:not|un)\s?(?:be )?(?:currently )?(?:available|offered|provided|possible|supported)\b"
+    r"|\bsponsorship (?:is )?(?:available|offered|provided) ?: ?no\b",
     re.I,
 )
 _SPONSORS = re.compile(r"\bwe (?:do |can |will |happily |gladly )?sponsor\b|\bwill sponsor\b|\bsponsorship (?:is )?available\b", re.I)
 _US = r"(?:u\.?\s?s\.?|united states|american)"
 _CITIZENS = re.compile(
     rf"\bmust be (?:either )?(?:an? )?(?:\(\w\) )?(?:an? )?{_US} (?:citizen|person|national)|\bonly {_US} citizens\b"
-    r"|\bcitizenship(?: \(?or [\w\s/-]{1,40}| and [\w\s/-]{1,30})? (?:is |are )?(?:required|mandatory)\b(?!: no\b)|\brequires? (?:\w+\.? ){0,2}citizenship\b",
+    r"|\bcitizenship(?: \(?or [\w\s/-]{1,40}| and [\w\s/-]{1,30})? (?:is |are )?(?:required|mandatory)\b(?!: no\b)|\brequires? (?:\w+\.? ){0,2}citizenship\b"
+    r"|\bmust be permanently (?:authori[sz]ed|eligible) to work\b|\bonly (?:hire|employ)s? [\x22“'‘]?u\.?s\.? persons?\b"
+    r"|\bu\.?s\.? person status\b[^\n]{0,220}\bis (?:a )?requir",
     re.I,
 )
 _EQUAL = re.compile(r"\bregardless\b|\bdiscriminat|\bwithout regard\b", re.I)
@@ -146,11 +159,24 @@ _STILL_PAID = re.compile(r"\b(?:unpaid|parental|medical|family) leave\b|\btime (
 def claim(title: str) -> str | None:
     """'intern', 'entry', or None when the title does not claim to be a starter job."""
     title = _HARMLESS.sub(" ", title[:300])
+    if _PUPILS.search(title) and not _COLLEGE.search(title):
+        return None
     if _NOT_ENTRY.search(title) or (_HIRING.search(title) and not _HIRED.search(title)):
         return None
     if _INTERN.search(title):
         return "intern"
     return "entry" if _ENTRY.search(title) else None
+
+
+def season_over(title: str, today) -> bool:
+    """True when every season the title names has ended: "Fall 2026", but not "Winter 2026-2027"."""
+    title = _GRADUATION_YEAR.sub(" ", title[:300])
+    seasons = [_SEASON_END[m[1].lower()] for m in _SEASON.finditer(title)]
+    years = [2000 + int(year) for m in _SEASON_YEAR.finditer(title) for year in m.groups() if year]
+    if not seasons or not years:
+        return False
+    later, month = max(seasons)
+    return (today.year, today.month) >= (max(years) + later, month)
 
 
 def wide(title: str) -> bool:
@@ -189,6 +215,10 @@ def _num(token: str) -> int:
     return int(token) if token.isdigit() else _WORDS[token.lower()]
 
 
+# "We" is usually a boast ("We have 20 years of experience"), but not in "We need 5+ years".
+_WE_ASK = re.compile(r"(?:^|[.;:]\s)\W*we (?:need|require|ask for|are looking for someone with)\s+(?:at least\s+|a minimum of\s+|minimum\s+)?$", re.I)
+
+
 def _weigh(line: str, m: re.Match) -> str:
     """What one "N years" means for the applicant: 'demand', 'unclear', 'none' (open to beginners) or '' (something else)."""
     low, before, after = _num(m[1]), line[: m.start()], line[m.end() :]
@@ -211,9 +241,10 @@ def _weigh(line: str, m: re.Match) -> str:
     gap = near[: _EXPERIENCE.search(near).start()] if _EXPERIENCE.search(near) else near[:30]
     if _NOT_WORK.search(gap):
         return "unclear"
-    if not (start or _DEMAND.search(before) or re.search(r"\b(?:required|minimum|is a must)\b", near, re.I)):
+    asks = _WE_ASK.search(before)
+    if not (start or asks or _DEMAND.search(before) or re.search(r"\b(?:required|minimum|is a must)\b", near, re.I)):
         return "unclear"
-    if _SOFT.search(line) or _NEGATED.search(line) or _OR_BEFORE.search(before) or (_BRAG_START if start else _BRAG).search(line):
+    if _SOFT.search(line) or _NEGATED.search(line) or _OR_BEFORE.search(before) or (_BRAG_START if start else _BRAG).search(after if asks else line):
         return "unclear"
     return "demand"
 

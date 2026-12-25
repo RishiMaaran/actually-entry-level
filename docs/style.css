@@ -73,6 +73,7 @@ input[type=radio],#cv{position:absolute;opacity:0;width:1px;height:1px;min-heigh
 #ten{margin:22px 0 26px;padding:0 var(--side)}
 .tenhead h2{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.028em}
 .tenhead p{color:var(--dim);margin:4px 0 14px}
+.undo{min-height:28px;padding:0 4px;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 #ten ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px}
 #ten ol>li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 16px;padding:18px;background:var(--soft)}
 #ten .logo{width:64px;height:64px;padding:8px}
@@ -140,7 +141,7 @@ span.logo{padding:0;display:grid;place-items:center;background:var(--tile);color
 .facts b{font-weight:700}
 .jobs time{text-align:right;white-space:nowrap}
 .pips{display:inline-flex;gap:7px;font-size:13px}
-.pips i{color:var(--edge);text-decoration:line-through}
+.pips i{color:#8d9097;text-decoration:line-through}
 .pips .in{color:var(--ink);text-decoration:none;font-weight:650}
 .pips .me{background:var(--ink);color:var(--paper);padding:0 5px}
 .match{display:block;margin-top:4px}

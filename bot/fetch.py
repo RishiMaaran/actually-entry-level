@@ -1,4 +1,5 @@
-"""Clients for public job APIs that need no key: Greenhouse, Lever, Ashby, Workable, Oracle Recruiting and USAJOBS.
+"""Clients for public job sources that need no key: Greenhouse, Lever, Ashby, Workable, Oracle Recruiting, USAJOBS,
+Workday, and employers' own career sites.
 
 Oracle documents its career site endpoints in "REST API for Oracle Fusion Cloud HCM" (Recruiting CE Job Requisitions).
 Workable lists its endpoint at help.workable.com ("Troubleshooting API issues"). USAJOBS publishes
@@ -8,6 +9,9 @@ the shape of the Workable answer come from github.com/kalil0321/ats-scrapers (MI
 Workday has no public API. The bot reads what each employer's robots.txt offers to every crawler: the
 sitemap, and the JobPosting data on the job page. Employers that forbid robots, such as Amazon, come
 from the yearly student list at github.com/vanshb03 (MIT, see NOTICE), without the ad's text.
+
+A few employers run a career site of their own, such as Disney, Nike and Citi. It is read the same way: the sitemap
+its robots.txt allows, and the JobPosting data on each job page.
 """
 
 import gzip
@@ -29,13 +33,13 @@ from .classify import claim
 from .render import REPO, season
 
 AGENT = f"actually-entry-level-bot (+https://github.com/{REPO})"
-WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "oracle": 2, "community": 1}
+WORKERS = {"greenhouse": 4, "ashby": 4, "lever": 1, "workable": 2, "usajobs": 1, "workday": 2, "oracle": 2, "community": 1, "sitemap": 2}
 # Seconds between requests. api.lever.co/robots.txt asks for one per second;
 # Greenhouse answers 429 to short bursts above roughly ten per second;
 # Workable documents 10 requests per 10 seconds, but blocked us after about 370 boards at one per second
 # and about 500 at one per three seconds. Workday refuses one request in five at 1.5 seconds and half at one.
 # Oracle publishes no limit and its career hosts have no robots.txt, so one request a second across all employers.
-MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "oracle": 1.0, "community": 1.0}
+MIN_GAP = {"greenhouse": 0.25, "ashby": 0.2, "lever": 1.0, "workable": 3.0, "usajobs": 1.0, "workday": 2.5, "oracle": 1.0, "community": 1.0, "sitemap": 1.0}
 # Read each board once in this many days: about 285 Workable boards and 67 Workday employers a day.
 DAYS_PER_ROUND = {"workable": 21, "workday": 7}
 FIRST_PAUSE = 10  # seconds to hold after a 429, doubled each time
@@ -158,6 +162,18 @@ def _money(low, high, currency, interval) -> str:
     return "" if per == "/hr" and top < 5 else text + per  # "$1/hr" is a form filled in to get past it
 
 
+def _pay_ranges(ranges: list[dict]) -> str:
+    """Greenhouse lists one range per city or degree. Together, unless they are an hour's pay and a year's."""
+    if not ranges:
+        return ""
+    first = ranges[0]
+    same = [r for r in ranges if r["currency_type"] == first["currency_type"]]
+    low, high = min(r["min_cents"] or 0 for r in same) / 100, max(r["max_cents"] or 0 for r in same) / 100
+    if not low or high > 5 * low:
+        low, high = (first["min_cents"] or 0) / 100, (first["max_cents"] or 0) / 100
+    return _money(low, high, first["currency_type"], first.get("title"))
+
+
 def _reread(job: dict, old: dict | None, url: str, ats: str):
     """The posting's own page, or None to go without: gone, or unreadable today."""
     try:
@@ -194,9 +210,7 @@ def greenhouse(slug: str, known: dict):
                     jobs.append(job)
                 continue
             job["description"] = detail.get("content") or ""
-            pay = next(iter(detail.get("pay_input_ranges") or []), None)
-            if pay:
-                job["pay"] = _money((pay["min_cents"] or 0) / 100, (pay["max_cents"] or 0) / 100, pay["currency_type"], pay.get("title"))
+            job["pay"] = _pay_ranges(detail.get("pay_input_ranges") or [])
         jobs.append(job)
     return total, jobs
 
@@ -414,32 +428,58 @@ def _abroad(url: str) -> bool:
     return bool(title and _ABROAD.search(place) and not _MAYBE_US.search(place))
 
 
-def _workday_page(url: str) -> dict | None:
-    """The JobPosting data employers publish for search engines, or None when the ad is closed."""
-    page = get(url, "workday", parse=lambda body: body.decode("utf-8", "replace"))
-    m = _POSTING.search(page)
-    if not m:
-        return None
-    data = json.loads(m[1], strict=False)
-    places = [(p.get("address") or {}) for p in (data["jobLocation"] if isinstance(data.get("jobLocation"), list) else [data.get("jobLocation") or {}])]
-    where = " · ".join(dict.fromkeys(filter(None, (_workday_place(p.get("addressLocality") or "") for p in places))))
+def _unescaped(text: str) -> str:
+    """Some employers escape a place twice: "10 &amp;amp; 50 Moulton St"."""
+    return html.unescape(html.unescape(text))
+
+
+def _text(body: bytes) -> str:
+    return body.decode("utf-8", "replace")
+
+
+def _job_posting(url: str, ats: str) -> tuple[dict, list[dict]] | None:
+    """The JobPosting data employers publish for search engines and its addresses, or None when the ad is closed."""
+    for block in _POSTING.findall(get(url, ats, parse=_text)):
+        data = json.loads(block, strict=False)
+        for posting in data if isinstance(data, list) else [data]:
+            if posting.get("@type") == "JobPosting":
+                places = posting.get("jobLocation") or []
+                return posting, [p.get("address") or {} for p in (places if isinstance(places, list) else [places])]
+    return None
+
+
+def _posting_fields(data: dict, places: list[str], countries: list[str]) -> dict:
+    us = next((c for c in countries if c in ("US", "USA", "United States", "United States of America")), "")
     return {
-        "title": html.unescape(data["title"]), "where": where, "country": next((p["addressCountry"] for p in places if p.get("addressCountry")), ""),
+        "title": html.unescape(data["title"]), "where": " · ".join(dict.fromkeys(filter(None, places))), "country": us or next(filter(None, countries), ""),
         "posted": _day(data.get("datePosted")), "remote": data.get("jobLocationType") == "TELECOMMUTE", "description": html.unescape(data.get("description") or ""),
     }
+
+
+def _workday_page(url: str) -> dict | None:
+    found = _job_posting(url, "workday")
+    if not found:
+        return None
+    data, places = found
+    return _posting_fields(data, [_workday_place(_unescaped(p.get("addressLocality") or "")) for p in places], [p.get("addressCountry") or "" for p in places])
+
+
+def _read_before(before: dict) -> dict:
+    """A posting whose page is not read this time, as it was published."""
+    return {"title": before["title"], "where": _unescaped(before["where"]), "country": "United States" if before["us"] else "Abroad", "posted": before["posted"], "remote": before["remote"]}
 
 
 def workday(slug: str, known: dict):
     tenant = urllib.parse.unquote(slug)  # "nvidia.wd5"
     base = f"https://{tenant}.myworkdayjobs.com/"
     rules = urllib.robotparser.RobotFileParser()
-    text = get(base + "robots.txt", "workday", parse=lambda body: body.decode("utf-8", "replace"))
+    text = get(base + "robots.txt", "workday", parse=_text)
     rules.parse(text.splitlines())
     maps = [m for m in re.findall(r"(?im)^sitemap:\s*(\S+)", text) if m.startswith(base) and rules.can_fetch(AGENT, m) and not _CLOSED_SITE.search(m[len(base):])]
     maps.sort(key=lambda m: not _STUDENT_SITE.search(m[len(base):]))
     links, full = {}, False
     for sitemap in maps[:SITES_PER_EMPLOYER]:
-        found = re.findall(r"<loc>([^<]+)", get(sitemap, "workday", parse=lambda body: body.decode("utf-8", "replace")))
+        found = re.findall(r"<loc>([^<]+)", get(sitemap, "workday", parse=_text))
         full = full or len(found) >= SITEMAP_FULL
         for link in map(html.unescape, found):
             number = link.rsplit("_", 1)[-1]
@@ -461,7 +501,7 @@ def workday(slug: str, known: dict):
         url = links.get(key) or before["url"]
         job = {"id": key, "url": url, "company": "", "rev": "read"}
         if before and before["rev"] == "read" and zlib.crc32(key.encode()) % REREAD_ROUNDS != visit:
-            jobs.append(job | {"title": before["title"], "where": before["where"], "country": "United States" if before["us"] else "Abroad", "posted": before["posted"], "remote": before["remote"]})
+            jobs.append(job | _read_before(before))
             continue
         try:
             page = _workday_page(url)
@@ -473,6 +513,87 @@ def workday(slug: str, known: dict):
             print(f"skip posting {key}: {type(error).__name__}: {error}")
             continue
         if page and claim(page["title"]):
+            jobs.append(job | page)
+    return len(links), jobs
+
+
+SITEMAPS_PER_SITE = 20  # an index can list one sitemap per language
+SITE_REREAD_DAYS = 7  # a known ad is read again once in this many days
+
+
+def sitemap(slug: str, known: dict):
+    """An employer's own career site. The slug is its sitemap without the scheme, as in "careers.nike.com/sitemap.xml"."""
+    slug = urllib.parse.unquote(slug)
+    host = slug.partition("/")[0]
+    base = f"https://{host}/"
+    rules = urllib.robotparser.RobotFileParser()
+    try:
+        rules.parse(get(base + "robots.txt", "sitemap", parse=_text).splitlines())
+    except Gone:  # no robots.txt forbids nothing
+        rules.parse([])
+    maps, links = [f"https://{slug}"], {}
+    for number, address in enumerate(maps):  # an index adds its sitemaps to the list while it is walked
+        if number >= SITEMAPS_PER_SITE:
+            break
+        if not rules.can_fetch(AGENT, address):
+            continue
+        try:
+            text = get(address, "sitemap", parse=_text)
+        except Gone:
+            if not number:
+                raise
+            continue
+        for link in map(html.unescape, re.findall(r"<loc>\s*([^<\s]+)", text)):
+            if not link.startswith(base):
+                continue
+            if link.endswith(".xml"):
+                if link not in maps:
+                    maps.append(link)
+            elif "/job/" in link and rules.can_fetch(AGENT, link):
+                link = urllib.parse.quote(link, safe=":/?&=#%+,;@!$'()*")  # some addresses hold accented letters
+                parts = urllib.parse.urlsplit(link).path.strip("/").split("/")
+                code = max(parts, key=lambda part: sum(c.isdigit() for c in part))  # "10167279", "R-97433"
+                key = f"sm-{host}-{code}"
+                if any(c.isdigit() for c in code) and (key not in links or len(link) < len(links[key])):  # the address without a language
+                    links[key] = link
+    old = {i: j for i, j in known.items() if j["board"] == f"sitemap/{slug}"}
+    # The address holds the title, so only starter jobs cost a page. Internships come before the day's limit cuts in.
+    new = {}
+    for key, link in links.items():
+        name = urllib.parse.unquote(max(urllib.parse.urlsplit(link).path.split("/"), key=len)).replace("-", " ")
+        if key not in old and (kind := claim(name)):
+            new[key] = kind
+    today = date.today().toordinal() % SITE_REREAD_DAYS
+    jobs = []
+    for key in sorted(new, key=lambda key: new[key] != "intern")[:NEW_PER_EMPLOYER] + [key for key in old if key in links]:
+        before = old.get(key)
+        job = {"id": key, "url": links[key], "company": "", "rev": "read"}
+        if before and before["rev"] == "read" and zlib.crc32(key.encode()) % SITE_REREAD_DAYS != today:
+            jobs.append(job | _read_before(before))
+            continue
+        try:
+            found = _job_posting(links[key], "sitemap")
+            if not found:
+                continue
+            data, places = found
+            names = []
+            for place in places:
+                town, state = _unescaped(place.get("addressLocality") or ""), _unescaped(place.get("addressRegion") or "")
+                names.append(", ".join(filter(None, (town, "" if state == town else state))))
+            countries = [c.get("name", "") if isinstance(c := p.get("addressCountry") or "", dict) else c for p in places]
+            page = _posting_fields(data, names, countries)
+        except Gone:
+            continue
+        except SourceDown:
+            raise
+        except Exception as error:  # one broken page must not lose the employer
+            print(f"skip posting {key}: {type(error).__name__}: {error}")
+            if before:  # keep it and ask again tomorrow
+                jobs.append(job | {"rev": before["rev"]} | _read_before(before))
+            continue
+        if claim(page["title"]):
+            if before:  # some sites stamp today's date on every ad
+                page["posted"] = before["posted"]
             jobs.append(job | page)
     return len(links), jobs
 
@@ -503,7 +624,7 @@ def community(slug: str, known: dict):
     return len(items), jobs
 
 
-CLIENTS = {"workday": workday, "community": community, "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "oracle": oracle, "usajobs": usajobs}
+CLIENTS = {"workday": workday, "community": community, "greenhouse": greenhouse, "lever": lever, "ashby": ashby, "workable": workable, "oracle": oracle, "usajobs": usajobs, "sitemap": sitemap}
 
 # Control characters and half emoji, which neither XML nor UTF-8 can hold.
 _UNPRINTABLE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
