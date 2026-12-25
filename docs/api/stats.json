@@ -1,15 +1,15 @@
 {
  "date": "2026-12-25",
- "boards": 12759,
- "openings": 363600,
- "titles": 11090,
- "old": 3775,
+ "boards": 12751,
+ "openings": 363535,
+ "titles": 11134,
+ "old": 3773,
  "old_share": 34,
- "claimed": 2805,
- "real": 2469,
+ "claimed": 2804,
+ "real": 2468,
  "fake": 118,
  "unclear": 218,
  "fake_share": 5,
- "listed": 8255,
- "interns": 6400
+ "listed": 8246,
+ "interns": 6404
 }

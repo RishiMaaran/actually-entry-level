@@ -5,11 +5,11 @@ A bot reads internship ads every day and finds the ones that take your year.
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Internships you can actually apply for: freshman, sophomore, junior, senior, grad student"></a>
 
 <!-- YEARS -->
-[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (151) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (306) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (548) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (260) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (595)
+[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (210) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (414) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (690) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (346) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (757)
 <!-- /YEARS -->
 
 <!-- NUMBERS -->
-**8,255 jobs today**, picked from 363,600 openings on 12,759 career pages. Updated 2026-12-25.
+**8,246 jobs today**, picked from 363,535 openings on 12,751 career pages. Updated 2026-12-25.
 <!-- /NUMBERS -->
 
 [Match them to your résumé](https://rishimaaran.github.io/actually-entry-level/) (it stays in your browser) or [get new ones by email](https://rishimaaran.github.io/actually-entry-level/alerts/). Star this page to find it again.
@@ -19,26 +19,26 @@ A bot reads internship ads every day and finds the ones that take your year.
 <!-- JOBS -->
 ## Summer 2027 internships
 
-**3,014 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
+**3,026 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
 
 ### Software
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
+| Commonwealth Fusion Systems | [Intern - Fusion Technology Commercialization - Summer 2027](https://jobs.lever.co/cfsenergy/51746042-0fec-4a04-844e-0eb575a42e9a)  | Milpitas, CA | $25–$38/hr | Any year | Dec 23 |
 | Samsung Research America Internship | [2027 Summer Intern, Security Research Engineer (KNOX)](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8993554002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 23 |
+| Airborne Maintenance and Engineering Services | [Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/29c)  | Wilmington, OH |  |  | Dec 25 |
 | ByteDance | [Software Engineer Project Intern, AI Agent Security (Summer 2027)](https://go.vansh.nyc/28L)  | San Jose, CA |  |  | Dec 24 |
 | Cummins | [Information Technology Intern (Summer 2027)](https://go.vansh.nyc/28R)  | Columbus, IN |  |  | Dec 24 |
 | Fannie Mae | [Cybersecurity Program Intern, Enterprise (Summer 2027)](https://go.vansh.nyc/297) 🚫 | Reston, VA |  |  | Dec 24 |
 | Summit Credit Union | [Software/Application Engineer Intern (Summer 2027)](https://go.vansh.nyc/28O)  | Cottage Grove, WI |  |  | Dec 24 |
 | Public Service Enterprise Group | [IT Intern, EAPS Integration (Summer 2027)](https://go.vansh.nyc/28X)  | Newark, NJ |  |  | Dec 24 |
-| Commonwealth Fusion Systems | [Intern - Fusion Technology Commercialization - Summer 2027](https://jobs.lever.co/cfsenergy/51746042-0fec-4a04-844e-0eb575a42e9a)  | Milpitas, CA | $25–$38/hr |  | Dec 23 |
 | Zions Bancorporation | [Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/28N)  | Midvale, UT |  |  | Dec 23 |
 | Koniag Cyber Solutions | [Cybersecurity Intern (Summer 2027)](https://go.vansh.nyc/28S)  | Grand Rapids, MI |  |  | Dec 23 |
 | Primordiant | [Robot Software Intern (Summer 2027)](https://go.vansh.nyc/299)  | Menlo Park, CA |  |  | Dec 23 |
 | Veolia | [Manufacturing Software Engineer Intern (Summer 2027)](https://go.vansh.nyc/28p)  | Boulder, CO |  |  | Dec 23 |
-| Neurocrine Biosciences | [R&amp;D IT Analyst &amp; Applied AI Intern (Summer 2027)](https://go.vansh.nyc/28s)  | San Diego, CA |  |  | Dec 23 |
 
-**[All 1,241 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
+**[All 1,253 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
 
 ### Data & AI
 
@@ -57,7 +57,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Vallourec | [Business Development Data &amp; Analytics Intern (Summer 2027)](https://go.vansh.nyc/28I)  | Houston, TX |  |  | Dec 23 |
 | Evolv Technologies | [ML Engineer Intern, Edge AI &amp; Model Optimization (Summer 2027)](https://go.vansh.nyc/28B)  | Waltham, MA |  |  | Dec 23 |
 
-**[All 676 Data & AI internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=data-ai&summer=2027)**
+**[All 683 Data & AI internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=data-ai&summer=2027)**
 
 ### Business & Operations
 
@@ -68,13 +68,13 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Attain Sports | [Summer 2027 Groundskeeper Intern - Frederick Keys](https://job-boards.greenhouse.io/attainsports/jobs/5519805008)  | Frederick, MD | Unpaid | Any year | Dec 23 |
 | Crusoe | [FP&amp;A Intern, Summer 2027](https://jobs.ashbyhq.com/Crusoe/ace18f53-5eb1-4701-8d94-08d0bdd6bc80)  | San Francisco, CA - US | $36/hr | Juniors, seniors | Dec 23 |
 | Samsung Research America Internship | [2027 Summer Intern, SoC Modeling](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8989888002)  | 665 Clyde Avenue, Mountain View, CA, USA | $44–$63/hr | Grad students only | Dec 22 |
+| National Women's Law Center | [Summer 2027 Education &amp; Workplace Justice Internship (Undergraduate)](https://nwlc.org/jobs-at-nwlc/staff-positions/?gh_jid=5333630007)  | Washington, District of Columbia, United… | $18.4/hr | Sophomores, juniors, seniors | Dec 21 |
+| SharkNinja | [Summer 2027: Product Development Intern, Ninja (May to August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4731398006)  | Needham, MA, United States | $27–$33/hr | Juniors, seniors, grad students | Dec 21 |
+| Faith Technologies | [Digital Analyst Intern (Summer 2027)](https://go.vansh.nyc/29e)  | Menasha, WI |  |  | Dec 25 |
 | General Dynamics Information Technology | [Technical Intern (Summer 2027)](https://go.vansh.nyc/281) 🚫 | Falls Church, VA |  |  | Dec 23 |
 | Pegasystems | [Product Management Intern (Summer 2027)](https://go.vansh.nyc/293)  | Waltham, MA |  |  | Dec 23 |
 | Phoenix Contact | [Business Intelligence Intern - Summer 2027](https://job-boards.greenhouse.io/phoenixcontact/jobs/8241709003)  | Middletown, Pennsylvania |  |  | Dec 22 |
 | Phoenix Contact | [MarCom Intern - Summer 2027](https://job-boards.greenhouse.io/phoenixcontact/jobs/8241636003)  | Middletown, Pennsylvania |  |  | Dec 22 |
-| National Women's Law Center | [Summer 2027 Education &amp; Workplace Justice Internship (Undergraduate)](https://nwlc.org/jobs-at-nwlc/staff-positions/?gh_jid=5333630007)  | Washington, District of Columbia, United… | $18/hr |  | Dec 21 |
-| SharkNinja | [Summer 2027: Product Development Intern, Ninja (May to August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4731398006)  | Needham, MA, United States | $27–$33/hr |  | Dec 21 |
-| WPS | [Applications Integration Intern (Summer 2027)](https://go.vansh.nyc/27L)  | Boise, ID |  |  | Dec 21 |
 
 **[All 405 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
 
@@ -82,10 +82,10 @@ A bot reads internship ads every day and finds the ones that take your year.
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| Nuro | [2027 Summer Intern, MS/PhD, Scenario Reconstruction](https://nuro.ai/careersitem?gh_jid=8470431)  | Mountain View, California (HQ) |  | Grad students only | Dec 21 |
+| Nuro | [2027 Summer Intern, MS/PhD, Scenario Reconstruction](https://nuro.ai/careersitem?gh_jid=8470431)  | Mountain View, California (HQ) | $12k–$14k/mo | Grad students only | Dec 21 |
 | Verkada | [Hardware Engineer (Summer Co-Op 2027)](https://job-boards.greenhouse.io/verkada/jobs/5331186007)  | San Mateo, CA United States | $45/hr | Juniors, seniors, grad students | Dec 21 |
 | US Conec, Ltd. | [Engineering Intern - Summer 2027](https://job-boards.greenhouse.io/usconec/jobs/4561943009) 🚫 | Fort Worth, Texas, United States |  | Sophomores, juniors, seniors, grad students | Dec 21 |
-| Pacific Fusion | [Summer 2027 Pulsed Power Engineering Internship](https://job-boards.greenhouse.io/pacificfusion/jobs/4556920009)  | Los Lunas, NM | $30–$48/hr | Grad students only · 3.5 GPA | Dec 18 |
+| Pacific Fusion | [Summer 2027 Pulsed Power Engineering Internship](https://job-boards.greenhouse.io/pacificfusion/jobs/4556920009)  | Los Lunas, NM | $30–$48/hr | Grad students only | Dec 18 |
 | SharkNinja | [Summer 2027 Electrical Engineering Intern (May to August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4723161006)  | Needham, MA, United States | $27–$40/hr |  | Dec 23 |
 | Heron Power | [Intern, Electronics Design Engineer (Fall 2027, Spring/Summer 2028)](https://jobs.ashbyhq.com/heron-power/2a08ecdc-495f-46d4-be4b-e2dfe1d8fe48)  | Scotts Valley |  |  | Dec 23 |
 | Phoenix Contact | [Facilities Engineering Intern - Summer 2027](https://job-boards.greenhouse.io/phoenixcontact/jobs/8241719003)  | Middletown, Pennsylvania |  |  | Dec 22 |
@@ -95,26 +95,26 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Disney | [Site Reliability Engineering Intern (Summer 2027)](https://go.vansh.nyc/25T)  | Orlando, FL |  |  | Dec 19 |
 | Apex Clean Energy | [Performance Engineering Associate Intern (Summer 2027)](https://go.vansh.nyc/25s)  | Charlottesville, VA |  |  | Dec 18 |
 
-**[All 390 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
+**[All 388 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
 
 ### Finance & Legal
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| National Women's Law Center | [Summer 2027 Education &amp; Workplace Justice Intern (Law Student)](https://nwlc.org/jobs-at-nwlc/staff-positions/?gh_jid=5333643007)  | Washington, District of Columbia, United… | $18/hr | Grad students only | Dec 21 |
+| National Women's Law Center | [Summer 2027 Education &amp; Workplace Justice Intern (Law Student)](https://nwlc.org/jobs-at-nwlc/staff-positions/?gh_jid=5333643007)  | Washington, District of Columbia, United… | $18.4/hr | Grad students only | Dec 21 |
 | Faropoint | [Fund Finance Internship - Summer 2027](https://job-boards.greenhouse.io/faropoint/jobs/5327216007)  | Hoboken, New Jersey | $25/hr | Juniors | Dec 18 |
 | ACLU of New Jersey | [Summer Legal Intern 2027- ACLU-NJ](https://job-boards.greenhouse.io/aclunj/jobs/5511694008)  | Newark, NJ |  | Grad students only · Closes Jan 8, 2027 | Dec 15 |
-| Southern Poverty Law Center | [Intern, Justice, Equity, Diversity &amp; Inclusion - JEDI (Summer 2027)](https://job-boards.greenhouse.io/southernpovertylawcenter/jobs/8985982002)  | Atlanta, GA; Jackson, MS; New Orleans, LA… | $18/hr | Any year | Dec 14 |
-| Robinhood | [Financial Reporting Intern (Summer 2027)](https://boards.greenhouse.io/robinhood/jobs/8475675?t=gh_src=&gh_jid=8475675)  | Menlo Park, CA | $29/hr | Juniors, seniors | Dec 11 |
+| Southern Poverty Law Center | [Intern, Justice, Equity, Diversity &amp; Inclusion - JEDI (Summer 2027)](https://job-boards.greenhouse.io/southernpovertylawcenter/jobs/8985982002)  | Atlanta, GA; Jackson, MS; New Orleans, LA… | $18.4/hr | Sophomores, juniors, grad students | Dec 14 |
+| Robinhood | [Financial Reporting Intern (Summer 2027)](https://boards.greenhouse.io/robinhood/jobs/8475675?t=gh_src=&gh_jid=8475675)  | Menlo Park, CA | $29/hr | Juniors | Dec 11 |
 | Sunset Studios | [2027 NextGen Summer Internship - Studio Finance](https://jobs.ashbyhq.com/sunset-studios/a252003c-1c56-4fc6-98e6-4cc453f4b74a)  | Hollywood CA | $25/hr | Closes Jan 31, 2027 | Dec 18 |
 | Hudson Pacific Properties | [2027 NextGen Summer Internship - Tax](https://jobs.ashbyhq.com/hudson-pacific-properties/8fb679ab-ff07-4260-828f-8ffdcdbfb39f)  | Los Angeles CA | $25/hr | Closes Jan 31, 2027 | Dec 18 |
 | Hudson Pacific Properties | [2027 NextGen Summer Internship - Investments](https://jobs.ashbyhq.com/hudson-pacific-properties/274543ab-0f02-43a5-a80e-10ecdf4636a9)  | Los Angeles CA | $25/hr | Closes Jan 31, 2027 | Dec 18 |
 | Salesforce | [Summer 2027 Intern - Finance Operations Associate](https://salesforce.wd12.myworkdayjobs.com/Futureforce_Internships/job/Indiana---Indianapolis/Summer-2027-Intern---Finance-Operations-Associate_JR359638-1) 🌍 | Indiana - Indianapolis |  |  | Dec 16 |
-| Allworth Financial | [Financial Planning Intern - Albuquerque, NM (Summer 2027)](https://job-boards.greenhouse.io/allworthfinancial/jobs/8988421002)  | Albuquerque, NM | $20/hr |  | Dec 16 |
+| Allworth Financial | [Financial Planning Intern - Albuquerque, NM (Summer 2027)](https://job-boards.greenhouse.io/allworthfinancial/jobs/8988421002)  | Albuquerque, NM | $20/hr | Closes Dec 30 | Dec 16 |
 | B.F. Saul Company | [Investment Intern (Summer 2027)](https://jobs.lever.co/bfsaul/4b833ebc-24a2-4366-b8af-7fda425414ac)  | Bethesda, Maryland | $30/hr |  | Dec 15 |
 | KBRA | [2027 Summer Intern - Financial Institutions (Maryland)](https://job-boards.greenhouse.io/krollbondratingagency/jobs/8949044002) 🚫 | Frederick, Maryland, United States | $23/hr | Closes Jan 8, 2027 | Dec 11 |
 
-**[All 112 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
+**[All 110 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
 
 ### Design & Creative
 
@@ -144,7 +144,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 | BioMed Realty | [Internship - Marketing Communications, San Diego (Summer 2027)](https://job-boards.greenhouse.io/biomedrealty/jobs/4734857006)  | San Diego, CA | $21–$30/hr | Sophomores, juniors, grad students · Closes Jan 8, 2027 | Dec 14 |
 | NVIDIA | [Technical Marketing Engineering Intern, DGX - Summer 2027](https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/Technical-Marketing-Engineering-Intern--DGX---Summer-2027_JR2032252)  | Santa Clara, CA |  |  | Dec 22 |
 | Formlabs | [Talent Brand Intern (Summer 2027)](https://careers.formlabs.com/job/8488495/apply/?gh_jid=8488495)  | Somerville, MA | $1,225–$1,550/wk |  | Dec 21 |
-| Southern Poverty Law Center | [Intern, State Community Organizer, Georgia State Office (Summer 2027)](https://job-boards.greenhouse.io/southernpovertylawcenter/jobs/8994266002)  | Atlanta, GA | $18/hr |  | Dec 18 |
+| Southern Poverty Law Center | [Intern, State Community Organizer, Georgia State Office (Summer 2027)](https://job-boards.greenhouse.io/southernpovertylawcenter/jobs/8994266002)  | Atlanta, GA | $18.4/hr |  | Dec 18 |
 | M Booth | [Summer 2027 Intern, Media](https://job-boards.greenhouse.io/mbooth/jobs/8987732002)  | New York, NY | $20/hr |  | Dec 18 |
 | M Booth | [Summer 2027 Intern, Lifestyle (PR)](https://job-boards.greenhouse.io/mbooth/jobs/8987675002)  | New York, NY | $20/hr |  | Dec 18 |
 | Hudson Pacific Properties | [2027 NextGen Summer Internship - Marketing and Communications](https://jobs.ashbyhq.com/hudson-pacific-properties/57190e57-9c97-42bc-8787-08e872fb95dd)  | Los Angeles CA | $25/hr | Closes Jan 31, 2027 | Dec 18 |
@@ -171,7 +171,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 | OpenSesame | [Customer Success Internship - Summer 2027](https://boards.greenhouse.io/opensesame/jobs/8418220?gh_jid=8418220) 🌍 | Remote | $20/hr | Closes Feb 14, 2027 | Nov 25 |
 | Access Services | [Peer Support/Teen Talk Line Internship: Spring-Summer 2027](https://apply.workable.com/j/C7C89CEF54)  | Plymouth Meeting, Pennsylvania, United St… | Unpaid |  | Nov 13 |
 
-**[All 39 Sales & Support internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=sales&summer=2027)**
+**[All 37 Sales & Support internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=sales&summer=2027)**
 
 ### Health & Science
 
@@ -179,7 +179,7 @@ A bot reads internship ads every day and finds the ones that take your year.
 |:--|:--|:--|:--|:--|:--|
 | Lightmatter | [Optical Packaging Integration Internship – Summer 2027](https://boards.greenhouse.io/lightmatter/jobs/5478834008?gh_jid=5478834008)  | Mountain View, CA | $53–$57/hr | Grad students only | Nov 16 |
 | Formlabs | [PhD Intern - Materials Science (Summer 2027)](https://careers.formlabs.com/job/8212694/apply/?gh_jid=8212694)  | Somerville, MA | $1,500–$1,900/wk | Grad students only | Sep 17 |
-| DeciBio Consulting | [Life Science Summer Analyst (2027)](https://www.decibio.com/careers/open-positions?gh_jid=8692893002) 🚫 | Los Angeles |  | Juniors, seniors, grad students | Aug 14 |
+| DeciBio Consulting | [Life Science Summer Analyst (2027)](https://www.decibio.com/careers/open-positions?gh_jid=8692893002) 🚫 | Los Angeles | $1,500/wk | Juniors, seniors, grad students | Aug 14 |
 | Applied Research Associates | [Computational Science Intern (Summer 2027)](https://go.vansh.nyc/26F)  | Alexandria, VA |  |  | Dec 21 |
 | Vital Lyfe | [Membrane Science Internship - Summer 2027](https://jobs.ashbyhq.com/vital-lyfe/04fa8f15-e129-4cf0-8c2a-af9c773d51d2)  | Los Angeles - Greater Area | $30–$33/hr |  | Dec 11 |
 | Atwell Internships | [Health &amp; Safety Internship - Summer 2027](https://job-boards.greenhouse.io/atwellinternships/jobs/5319109007)  | Dallas, Texas, United States; San Antonio… |  |  | Dec 7 |
@@ -188,9 +188,9 @@ A bot reads internship ads every day and finds the ones that take your year.
 | Metalenz | [Optical Metrology Intern Summer 2027](https://jobs.ashbyhq.com/metalenz/ecc0e9f9-e83e-4d72-abff-0bf6651850d4)  | Boston, MA | $5,500–$8,500/mo |  | Nov 5 |
 | Metalenz | [Meta-Optics Intern Summer 2027](https://jobs.ashbyhq.com/metalenz/c8150d66-9f72-4508-ac94-8a7efa54e206)  | Boston, MA | $5,500–$8,500/mo |  | Nov 2 |
 | LLNL | [Predictive Science Academic Alliance Program IV Student Intern (Summer 2027)](https://go.vansh.nyc/bw)  | Livermore, CA |  |  | Oct 19 |
-| General Matter | [Summer 2027 Internship - Environmental, Health &amp; Safety (EHS)](https://job-boards.greenhouse.io/generalmatter/jobs/5376633008)  | Los Angeles, CA |  |  | Aug 26 |
+| General Matter | [Summer 2027 Internship - Environmental, Health &amp; Safety (EHS)](https://job-boards.greenhouse.io/generalmatter/jobs/5376633008)  | Los Angeles, CA | $28–$36/hr |  | Aug 26 |
 
-**[All 13 Health & Science internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=health-science&summer=2027)**
+**[All 12 Health & Science internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=health-science&summer=2027)**
 <!-- /JOBS -->
 
 Graduating? [See full-time first jobs →](https://rishimaaran.github.io/actually-entry-level/?kind=entry)
