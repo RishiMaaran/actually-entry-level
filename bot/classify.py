@@ -120,6 +120,7 @@ _BASE_PAY = re.compile(r"\b(?<!no )base (?:pay|salary|wage)|\bplus\b.*\bcommissi
 _NO_SPONSOR = re.compile(
     r"\b(?:not|unable to|cannot|can['’]t|won['’]t|don['’]t|doesn['’]t)\b(?:(?!discriminat|\bonly\b|\bwait\b|\bhesitate|\blimit|\bobligated|\bbut\b|\band we\b)[^.\n]){0,70}\bsponsor(?!ed (?:by|event))\w*"
     r"|\bno (?:[\w-]+ ){0,3}sponsorship\b|\bwithout (?:(?:the )?need for )?[^.\n]{0,60}\bsponsorship\b(?! for an? export)"
+    r"|\bnot (?:currently |presently |be |able to |going to )*(?:hir|consider|accept|interview|employ)\w*\b[^.\n]{0,120}\brequir\w* (?:[\w-]+ ){0,4}sponsorship\b"
     r"|\bsponsorship\b(?! policy)[^.\n]{0,45}\b(?:not|un)\s?(?:be )?(?:currently )?(?:available|offered|provided|possible|supported)\b",
     re.I,
 )

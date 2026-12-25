@@ -1,6 +1,6 @@
 # Actually Entry-Level
 
-A bot reads internship ads every day and finds the ones that take your year.
+Say what you want to do and what year you are, and get the 10 internships to apply to today. A bot reads the ads every day and knows which ones take your year.
 
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
@@ -101,12 +101,12 @@ A bot reads internship ads every day and finds the ones that take your year.
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| National Women's Law Center | [Summer 2027 Education &amp; Workplace Justice Intern (Law Student)](https://nwlc.org/jobs-at-nwlc/staff-positions/?gh_jid=5333643007)  | Washington, District of Columbia, United… | $18.4/hr | Grad students only | Dec 21 |
-| Faropoint | [Fund Finance Internship - Summer 2027](https://job-boards.greenhouse.io/faropoint/jobs/5327216007)  | Hoboken, New Jersey | $25/hr | Juniors | Dec 18 |
 | Robinhood | [Financial Reporting Intern (Summer 2027)](https://boards.greenhouse.io/robinhood/jobs/8475675?t=gh_src=&gh_jid=8475675)  | Menlo Park, CA | $29/hr | Juniors | Dec 11 |
+| Obra Capital, Inc | [2027 Summer Analyst, Corporate Accounting](https://job-boards.greenhouse.io/obracapitalinc/jobs/4545580009)  | New York, NY, USA | $35/hr | Juniors, grad students · 3.7 GPA | Dec 9 |
 | Sony Music Entertainment Internship Program (US) | [Summer 2027 Business &amp; Legal Affairs Internship, New York City - Onsite](https://job-boards.greenhouse.io/sonymusicinternshipsus/jobs/8966376002)  | United States, New York, New York +1 more | $20/hr | Any year · Closes Jan 15, 2027 | Dec 1 |
 | Robinhood | [Financial Analyst Intern (Summer 2027)](https://boards.greenhouse.io/robinhood/jobs/8430220?t=gh_src=&gh_jid=8430220)  | New York, NY | $29/hr | Juniors | Dec 1 |
 | Hasbro | [2027 Summer Finance Internships](https://job-boards.greenhouse.io/hasbro/jobs/4470038009) 🚫 | Boston, Massachusetts, United States; Ren… | $34–$38/hr | Juniors, grad students | Oct 28 |
+| Lincoln International | [2027 M&amp;A Summer Associate Intern](http://www.lincolninternational.com/greenhouse/?gh_jid=8106841)  | Chicago, IL; New York, NY; Los Angeles, CA | $175k | Grad students only | Aug 4 |
 | Salesforce | [Summer 2027 Intern - Finance Operations Associate](https://salesforce.wd12.myworkdayjobs.com/Futureforce_Internships/job/Indiana---Indianapolis/Summer-2027-Intern---Finance-Operations-Associate_JR359638-1) 🌍 | Indiana - Indianapolis |  |  | Dec 16 |
 | SharkNinja | [Summer 2027: Commercial Finance Internship, Americas (May through August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4727554006)  | Needham, MA, United States | $26–$35/hr |  | Nov 10 |
 | SharkNinja | [Summer 2027: Category Finance Intern (May through August)](https://job-boards.greenhouse.io/sharkninjaoperatingllc/jobs/4714635006)  | Needham, MA, United States | $28–$34/hr |  | Nov 10 |

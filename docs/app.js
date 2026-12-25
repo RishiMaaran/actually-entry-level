@@ -8,6 +8,11 @@ const PAGE = 60;
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const SHORT = { nyc: "new york", sf: "san francisco", swe: "software engineer", ml: "machine learning" };
 const mine = document.querySelector("#mine");
+const ten = document.querySelector("#ten"), nudge = document.querySelector("#nudge");
+// "Who has investment banking internships": exact goals go under the fields in the same menu.
+const exact = Object.assign(document.createElement("optgroup"), { label: "More exact" });
+exact.append(...Object.entries(GOALS).sort(([, a], [, b]) => a.name.localeCompare(b.name)).map(([key, goal]) => new Option(goal.name, `to-${key}`)));
+form.elements.field.append(exact);
 const store = {
   get: (key, other) => { try { return JSON.parse(localStorage.getItem(key)) ?? other; } catch { return other; } },
   set: (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window: nothing is kept */ } },
@@ -184,6 +189,121 @@ function hourly(pay) {
   return rate <= 250 ? rate : 0;
 }
 
+// 2 if the title is the goal itself, 1 if it leads there.
+function aim(goal, job) {
+  if (goal.not?.test(job.title)) return 0;
+  return goal.is.test(job.title) ? 2 : goal.near.test(job.title) ? 1 : 0;
+}
+
+const ahead = (iso) => Math.round((new Date(iso) - new Date(today)) / 864e5);
+// Banks hire "2028 Summer Analysts" two summers ahead, so the year in the title says who it is for, even if the ad does not.
+const SUMMER = new Date().getFullYear() + (new Date().getMonth() >= 7);
+function analystYear(job) {
+  const year = /summer analyst|investment banking/i.test(job.title) && job.title.match(/\b20\d\d\b/)?.[0];
+  return year ? 4 >> (year - SUMMER) : 0; // next summer takes today's juniors, the one after that sophomores
+}
+
+// "2028 Summer Analyst - Dartmouth" is a posting for one campus.
+const CAMPUS = /\b(?:dartmouth|harvard|yale|princeton|columbia university|cornell|brown university|upenn|wharton|stanford|berkeley|ucla|usc|nyu|mit|duke|notre dame|georgetown|northwestern|vanderbilt|emory|unc|uva|villanova|boston college|howard|spelman|morehouse|hbcu)\b/i;
+
+// Points for what makes an ad worth applying to today. Every reason that counts is also written under the job.
+function worth(job, goal, year) {
+  let points = goal ? aim(goal, job) * 20 : 0;
+  const old = -ahead(job.posted), left = job.closes ? ahead(job.closes) : 99, fit = match(job), usual = job.who ? 0 : analystYear(job);
+  if (job.who & year) points += 40;
+  if (usual) points += usual === year ? 25 : -60;
+  points += left <= 14 ? 25 : left <= 30 ? 12 : 0;
+  points += old <= 3 ? 20 : old <= 7 ? 14 : old <= 14 ? 8 : old <= 30 ? 3 : old > 90 ? -12 : 0;
+  points += [0, 12, 9, 0][job.rank];
+  if (fit) points += Math.min(1, fit.score) * 30;
+  if (CAMPUS.test(job.title)) points -= 45;
+  if (job.pay === "Unpaid") points -= 15;
+  else if (job.pay) points += 3;
+  return points;
+}
+
+function reasons(job, year) {
+  const me = YEARS.find(([bit]) => bit === year)[1], why = [], fit = match(job), left = job.closes && ahead(job.closes), old = -ahead(job.posted);
+  if (job.who === 31) why.push("Takes any year");
+  else if (job.who) why.push(`Takes ${me}`);
+  else if (analystYear(job) === year) why.push(`${job.title.match(/\b20\d\d\b/)[0]} analyst jobs usually go to ${me}, but the ad doesn’t say`);
+  else why.push("No year listed, so check the ad");
+  const campus = job.title.match(CAMPUS)?.[0];
+  if (campus) why.push(`Looks like it’s only for ${campus} students`);
+  if (job.closes) why.push(left <= 0 ? "Closes today" : left === 1 ? "Closes tomorrow" : `Closes ${day(job.closes).split(",")[0]}, ${left} days left`);
+  if (old <= 7) why.push(old <= 0 ? "Posted today" : old === 1 ? "Posted yesterday" : `Posted ${old} days ago`);
+  if (job.pay) why.push(/^\$[\d.,]+k(?:–\$[\d.,]+k)?$/.test(job.pay) ? `Paid at a ${job.pay} yearly rate` : job.pay);
+  if (job.gpa) why.push(`${job.gpa} GPA`);
+  if (job.noVisa) why.push(job.federal ? "US citizens only" : "No visa sponsorship");
+  if (fit?.have.length) why.push(`You have ${fit.have.slice(0, 4).join(", ")}`);
+  const ask = fit ? fit.missing : job.skills;
+  if (ask.length) why.push(`${fit ? "You’re missing" : "Asks for"} ${ask.slice(0, 4).join(", ")}`);
+  if (job.listed) why.push("From a student list, not read by our bot");
+  return why;
+}
+
+// A chatbot is good at the application and bad at finding live ads, so hand it the ad.
+function claude(job, me) {
+  const text = `I'm a ${me} applying to "${job.title}" at ${job.company}: ${job.url}\n\nOpen the ad and tell me the 5 things they will look for. If you can't open it, ask me to paste it. Then ask me for my résumé and rewrite my 3 most relevant bullets for this ad. Use only things I really did. End with 3 interview questions they are likely to ask.`;
+  return `https://claude.ai/new?q=${encodeURIComponent(text)}`;
+}
+
+// What someone did with each ad, so it does not come back tomorrow.
+const handled = store.get("handled", {});
+let extra = store.get("extra", {});
+function drawTen(goal, f) {
+  const year = +f.year, on = !!(year && f.field && f.kind !== "entry");
+  ten.hidden = !on;
+  nudge.hidden = on || !!f.q;
+  if (!on) return;
+  const done = Object.values(handled).filter((entry) => entry.day === today), room = 10 + (extra.day === today ? extra.more : 0) - done.length;
+  const open = matches.filter((group) => !group.some((job) => handled[job.url]) && (!goal || group.some((job) => aim(goal, job))))
+    .map(([job, ...also]) => ({ job, also, points: worth(job, goal, year) })).filter(({ points }) => points > 0).sort((a, b) => b.points - a.points);
+  // A second job at the same company has to be clearly better than somebody else's first, and a third even more.
+  const times = {};
+  for (const item of open) {
+    const key = item.job.logo || item.job.company;
+    times[key] = (times[key] || 0) + 1;
+    item.turn = item.points - 25 * (times[key] - 1);
+  }
+  const picks = [...open].sort((a, b) => b.turn - a.turn).slice(0, Math.max(0, room));
+  const what = goal?.name || form.elements.field.selectedOptions[0].text, applied = done.filter((entry) => entry.did === "applied").length;
+  ten.querySelector("h2").textContent = picks.length ? `Apply to ${picks.length === 1 ? "this one" : `these ${picks.length}`} today` : done.length ? "That’s today’s list done" : "Nothing good enough today";
+  document.querySelector("#tensaid").textContent = [
+    applied && `${applied} applied today.`,
+    picks.length ? `The best of ${open.length.toLocaleString()} open for ${what}. New ads come in every day.` : open.length ? `${open.length.toLocaleString()} more are waiting. Come back tomorrow, or keep going.` : `We have no more for ${what} that take your year. Try a wider field.`,
+  ].filter(Boolean).join(" ");
+  document.querySelector("#tenmore").hidden = !(room <= 0 && open.length);
+  ten.querySelector("ol").replaceChildren(...picks.map(({ job }) => {
+    const item = el("li"), main = el("div", "", { className: "job" }), acts = el("div", "", { className: "acts" });
+    const title = link(job, job.title), key = job.logo || job.company;
+    title.className = "t";
+    title.target = "_blank";
+    const [first, ...rest] = reasons(job, year), why = el("ul", "", { className: "why" });
+    why.append(el("li", first, { className: job.who ? "sure" : "" }), ...rest.map((text) => el("li", text)));
+    main.append(el("p", `${label(key, [[job]])}${place(job) ? `, ${place(job).split(/ · |; /)[0]}` : ""}`), title, why);
+    const did = (what) => () => {
+      handled[job.url] = { did: what, day: today };
+      store.set("handled", handled);
+      if (what === "applied") {
+        if (!saved[job.url]) keep(job);
+        saved[job.url].applied = today;
+        store.set("saved", saved);
+      }
+      drawTen(goal, f);
+    };
+    const yes = el("button", "I applied", { type: "button", className: "go" }), no = el("button", "Not for me", { type: "button" });
+    yes.onclick = did("applied");
+    no.onclick = did("skipped");
+    acts.append(yes, no, el("a", "Prep with Claude", { href: claude(job, YEARS.find(([bit]) => bit === year)[1].replace("freshmen", "freshman").replace(/s$/, "")), target: "_blank", rel: "noopener" }));
+    const shownHere = picks.filter((other) => (other.job.logo || other.job.company) === key).length;
+    if (times[key] > shownHere) acts.append(el("a", `${times[key] - shownHere} more at ${label(key, [[job]])}`, { href: `#at=${encodeURIComponent(key)}` }));
+    main.append(acts);
+    item.append(badge(job), main);
+    return item;
+  }));
+}
+
 // What a tile says depends on the order: how many, how much, until when or since when.
 const SAYS = {
   "": { value: (roles) => -roles.length, text: (roles) => roles.length.toLocaleString() },
@@ -285,9 +405,10 @@ function filter() {
   }
   if (!groups) return (count.textContent = "Loading the full list…");
   const f = { ...DEFAULTS, ...Object.fromEntries(new FormData(form)) };
+  const goal = GOALS[f.field.slice(3)];
   const words = plain(f.q).split(" ").filter(Boolean);
   const fits = (job) =>
-    (!f.field || job.field === f.field) && (!f.kind || job.kind === f.kind) && !(f.visa && job.noVisa) && (!f.pay || /\d/.test(job.pay)) &&
+    (!f.field || (goal ? aim(goal, job) : job.field === f.field)) && (!f.kind || job.kind === f.kind) && !(f.visa && job.noVisa) && (!f.pay || /\d/.test(job.pay)) &&
     (!f.summer || (job.name.includes(" summer ") && job.name.includes(f.summer))) &&
     (!f.place || (f.place === "us" ? job.near : job.remote)) &&
     words.every((word) => job.text.includes(` ${word}`) || (SHORT[word] && job.text.includes(` ${SHORT[word]}`)));
@@ -301,7 +422,7 @@ function filter() {
     let eligible = false;
     const places = [];
     for (const job of group) {
-      if (!fits(job) || (f.sort === "closes" && !job.closes) || (f.sort === "pay" && !job.rate)) continue;
+      if (!fits(job)) continue;
       if (f.gpa && job.gpa && +job.gpa > +f.gpa) continue;
       eligible = true;
       if (f.year && (job.who || f.sure) && !(job.who & f.year)) continue;
@@ -319,6 +440,9 @@ function filter() {
     }
     matches.push(places);
   }
+  drawTen(goal, f);
+  const needs = { closes: "closes", pay: "rate" }[f.sort];
+  if (needs) matches = matches.map((group) => group.filter((job) => job[needs])).filter((group) => group.length);
   matches.sort((a, b) => b[0].posted.localeCompare(a[0].posted));
   const fresh = since ? matches.filter(([job]) => job.posted > since).length : 0;
   if (f.sort === "match") matches = matches.map((group) => [match(group[0])?.score ?? -1, group]).sort((a, b) => b[0] - a[0]).map(([, group]) => group);
@@ -489,6 +613,11 @@ document.addEventListener("keydown", (event) => {
     extras.querySelector("summary").focus();
   }
 });
+document.querySelector("#tenmore").onclick = () => {
+  extra = { day: today, more: (extra.day === today ? extra.more : 0) + 10 };
+  store.set("extra", extra);
+  filter();
+};
 mine.addEventListener("click", () => {
   const nav = mine.closest("nav");
   if (nav.matches(":popover-open")) nav.hidePopover();

@@ -157,12 +157,13 @@ class Rest(unittest.TestCase):
         for line in (
             "U.S. Citizenship is required due to the nature of our work.", "Applicant for this intern position must be a (i) U.S. citizen or national",
             "Visa sponsorship for this role is currently not available.", "Please note that immigration sponsorship is not offered for this specific opening.",
+            "William Blair is not currently hiring individuals for this position who now or in the future require sponsorship for employment visa status.",
         ):
             self.assertTrue(no_visa(line), line)
         for line in (
             "Visa sponsorship is available.", "There is no limit on who we sponsor", "Not only do we sponsor H-1B, we pay for it", "We do not discriminate and we sponsor visas",
             "conditioned on authorization to receive controlled items without sponsorship for an export license.", "U.S. Citizenship Required: No",
-            "Visa sponsorship policy was not provided.", "We do sponsor visas! However, we aren't able to sponsor every candidate.",
+            "Visa sponsorship policy was not provided.", "Applicants are not hired by location. Tell us if you require visa sponsorship.","We do sponsor visas! However, we aren't able to sponsor every candidate.",
         ):
             self.assertFalse(no_visa(line), line)
 

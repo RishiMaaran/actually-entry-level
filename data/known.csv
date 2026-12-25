@@ -34,12 +34,16 @@ ASML,asml.com,0,#0f238c,webp
 AstraZeneca,astrazeneca.com,0,#ffffff,webp
 AT&T,att.com,1,#ffffff,webp
 Atlassian,atlassian.com,0,#0052cc,svg
+Audax Private Debt,audaxprivatedebt.com,0,#ffffff,webp
+Audax Private Equity,audaxprivateequity.com,0,#ffffff,webp
 Aurora,aurora.tech,0,#ffffff,webp
 Autodesk,autodesk.com,0,#000000,svg
 BAE Systems,baesystems.com,0,#e2e2e2,webp
 Bain,bain.com,0,#d10000,webp
 Bain & Company,bain.com,0,#d10000,webp
+Baird,rwbaird.com,0,#ffffff,webp
 Bank of America,bankofamerica.com,1,#012169,svg
+Barclays,barclays.com,0,#ffffff,webp
 BASF,basf.com,0,#ffffff,webp
 BCG,bcg.com,0,#ffffff,webp
 Best Buy,bestbuy.com,1,#ffffff,webp
@@ -51,6 +55,7 @@ Block,block.xyz,0,#3e4348,svg
 Bloomberg,bloomberg.com,0,#000000,webp
 Bloomberg Industry Group,bloomberg.com,0,#000000,webp
 Blue Origin,blueorigin.com,0,#0033dd,webp
+BMO,bmo.com,0,#0079c1,webp
 BMW,bmw.com,1,#0066b1,svg
 BNY,bny.com,0,#ffffff,webp
 Boeing,boeing,1,#1d439c,svg
@@ -95,12 +100,14 @@ CrowdStrike,crowdstrike.com,0,#ffffff,webp
 Cummins,cummins.com,0,#ffffff,webp
 Cursor,cursor.com,0,#cbcbc7,webp
 CVS Health,cvshealth.com,1,#ffffff,webp
+D.A. Davidson,,0,,
 Databricks,databricks.com,0,#ff3621,svg
 Datadog,datadoghq.com,0,#632ca6,svg
 Dell,dell.com,1,#007db8,svg
 Dell Technologies,dell.com,1,#007db8,svg
 Deloitte,deloitte.com,1,#ffffff,webp
 Delta Air Lines,delta.com,1,#003366,svg
+Deutsche Bank,db.com,0,#ffffff,webp
 DHL,dhl.com,0,#ffcc00,svg
 Discord,discord.com,1,#5865f2,svg
 Disney,disney.com,1,#002ea7,webp
@@ -127,6 +134,7 @@ Epic Games,epicgames.com,1,#313131,svg
 ESPN,espn.com,1,#ec1c24,webp
 Estée Lauder,,0,,
 Etsy,etsy.com,0,#f16521,svg
+Evercore,evercore.com,0,#ffffff,webp
 Expedia,expediagroup.com,0,#191e3b,svg
 Expedia Group,expediagroup.com,0,#191e3b,svg
 ExxonMobil,,0,,
@@ -157,6 +165,7 @@ Goldman Sachs,goldmansachs.com,1,#7399c6,svg
 Google,google.com,1,#ffffff,webp
 GoPro,gopro.com,1,#ffffff,webp
 Grammarly,grammarly.com,0,#15c39a,svg
+Guggenheim Securities,,0,,
 H-E-B,heb.com,0,#ee3223,webp
 Hasbro,hasbro.com,1,#ffffff,webp
 Hershey,thehersheycompany.com,1,#ffffff,webp
@@ -166,6 +175,7 @@ Home Depot,homedepot.com,1,#ffffff,webp
 Honda,honda.com,1,#e40521,svg
 Honeywell,honeywell.com,1,#e30200,webp
 Honeywell Aerospace,honeywell.com,1,#e30200,webp
+Houlihan Lokey,hl.com,0,#ffffff,webp
 HP,hp.com,1,#0096d6,svg
 HP Inc.,hp.com,1,#0096d6,svg
 HP IQ,hp.com,1,#0096d6,svg
@@ -175,6 +185,7 @@ Hyatt,hyatt.com,0,#0372c8,webp
 Hyundai,hyundai.com,0,#002c5e,svg
 Hyundai Motor Company,hyundai.com,0,#002c5e,svg
 IBM,ibm.com,1,#052fad,svg
+ICONIQ Handshake,iconiqcapital.com,0,#ffffff,webp
 Illumina,,0,,
 IMC,imc.com,0,#0751e2,webp
 IMC Trading,imc.com,0,#0751e2,webp
@@ -183,6 +194,7 @@ Intel,intel.com,1,#0071c5,svg
 Intuit,intuit.com,0,#236cff,svg
 Intuitive,intuitive.com,0,#e2e2e2,webp
 Jane Street,janestreet.com,0,#ffffff,webp
+Jefferies,jefferies.com,0,#ffffff,webp
 JLL,jll.com,0,#000000,webp
 John Deere,johndeere,1,#367c2b,svg
 Johnson & Johnson,jnj.com,1,#ffffff,webp
@@ -200,11 +212,14 @@ L'Oreal,loreal.com,1,#ffffff,webp
 L'Oréal,loreal.com,1,#ffffff,webp
 L3Harris,l3harris.com,0,#ff0009,webp
 L3Harris Technologies,l3harris.com,0,#ff0009,webp
+Lazard,lazard.com,0,#ffffff,webp
 Lego,lego.com,1,#050000,webp
 Leidos,leidos.com,0,#ffffff,webp
 Levi Strauss,levi.com,0,#ffffff,webp
 Liberty Mutual,libertymutual.com,0,#ffffff,webp
+Lincoln International,lincolninternational.com,0,#ffffff,webp
 LinkedIn,linkedin.com,1,#0a66c2,svg
+LionTree,liontree.com,0,#ffffff,webp
 Live Nation,livenation.com,1,#111111,webp
 Live Nation Entertainment,livenation.com,1,#111111,webp
 Lockheed Martin,lockheedmartin.com,1,#ffffff,webp
@@ -237,6 +252,7 @@ Mitsubishi Motors,mitsubishicars.com,0,#ffffff,webp
 "Mitsubishi Motors North America, Inc.",mitsubishicars.com,0,#ffffff,webp
 MLB,mlb.com,1,#041e42,svg
 Moderna,modernatx.com,0,#ffffff,webp
+Moelis & Company,moelis.com,0,#1e2846,webp
 Molson Coors,molsoncoors.com,0,#ffffff,webp
 Mondelez,mondelezinternational.com,0,#ffffff,webp
 MongoDB,mongodb.com,0,#47a248,svg
@@ -264,6 +280,7 @@ Northwestern Mutual,northwesternmutual.com,0,#ffffff,webp
 Notion,notion.so,0,#000000,svg
 Novartis,novartis.com,0,#ffffff,webp
 NVIDIA,nvidia.com,1,#76b900,svg
+"Obra Capital, Inc",obra.com,0,#ffffff,webp
 Okta,okta.com,0,#007dc1,svg
 OpenAI,openai.com,1,#412991,svg
 Optiver,optiver.com,0,#ffffff,webp
@@ -277,9 +294,12 @@ PayPal,paypal.com,1,#003087,svg
 Peace Corps,peacecorps.gov,0,#ffffff,webp
 Peloton,onepeloton.com,0,#181a1d,svg
 PepsiCo,pepsico.com,1,#ffffff,webp
+Perella Weinberg,pwpartners.com,0,#ffffff,webp
 Perplexity,perplexity.ai,0,#000000,webp
 Pfizer,pfizer.com,1,#ffffff,webp
 Pinterest,pinterest.com,1,#bd081c,svg
+Piper Sandler,pipersandler.com,0,#4a4f55,webp
+PJT Partners,pjtpartners.com,0,#2e499e,webp
 Plaid,plaid.com,0,#00282f,webp
 PlayStation,playstation.com,1,#003791,svg
 PNC,pnc.com,0,#ffffff,webp
@@ -293,11 +313,14 @@ PwC,pwc.com,1,#ffffff,webp
 Qualcomm,qualcomm.com,0,#3253dc,svg
 Ralph Lauren,ralphlauren.com,0,#ffffff,webp
 Ramp,ramp.com,0,#ffffff,webp
+Raymond James,,0,,
+RBC,,0,,
 Red Bull,redbull.com,1,#db0a40,svg
 Reddit,reddit.com,1,#ff4500,svg
 Riot Games,riotgames.com,1,#eb0029,svg
 Rivian,rivian.com,1,#ffffff,webp
 Rivian and Volkswagen Group Technologies,rivian.com,1,#ffffff,webp
+Roark Capital,roarkcapital.com,0,#012947,webp
 Robinhood,robinhood.com,0,#00c805,svg
 Roblox,roblox.com,1,#000000,svg
 Roche,roche.com,0,#ffffff,webp
@@ -326,6 +349,7 @@ Skydio,skydio.com,0,#000000,webp
 Snap,snap.com,1,#ffffff,webp
 Snowflake,snowflake.com,0,#29b5e8,svg
 SoFi,sofi.com,0,#00a2c7,webp
+Solomon Partners,solomonpartners.com,0,#ffffff,webp
 Sonos,sonos.com,0,#000000,svg
 Sony,sony.com,1,#000000,svg
 Sony Music,sonymusic.com,1,#ffffff,webp
@@ -338,6 +362,7 @@ Spotify,spotify.com,1,#1db954,svg
 Starbucks,starbucks.com,1,#006241,svg
 State Farm,statefarm.com,0,#ffffff,webp
 State Street,,0,,
+Stifel,stifel.com,0,#ffffff,webp
 Stripe,stripe.com,0,#008cdd,svg
 Stryker,stryker.com,0,#e74c3c,svg
 Susquehanna,sig.com,0,#005db9,webp
@@ -367,6 +392,7 @@ U.S. Bank,usbank.com,0,#ffffff,webp
 Uber,uber.com,1,#000000,svg
 Uber Freight,uber.com,1,#000000,svg
 Ubisoft,ubisoft.com,0,#000000,svg
+UBS,ubs.com,0,#ffffff,webp
 Ulta,ulta.com,0,#f26b1c,webp
 Under Armour,underarmour.com,1,#1d1d1d,svg
 Unilever,unilever.com,0,#1f36c7,svg
@@ -387,8 +413,10 @@ Warner Bros. Discovery,wbd.com,1,#004db4,svg
 Washington Post,washingtonpost.com,1,#231f20,svg
 Wayfair,wayfair.com,0,#7b189f,webp
 Waymo,waymo.com,1,#ffffff,webp
+Weiss Asset Management,,0,,
 Wells Fargo,wellsfargo.com,1,#d71e28,svg
 Wikimedia,wikimediafoundation.org,0,#ffffff,webp
+William Blair,williamblair.com,0,#004469,webp
 Workday,workday.com,0,#ffffff,webp
 WWE,wwe.com,1,#000000,svg
 Yelp,yelp.com,0,#ff1a1a,svg

@@ -330,6 +330,8 @@ def _home(first, year, updated):
     return f"""<form id="filters" role="search">
 <h1 class="ask">Who has {pick("field", "Field", (("", "any"), *IN_WORDS.items()))} {pick("kind", "Job type", (("intern", "internships"), ("entry", "first jobs"), ("", "internships or first jobs")))} for {pick("year", "Your class year", (("", "anyone"), (1, "a freshman"), (2, "a sophomore"), (4, "a junior"), (8, "a senior"), (16, "a grad student")))} {pick("place", "Location", (("us", "in the US"), ("remote", "working remotely"), ("", "anywhere")))}</h1>
 <p id="count" aria-live="polite">{len(first):,} internships at {len(firms):,} companies</p><p id="note" class="note">Updated {_day(updated)}</p>
+<section id="ten" aria-labelledby="tenhead" hidden><div class="tenhead"><h2 id="tenhead"></h2><p id="tensaid" role="status"></p></div><ol></ol><button id="tenmore" type="button" hidden>Give me 10 more</button></section>
+<p id="nudge">Pick what you want and your year up there, and get the 10 to apply to today.</p>
 <div class="controls"><input type="search" name="q" placeholder="Job, company or city" aria-label="Search jobs, companies or cities" autocomplete="off">
 <details class="only"><summary>Filters<span id="on"></span></summary><div>
 <label id="sure" hidden><input type="checkbox" name="sure" value="1">Only ads that name my year</label>
@@ -390,7 +392,7 @@ def site(docs: Path, template: str, jobs, stats, table):
     pages[""] = (
         f"Who has Summer {year} internships for your year",
         f"Browse {len(first):,} US and remote internships. Pick your class year and the ads that want a different one disappear. Pay, GPA requirements and deadlines where listed.",
-        _home(first, year, stats["date"]) + scripts("brands", "skills") + '<script src="app.js?v=wall" defer></script>',
+        _home(first, year, stats["date"]) + scripts("brands", "goals", "skills") + '<script src="app.js?v=ten" defer></script>',
     )
     for slug, name in FIELD_NAMES.items():
         rows = [j for j in here if j["field"] == slug]
