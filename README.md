@@ -5,11 +5,11 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
 <!-- YEARS -->
-[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (264) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (593) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (871) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (382) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (930)
+[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (270) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (629) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (894) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (395) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (961)
 <!-- /YEARS -->
 
 <!-- NUMBERS -->
-**9,650 jobs today**, picked from 420,256 openings on 12,818 career pages. Updated 2026-12-25.
+**9,928 jobs today**, picked from 423,414 openings on 12,985 career pages. Updated 2026-12-26.
 <!-- /NUMBERS -->
 
 [Match them to your résumé](https://rishimaaran.github.io/actually-entry-level/) (it stays in your browser) or [get new ones by email](https://rishimaaran.github.io/actually-entry-level/alerts/). Star this page to find it again.
@@ -19,7 +19,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <!-- JOBS -->
 ## Summer 2027 internships
 
-**3,314 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
+**3,358 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
 
 ### Software
 
@@ -38,7 +38,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | TikTok | [Software Engineer Intern, Video-on-Demand Algorithm (Summer 2027)](https://go.vansh.nyc/22F)  | San Jose, CA |  |  | Dec 16 |
 | NVIDIA | [Developer Relations Intern, Physical AI (Summer 2027)](https://go.vansh.nyc/23v)  | Santa Clara, CA |  |  | Dec 15 |
 
-**[All 1,309 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
+**[All 1,320 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
 
 ### Data & AI
 
@@ -57,7 +57,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Sephora | [AI Analyst Intern, Merchandising (Summer 2027)](https://go.vansh.nyc/22u)  | San Francisco, CA |  |  | Dec 14 |
 | T-Mobile | [AI Engineer Intern (Summer 2027)](https://go.vansh.nyc/20b)  | Bellevue, WA |  |  | Dec 14 |
 
-**[All 705 Data & AI internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=data-ai&summer=2027)**
+**[All 718 Data & AI internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=data-ai&summer=2027)**
 
 ### Business & Operations
 
@@ -76,7 +76,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Kroger | [Summer 2027 Store Management/Leadership Essentials Intern - Novi, Michigan](https://eluq.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/261975) 🚫 | Novi, MI, United States |  |  | Dec 11 |
 | Crocs and HEYDUDE | [Business Intelligence Intern (Summer 2027)](https://go.vansh.nyc/1Z9)  | Broomfield, CO |  |  | Dec 11 |
 
-**[All 506 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
+**[All 514 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
 
 ### Hardware & Engineering
 
@@ -95,7 +95,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Intel | [Design Verification Engineer Intern (Summer 2027)](https://go.vansh.nyc/1M3)  | Austin, TX · Santa Clara, CA · Hillsboro… |  |  | Nov 24 |
 | Honeywell Aerospace | [Semiconductor Engineer Intern (Summer 2027)](https://go.vansh.nyc/1E3)  | United States |  |  | Nov 20 |
 
-**[All 457 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
+**[All 458 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
 
 ### Finance & Legal
 
@@ -114,7 +114,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Goldman Sachs | [2027 \| Americas \| New York City Area \| FICC and Equities, Sales and Trading \| Summer Analyst](https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001/job/155539)  | New York, NY, United States |  |  | Dec 8 |
 | Goldman Sachs | [2027 \| Americas \| Wilmington \| Wealth Management, Tax and Trust Services \| Summer Analyst](https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001/job/155814)  | DE, United States |  |  | Sep 21 |
 
-**[All 125 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
+**[All 128 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
 
 ### Design & Creative
 
@@ -133,7 +133,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | HP IQ | [Experience Design Intern (Summer 2027)](https://job-boards.greenhouse.io/hpiq/jobs/6230959004)  | San Francisco, CA | $40–$50/hr |  | Nov 11 |
 | TikTok | [GEO Content Product Manager Intern (Summer 2027)](https://go.vansh.nyc/1lW)  | San Jose, CA |  |  | Nov 7 |
 
-**[All 94 Design & Creative internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=design&summer=2027)**
+**[All 96 Design & Creative internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=design&summer=2027)**
 
 ### Marketing & Media
 
@@ -158,9 +158,9 @@ Say what you want to do and what year you are, and get the 10 internships to app
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
+| Uline | [Outside Sales Internship - Summer 2027](https://uline.wd1.myworkdayjobs.com/Uline_Careers/job/Chicago-IL/Outside-Sales-Internship---Summer-2027_R268643)  | Illinois (I6) +1 more | $22/hr | Freshmen, sophomores, juniors, seniors | Dec 23 |
 | Attain Sports | [Summer 2027 Partnership Activations Intern - Frederick Keys](https://job-boards.greenhouse.io/attainsports/jobs/5519801008)  | Frederick, MD | Unpaid | Any year | Dec 23 |
 | Attain Sports | [Summer 2027 Sales and Hospitality Intern - Frederick Keys](https://job-boards.greenhouse.io/attainsports/jobs/5519782008)  | Frederick, MD | Unpaid | Any year | Dec 23 |
-| Divergent | [Summer 2027 Business Development (Aerospace &amp; Defense) Intern](https://job-boards.greenhouse.io/divergent/jobs/5510181008)  | Washington, District of Columbia, United… | $37–$40/hr | Juniors | Dec 21 |
 | Honeywell | [Sales- Summer 2027 Intern](https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/164238) 🚫 | United States | $20–$41.5/hr | Freshmen, sophomores, juniors, grad students · 3.0 GPA | Dec 16 |
 | Macy's | [Macy's 2027 Summer Internship – Customer: Customer Relationship Management (CRM)](https://ebwh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/93434)  | New York, NY, United States |  | Sophomores, juniors, seniors | Oct 6 |
 | Macy's | [Macy's 2027 Summer Internship – Customer: Loyalty](https://ebwh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/93390)  | New York, NY, United States |  | Sophomores, juniors, seniors | Oct 6 |
@@ -168,16 +168,16 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Honeywell Aerospace | [Program Management and Support Intern - Summer 2027](https://icfcjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/119850) 🚫 | United States | $25–$44.85/hr | Freshmen, sophomores, juniors, grad students · 3.0 GPA | Aug 31 |
 | Samsung Research America Internship | [2027 Summer Intern, Open Innovation, Visual Display Partnerships](https://job-boards.greenhouse.io/samsungresearchamericainternship/jobs/8981435002)  | Mountain View, CA, USA | $38–$63/hr | Grad students only | Dec 15 |
 | Waymo | [2027 Summer Intern, MBA, Salesforce Product Owner](https://careers.withwaymo.com/jobs?gh_jid=8198582)  | Los Angeles, California, United States | $50/hr | Grad students only | Sep 15 |
-| M Booth | [Summer 2027 Intern, Strategic Partnerships](https://job-boards.greenhouse.io/mbooth/jobs/8987775002)  | New York, NY | $20/hr |  | Dec 18 |
+| Disney | [Ad Sales Internships, Summer 2027](https://join.disneycareers.com/global/en/job/10167408/Ad-Sales-Internships-Summer-2027)  | New York |  |  | Dec 23 |
 | Snowflake | [Sales Development Representative Intern (Summer 2027, Atlanta)](https://jobs.ashbyhq.com/snowflake/5aabf6e6-22e2-43c3-89f7-b3202e2d655b)  | US-GA-Atlanta | $21–$23/hr |  | Nov 30 |
 
-**[All 43 Sales & Support internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=sales&summer=2027)**
+**[All 48 Sales & Support internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=sales&summer=2027)**
 
 ### Health & Science
 
 | Company | Job | Where | Pay | Who can apply | Posted |
 |:--|:--|:--|:--|:--|:--|
-| DeciBio Consulting | [Life Science Summer Analyst (2027)](https://www.decibio.com/careers/open-positions?gh_jid=8692893002) 🚫 | Los Angeles | $1,500/wk | Juniors, seniors, grad students | Aug 14 |
+| Cleveland Clinic | [Pharmacy Intern - Summer 2027](https://ccf.wd1.myworkdayjobs.com/ClevelandClinicCareers/job/Avon-Hospital/Pharmacy-Intern---Summer-2027_362515)  | Avon Hospital |  | Grad students only | Dec 8 |
 | Lightmatter | [Optical Packaging Integration Internship – Summer 2027](https://boards.greenhouse.io/lightmatter/jobs/5478834008?gh_jid=5478834008)  | Mountain View, CA | $53–$57/hr | Grad students only | Nov 16 |
 | Formlabs | [PhD Intern - Materials Science (Summer 2027)](https://careers.formlabs.com/job/8212694/apply/?gh_jid=8212694)  | Somerville, MA | $1,500–$1,900/wk | Grad students only | Sep 17 |
 | Applied Research Associates | [Computational Science Intern (Summer 2027)](https://go.vansh.nyc/26F)  | Alexandria, VA |  |  | Dec 21 |
@@ -190,7 +190,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | LLNL | [Predictive Science Academic Alliance Program IV Student Intern (Summer 2027)](https://go.vansh.nyc/bw)  | Livermore, CA |  |  | Oct 19 |
 | General Matter | [Summer 2027 Internship - Environmental, Health &amp; Safety (EHS)](https://job-boards.greenhouse.io/generalmatter/jobs/5376633008)  | Los Angeles, CA | $28–$36/hr |  | Aug 26 |
 
-**[All 12 Health & Science internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=health-science&summer=2027)**
+**[All 13 Health & Science internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=health-science&summer=2027)**
 <!-- /JOBS -->
 
 Graduating? [See full-time first jobs →](https://rishimaaran.github.io/actually-entry-level/?kind=entry)
@@ -207,7 +207,7 @@ Graduating? [See full-time first jobs →](https://rishimaaran.github.io/actuall
 3. It was posted in the last 90 days, or the title names an upcoming year.
 
 <!-- AGE -->
-**33%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer 2027”.
+**32%** of the junior, new-grad and intern jobs on company pages were posted more than 90 days ago. They may be always-open ads or forgotten ones, so the list leaves them out, unless the title names an upcoming year, such as “Summer 2027”.
 <!-- /AGE -->
 
 **How often pages are read:** Greenhouse, Lever, Ashby and federal jobs (USAJOBS) every day. Each Workday employer about once a week. Each Workable page about every three weeks.
