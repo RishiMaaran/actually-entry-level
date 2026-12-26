@@ -5,11 +5,11 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
 <!-- YEARS -->
-[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (264) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (581) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (868) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (382) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (930)
+[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (264) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (593) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (871) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (382) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (930)
 <!-- /YEARS -->
 
 <!-- NUMBERS -->
-**9,636 jobs today**, picked from 420,256 openings on 12,818 career pages. Updated 2026-12-25.
+**9,650 jobs today**, picked from 420,256 openings on 12,818 career pages. Updated 2026-12-25.
 <!-- /NUMBERS -->
 
 [Match them to your résumé](https://rishimaaran.github.io/actually-entry-level/) (it stays in your browser) or [get new ones by email](https://rishimaaran.github.io/actually-entry-level/alerts/). Star this page to find it again.
