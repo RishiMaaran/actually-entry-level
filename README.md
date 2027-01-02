@@ -5,11 +5,11 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <a href="https://rishimaaran.github.io/actually-entry-level/"><img src="docs/og.png" width="560" alt="Who has internships for a sophomore? A wall of company logos, each with its number of internships"></a>
 
 <!-- YEARS -->
-[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (293) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (715) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (1,000) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (458) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (1,109)
+[Freshman](https://rishimaaran.github.io/actually-entry-level/?year=1) (293) · [Sophomore](https://rishimaaran.github.io/actually-entry-level/?year=2) (719) · [Junior](https://rishimaaran.github.io/actually-entry-level/?year=4) (1,002) · [Senior](https://rishimaaran.github.io/actually-entry-level/?year=8) (457) · [Grad student](https://rishimaaran.github.io/actually-entry-level/?year=16) (1,113)
 <!-- /YEARS -->
 
 <!-- NUMBERS -->
-**10,694 jobs today**, picked from 459,259 openings on 13,964 career pages. Updated 2027-01-01.
+**10,720 jobs today**, picked from 462,925 openings on 14,142 career pages. Updated 2027-01-02.
 <!-- /NUMBERS -->
 
 [Match them to your résumé](https://rishimaaran.github.io/actually-entry-level/) (it stays in your browser) or [get new ones by email](https://rishimaaran.github.io/actually-entry-level/alerts/). Star this page to find it again.
@@ -19,7 +19,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 <!-- JOBS -->
 ## Summer 2027 internships
 
-**3,448 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
+**3,446 open in the US or remote.** Jump to: [Software](#software) · [Data & AI](#data--ai) · [Business & Operations](#business--operations) · [Hardware & Engineering](#hardware--engineering) · [Finance & Legal](#finance--legal) · [Design & Creative](#design--creative) · [Marketing & Media](#marketing--media) · [Sales & Support](#sales--support) · [Health & Science](#health--science)
 
 ### Software
 
@@ -38,7 +38,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | TikTok | [Software Engineer Intern, Video-on-Demand Algorithm (Summer 2027)](https://go.vansh.nyc/22F)  | San Jose, CA |  |  | Dec 16, 2026 |
 | NVIDIA | [Developer Relations Intern, Physical AI (Summer 2027)](https://go.vansh.nyc/23v)  | Santa Clara, CA |  |  | Dec 15, 2026 |
 
-**[All 1,330 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
+**[All 1,329 Software internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=software&summer=2027)**
 
 ### Data & AI
 
@@ -76,7 +76,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Kroger | [Summer 2027 Network Planning Intern-Supply Chain](https://eluq.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/259416) 🚫 | Cincinnati, OH, United States |  |  | Dec 16, 2026 |
 | NVIDIA | [Industrial Automation and Simulation Intern, Omniverse Product Management (Summer 2027)](https://go.vansh.nyc/22b)  | Canada · Santa Clara, CA · United States |  |  | Dec 15, 2026 |
 
-**[All 535 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
+**[All 538 Business & Operations internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=business&summer=2027)**
 
 ### Hardware & Engineering
 
@@ -95,7 +95,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Intel | [Design Verification Engineer Intern (Summer 2027)](https://go.vansh.nyc/1M3)  | Austin, TX · Santa Clara, CA · Hillsboro… |  |  | Nov 24, 2026 |
 | Honeywell Aerospace | [Semiconductor Engineer Intern (Summer 2027)](https://go.vansh.nyc/1E3)  | United States |  |  | Nov 20, 2026 |
 
-**[All 469 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
+**[All 463 Hardware & Engineering internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=engineering&summer=2027)**
 
 ### Finance & Legal
 
@@ -114,7 +114,7 @@ Say what you want to do and what year you are, and get the 10 internships to app
 | Kroger | [Summer 2027 Finance Intern - King Soopers](https://eluq.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/261525) 🚫 | Denver, CO, United States |  |  | Dec 10, 2026 |
 | Goldman Sachs | [2027 \| Americas \| Wilmington \| Wealth Management, Tax and Trust Services \| Summer Analyst](https://hdpc.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3001/job/155814)  | DE, United States |  |  | Sep 21, 2026 |
 
-**[All 129 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
+**[All 131 Finance & Legal internships for summer 2027 →](https://rishimaaran.github.io/actually-entry-level/?field=finance&summer=2027)**
 
 ### Design & Creative
 
